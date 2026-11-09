@@ -110,6 +110,15 @@ svg {
     }
   }
 
+  &.is-chord:not(.is-now):not(.is-next) {
+    color: var(--bv-next);
+
+    .glow {
+      stroke-width: 9;
+      opacity: 0.75;
+    }
+  }
+
   &.hand-l {
     color: var(--bv-hand-left);
   }

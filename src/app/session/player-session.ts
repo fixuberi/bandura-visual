@@ -7,7 +7,7 @@ import { TRANSPORT } from '../transport/transport.token';
 import { readScoreFile } from './read-score-file';
 
 /** Relative to <base href>, so it works from the dev server and from Electron's file:// alike. */
-export const DEMO_URL = 'demo/voice-and-bandura.musicxml';
+export const DEMO_URL = 'demo/chords.musicxml';
 
 export interface LoadedPiece {
   name: string;
@@ -44,7 +44,7 @@ export class PlayerSession {
   }
 
   openDemo(): Promise<void> {
-    return this.loadFrom('Демо', DEMO_URL, async () => {
+    return this.loadFrom('Демо: акорди', DEMO_URL, async () => {
       const response = await fetch(DEMO_URL);
       if (!response.ok) throw new Error(`демо недоступне (${response.status})`);
       return response.arrayBuffer();
