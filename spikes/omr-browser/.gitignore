@@ -1,0 +1,12 @@
+# large/derived spike artefacts — do not commit
+.venv/
+.venv*/
+node_modules/
+downloads/
+models/
+out/
+web/vendor/
+web/models/
+*.onnx
+*.pkl
+*.whl
