@@ -1,12 +1,30 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { BanduraView } from './bandura/bandura-view';
+import { MissingNotes } from './missing-notes/missing-notes';
+import { PianoRoll } from './piano-roll/piano-roll';
+import { PlayerControls } from './player-controls/player-controls';
 
+/**
+ * The player screen. How the app is put together:
+ *
+ *   transport/        Transport behind the TRANSPORT token (SilentTransport for now; app.config.ts swaps it)
+ *                     + FrameClock: the one requestAnimationFrame loop reading transport.now() (O14).
+ *   session/          PlayerSession: open file / demo → Score → Timeline → Transport; playback state as signals.
+ *   player-controls/  toolbar: files, play, seek, tempo, loop, metronome, latency, labels.
+ *   bandura/          SVG of the bandura; strings from the preset geometry, highlighted per frame.
+ *   piano-roll/       canvas roll per string; click = seek, drag = loop.
+ *   missing-notes/    «N нот немає на вашій бандурі».
+ *   text/             Ukrainian wording: time, pitch names, plurals.
+ *
+ * Colours: src/styles/colors.scss only.
+ */
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [PlayerControls, BanduraView, PianoRoll, MissingNotes],
   templateUrl: './app.html',
-  styleUrl: './app.scss'
+  styleUrl: './app.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
-  protected readonly title = signal('bandura-visual');
+  protected readonly showLabels = signal(true);
 }

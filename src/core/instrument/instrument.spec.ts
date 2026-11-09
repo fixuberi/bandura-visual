@@ -13,7 +13,7 @@ describe('instrument: my bandura preset', () => {
     expect(myBandura.strings[13].hz).toBe(490.5);
   });
 
-  it('every string has a placeholder line', () => {
+  it('every string has a geometry line', () => {
     for (const s of myBandura.strings) expect(Object.keys(s.geometry).sort()).toEqual(['x1', 'x2', 'y1', 'y2']);
   });
 });

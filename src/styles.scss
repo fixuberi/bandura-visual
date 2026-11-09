@@ -1,1 +1,48 @@
-/* You can add global styles to this file, and also import other style files */
+@use 'styles/colors';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--bv-paper);
+  color: var(--bv-ink);
+  font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+  font-size: 14px;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  border: 1px solid color-mix(in srgb, var(--bv-ink) 35%, transparent);
+  background: color-mix(in srgb, var(--bv-ink) 4%, var(--bv-paper));
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--bv-ink) 10%, var(--bv-paper));
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+}
+
+input[type='range'] {
+  accent-color: var(--bv-ink);
+}

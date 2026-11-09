@@ -1,0 +1,86 @@
+<!-- Line art traced from inputs/bandura-narodna-drawing.jpg; coordinates are that drawing's pixels. -->
+<svg [attr.viewBox]="viewBox" role="img" aria-label="Бандура" preserveAspectRatio="xMidYMid meet">
+  <!-- Body and neck: one outline, neck edges straight, the right shoulder carries the pegs. -->
+  <path
+    class="body"
+    d="M217,276 L215,420 C214.3,458.2 215,483.7 213,505 C211,526.3 208.8,534.2 203,548 C197.2,561.8 188.2,574.7 178,588
+       C167.8,601.3 153.3,614.7 142,628 C130.7,641.3 119,654 110,668 C101,682 94,696.3 88,712 C82,727.7 77.8,743.7 74,762
+       C70.2,780.3 67.2,801.5 65,822 C62.8,842.5 61.2,863.7 61,885 C60.8,906.3 61.5,930 64,950 C66.5,970 71,988.3 76,1005
+       C81,1021.7 86.8,1034.2 94,1050 C101.2,1065.8 109,1083.7 119,1100 C129,1116.3 139.8,1133.7 154,1148
+       C168.2,1162.3 186.2,1175 204,1186 C221.8,1197 238.3,1206.3 261,1214 C283.7,1221.7 310.2,1232 340,1232
+       C369.8,1232 411.5,1221.7 440,1214 C468.5,1206.3 490.2,1197.8 511,1186 C531.8,1174.2 549.5,1159.7 565,1143
+       C580.5,1126.3 594.7,1107.3 604,1086 C613.3,1064.7 618,1036.8 621,1015 C624,993.2 622.7,975.2 622,955
+       C621.3,934.8 618.8,912.5 617,894 C615.2,875.5 613.7,859.5 611,844 C608.3,828.5 605,815.2 601,801
+       C597,786.8 592.3,772 587,759 C581.7,746 575.5,734.8 569,723 C562.5,711.2 555.7,698.7 548,688
+       C540.3,677.3 532,669.2 523,659 C514,648.8 503.5,637.7 494,627 C484.5,616.3 475.5,604.8 466,595
+       C456.5,585.2 447.8,576.8 437,568 C426.2,559.2 412.8,550 401,542 C389.2,534 378.2,527.7 366,520
+       C353.8,512.3 338,503 328,496 C318,489 311.3,484.8 306,478 C300.7,471.2 296.3,470 296,455 L293,276 Z"
+  />
+
+  <!-- Rosette: six petals around the sound hole. -->
+  <g class="rosette" transform="translate(331 855)">
+    <ellipse cx="38" cy="0" rx="30" ry="8" />
+    <ellipse cx="-38" cy="0" rx="30" ry="8" />
+    <ellipse cx="44" cy="0" rx="36" ry="8" transform="rotate(-58)" />
+    <ellipse cx="44" cy="0" rx="36" ry="8" transform="rotate(-122)" />
+    <ellipse cx="44" cy="0" rx="36" ry="8" transform="rotate(58)" />
+    <ellipse cx="44" cy="0" rx="36" ry="8" transform="rotate(122)" />
+    <circle r="6" />
+  </g>
+
+  <!-- Tailpiece («бляшка») with one hole per string; string tails run from the bridge down to the holes. -->
+  <rect class="tailpiece" [attr.x]="tailpiece.x" [attr.y]="tailpiece.y" [attr.width]="tailpiece.width" [attr.height]="tailpiece.height" rx="6" />
+  <g class="tails">
+    @for (s of strings; track s.def.id) {
+      <line [attr.x1]="s.tail.x1" [attr.y1]="s.tail.y1" [attr.x2]="s.tail.x2" [attr.y2]="s.tail.y2" />
+      <circle class="hole" [attr.cx]="s.tail.x2" [attr.cy]="s.tail.y2" r="1.8" />
+    }
+  </g>
+
+  <!-- Bridge («кобилка»): straight under the bunty, then an S-curve under the prystrunky. Strings end on its centre line. -->
+  <path class="bridge" d="M150,1100 L290,1100 C350,1100 392,1060 455,1060 C508,1060 538,1082 552,1108" />
+  <path class="bridge-inner" d="M150,1100 L290,1100 C350,1100 392,1060 455,1060 C508,1060 538,1082 552,1108" />
+
+  <!-- Head: pegs behind the pegbox, crown on top, five rollers for the five bunty, the nut below. -->
+  <g class="head">
+    <path d="M226,153 L206,153 C201,141 184,138 171,146 C159,153 159,165 171,172 C184,180 201,177 206,165 L226,165 Z" />
+    <path d="M224,203 L206,203 C201,191 184,188 171,196 C159,203 159,215 171,222 C184,230 201,227 206,215 L224,215 Z" />
+    <rect x="207" y="181" width="18" height="9" rx="3" />
+    <rect x="207" y="230" width="18" height="9" rx="3" />
+    <rect x="272" y="131" width="60" height="10" rx="5" />
+    <rect x="284" y="180" width="56" height="10" rx="5" />
+    <path d="M287,231 L301,231 C306,219 323,216 336,224 C348,231 348,243 336,250 C323,258 306,255 301,243 L287,243 Z" />
+    <path
+      d="M232,72 L245,72 L245,80 L250,80 L250,72 L259,72 L259,80 L264,80 L264,72 L272,72 C279,86 284,100 282,112 L276,128
+         L293,262 L217,262 L228,128 L224,112 C222,100 226,86 232,72 Z"
+    />
+    <path d="M226,112 L280,112 M228,128 L276,128" />
+    <path class="slot" d="M235,140 L269,140 L283,250 L227,250 Z" />
+    <rect x="229" y="143" width="47" height="10" rx="5" />
+    <rect x="227" y="164" width="52" height="10" rx="5" />
+    <rect x="225" y="185" width="56" height="10" rx="5" />
+    <rect x="223" y="206" width="61" height="10" rx="5" />
+    <rect x="222" y="227" width="64" height="10" rx="5" />
+    <rect class="nut" x="215" y="262" width="80" height="12" />
+  </g>
+
+  <!-- Strings: one <g data-string> each; the frame loop toggles is-now / is-next / hand-l / hand-r on it. -->
+  @for (s of strings; track s.def.id) {
+    <g class="string" [attr.data-string]="s.def.id" [attr.data-group]="s.def.group">
+      <title>{{ s.def.order }} · {{ s.def.name }}</title>
+      <line class="glow" [attr.x1]="s.line.x1" [attr.y1]="s.line.y1" [attr.x2]="s.line.x2" [attr.y2]="s.line.y2" />
+      <line class="wire" [attr.x1]="s.line.x1" [attr.y1]="s.line.y1" [attr.x2]="s.line.x2" [attr.y2]="s.line.y2" />
+      @if (s.def.group !== 'bunty') {
+        <circle class="peg" [attr.cx]="s.line.x1" [attr.cy]="s.line.y1" r="5" />
+      }
+    </g>
+  }
+
+  @if (showLabels()) {
+    <g class="labels">
+      @for (s of strings; track s.def.id) {
+        <text [attr.x]="s.label.x" [attr.y]="s.label.y" [attr.text-anchor]="s.label.anchor" [attr.transform]="s.label.transform">{{ s.def.name }}</text>
+      }
+    </g>
+  }
+</svg>

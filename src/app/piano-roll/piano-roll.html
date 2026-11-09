@@ -1,0 +1,15 @@
+<div class="frame">
+  <canvas
+    #canvas
+    aria-label="Нотна стрічка по струнах"
+    (pointerdown)="pointerDown($event)"
+    (pointermove)="pointerMove($event)"
+    (pointerup)="pointerUp($event)"
+    (pointercancel)="pointerCancel()"
+    (wheel)="wheel($event)"
+  ></canvas>
+  @if (!session.piece()) {
+    <p class="empty">Відкрийте файл або демо — тут з’являться ноти по струнах.</p>
+  }
+</div>
+<p class="hint">Клік — перейти до місця · протягнути — виділити фрагмент для циклу · коліщатко — масштаб</p>
