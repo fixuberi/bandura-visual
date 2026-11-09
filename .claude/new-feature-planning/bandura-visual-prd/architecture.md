@@ -1,6 +1,6 @@
-# Архітектура — Bandura Visual (v0.3)
+# Архітектура — Bandura Visual (v0.4)
 
-Статус: **approved** (v0.3 — десктоп на Electron, Q1) · 2026-11-09 · Основа: [prd.md](prd.md) (approved) · Враховано: [critic-objections.md](critic-objections.md) через [objections-plan.md](objections-plan.md)
+Статус: **approved** (v0.3 — десктоп на Electron, Q1) · v0.4 — запис гри → ноти (F15): рішення Q13 approved, деталі реалізації **proposed** до S3 · 2026-11-09 · Основа: [prd.md](prd.md) (approved) · Враховано: [critic-objections.md](critic-objections.md) через [objections-plan.md](objections-plan.md)
 
 ## 1. Перевірка PRD на здійсненність
 
@@ -10,6 +10,7 @@
 | MusicXML / MIDI | власний парсер MusicXML (DOMParser), `@tonejs/midi` | ✅ |
 | Збереження | IndexedDB (Dexie) + Supabase Free + версії + нічний дамп | ✅ |
 | **OMR** | нативно в окремому процесі: homr (Python, ≈9 с/стор.), Audiveris (Java 25, власний JRE), oemer (Python) | ✅ усі три запускаються ([спайк M0.0](../../../spikes/omr-browser/REPORT.md)); невідома лише точність на наших нотах → **S1 на еталоні** |
+| Запис моєї гри (MVP, F15) | мікрофон у renderer (getUserMedia + AudioWorklet → WAV); розпізнавання — Basic Pitch або шаблони 21 струни | ✅ стрій відомий, голосу немає; метод — **S3** |
 | Аудіо (v1) | Demucs + Basic Pitch нативно (Python) | ✅ складники існують, якість — S2 |
 | Пакування | Electron + electron-builder; Python-середовище і JRE поруч із застосунком, моделі довантажуються | ✅, розмір — див. PRD §8 |
 
@@ -30,8 +31,9 @@
 | `core/instrument/` | Які струни є і яка струна грає цю ноту / частоту? | `Instrument`, `mapPitch(midi)`, `mapFrequency(hz)` |
 | `core/score/` | Що таке композиція і звідки вона береться? | `Score`, `importMusicXml`, `importMidi`, `exportMusicXml`, `exportMidi` |
 | `core/timeline/` | Коли і яку струну защипнути? | `buildTimeline(score, instrument) → Timeline` |
-| `core/playback/` | Як звучить і як іде час? | `Transport` (play/pause/seek/tempo/loop, `now()`); синтез і планування — в AudioWorklet |
-| `core/recognition/` | Як отримати ноти зі скану / аудіо? | `recognizeScan(pages) → {musicXml, noteBoxes}[]` — клієнт до preload-API; `transcribeAudio` — v1 |
+| `core/playback/` | Як звучить і як іде час? | `Transport` (play/pause/seek/tempo/loop, `now()`); синтез і планування — в AudioWorklet; F15: доріжка запису поруч із синтезом (`setReference(audio)`, мікс запис / синтез / разом) |
+| `core/recognition/` | Як отримати ноти зі скану / аудіо? | `recognizeScan(pages) → {musicXml, noteBoxes}[]` — клієнт до preload-API; `transcribeRecording(pcm, instrument) → Score` (F15, метод за S3); `transcribeAudio` — v1 |
+| `core/recording/` | Як записати гру? | `startRecording(device) → {level, stop(): Recording}`; Recording = PCM + sampleRate → WAV у локальну теку (через preload) |
 | `electron/` | Як застосунок живе на комп'ютері? | main-процес: вікно, preload-API (`recognizeScan`, діалоги файлів), запуск рушіїв, прогрес |
 | `engines/` | Який рушій розпізнає і як його запустити? | CLI кожного рушія: `pages → musicxml + boxes.json`; вибір рушія — за S1 |
 | `core/library/` | Де лежать композиції і як вони не губляться? | `Library` (list/get/save/delete/history/restore); синхронізація всередині |
@@ -128,6 +130,8 @@ classDiagram
 - **Форшлаги** (O10): k-й із n у групі звучить за (n−k)·Δ до основної ноти, Δ = min(60 мс, проміжок до попередньої / n); основна — на долі.
 - **Дублікати:** `buildTimeline` зливає однакові (струна, tOn) і обрізає tOff попередньої події на тій самій струні (O9).
 - **Голос** (`role: voice`) у Timeline не потрапляє.
+- **Запис гри (F15) — у вільному часі** (Q13b): `source: recording`, темп 60 (1 чверть = 1 с), старти — секунди з точністю до мс, без тактів і систем. Темп 25–150% і луп працюють; метроном вимкнено. *(proposed)*
+- **Доріжка запису** звучить лише на темпі 100%; на іншому темпі — тільки синтез (без зсуву висоти). *(proposed)*
 
 ## 4. Послідовності
 
@@ -178,6 +182,27 @@ sequenceDiagram
 ```
 
 Рушій OMR (homr / Audiveris / oemer) визначає S1; інтерфейс `recognizeScan` однаковий.
+
+### 4.4 Запис гри → ноти (F15)
+
+```mermaid
+sequenceDiagram
+  actor U as Користувач
+  participant RC as core/recording (renderer)
+  participant M as main (Electron)
+  participant TR as transcribeRecording (метод за S3)
+  participant T as Transport
+  U->>RC: «Записати» (вибір мікрофона, рівень)
+  RC->>RC: getUserMedia → AudioWorklet → PCM
+  U->>RC: «Стоп»
+  RC->>M: WAV → локальна тека (preload)
+  RC->>TR: PCM + Instrument (21 частота)
+  TR-->>RC: Score (вільний час, source: recording)
+  RC->>T: load(Timeline) + setReference(запис)
+  U->>T: play: синтез / запис / разом, підсвітка струн
+```
+
+Запис лишається локально (Q11d); у хмару — лише ноти, коли буде M2.
 
 ### 4.3 Збереження, синхронізація, бекапи
 

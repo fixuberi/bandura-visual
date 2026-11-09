@@ -6,7 +6,11 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "electron:compile": "tsc -p tsconfig.electron.json",
+    "electron:dev": "npm run electron:compile && concurrently -k -n ng,electron \"ng serve\" \"wait-on http://localhost:4300 && electron . --dev\"",
+    "electron:start": "ng build && npm run electron:compile && electron .",
+    "electron:dist": "ng build && npm run electron:compile && electron-builder --win nsis"
   },
   "private": true,
   "packageManager": "npm@10.9.0",
@@ -26,9 +30,37 @@
     "@angular/cli": "^21.2.29",
     "@angular/compiler-cli": "^21.2.0",
     "@types/node": "^22.20.5",
+    "concurrently": "10.0.6",
+    "electron": "45.0.0",
+    "electron-builder": "26.18.0",
     "jsdom": "^28.0.0",
     "prettier": "^3.8.1",
     "typescript": "~5.9.2",
-    "vitest": "^4.0.8"
+    "vitest": "^4.0.8",
+    "wait-on": "9.5.1"
+  },
+  "description": "Bandura Visual — sheet music player for bandura",
+  "author": "Bandura Visual",
+  "main": "dist-electron/electron/main.js",
+  "build": {
+    "appId": "ua.bandura.visual",
+    "productName": "Bandura Visual",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/bandura-visual/browser/**",
+      "dist-electron/**",
+      "package.json",
+      "!node_modules/**"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "language": "1058"
+    }
   }
 }
