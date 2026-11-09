@@ -1,6 +1,6 @@
-# Архітектура — Bandura Visual (v0.2)
+# Архітектура — Bandura Visual (v0.3)
 
-Статус: **approved** · 2026-11-09 · Основа: [prd.md](prd.md) (approved) · Враховано: [critic-objections.md](critic-objections.md) через [objections-plan.md](objections-plan.md)
+Статус: **approved** (v0.3 — десктоп на Electron, Q1) · 2026-11-09 · Основа: [prd.md](prd.md) (approved) · Враховано: [critic-objections.md](critic-objections.md) через [objections-plan.md](objections-plan.md)
 
 ## 1. Перевірка PRD на здійсненність
 
@@ -9,14 +9,21 @@
 | Бандура, piano-roll, плеєр, синтез | SVG + Web Audio (AudioWorklet, Karplus-Strong) | ✅ |
 | MusicXML / MIDI | власний парсер MusicXML (DOMParser), `@tonejs/midi` | ✅ |
 | Збереження | IndexedDB (Dexie) + Supabase Free + версії + нічний дамп | ✅ |
-| **OMR у браузері** | кандидати: oemer, homr (у Pyodide + onnxruntime-web), еталон якості — Audiveris | ⚠️ готового рішення немає; oemer не знає форшлагів, тріолей і тексту; ваги ≈110 MB; на GPU 3–5 хв/стор → **спайк S1 з порогом go/no-go** |
-| Аудіо (v1) | Basic Pitch TS; HTDemucs через onnxruntime-web / WebGPU | ✅ складники існують, швидкість — S2 |
+| **OMR** | нативно в окремому процесі: homr (Python, ≈9 с/стор.), Audiveris (Java 25, власний JRE), oemer (Python) | ✅ усі три запускаються ([спайк M0.0](../../../spikes/omr-browser/REPORT.md)); невідома лише точність на наших нотах → **S1 на еталоні** |
+| Аудіо (v1) | Demucs + Basic Pitch нативно (Python) | ✅ складники існують, якість — S2 |
+| Пакування | Electron + electron-builder; Python-середовище і JRE поруч із застосунком, моделі довантажуються | ✅, розмір — див. PRD §8 |
 
-**Gate S1:** ≤ 3 хв на сторінку на десктоп-браузері і ≥ 70% нот з правильною висотою та порядком старту в системі (порівняння з еталоном). Якщо поріг не взято → десктоп-оболонка Tauri + Audiveris як sidecar; ядро не змінюється.
+**Gate S1:** ≤ 3 хв на сторінку і ≥ 70% нот з правильною висотою та порядком старту в системі (порівняння з еталоном). Обираємо найточніший рушій, що проходить поріг. Ліцензія AGPL (homr, Audiveris) прийнятна — застосунок особистий (D6).
 
 ## 2. Модулі
 
-Ядро — чистий TypeScript без фреймворку (`src/core/`), Angular — лише шар відображення (`src/app/`). Кожен модуль — глибокий: мала поверхня, багато поведінки всередині.
+Процеси Electron:
+
+- **renderer** — Angular (`src/app/`) + ядро на чистому TypeScript (`src/core/`). Web Audio і підсвітка працюють тут.
+- **main** (`electron/`) — вікно, файли, запуск рушіїв розпізнавання як дочірніх процесів. Renderer говорить із main лише через вузький API у preload (`contextIsolation`, без Node у renderer).
+- **рушії** (`engines/`) — Python (homr / oemer, згодом Demucs + Basic Pitch) і Java (Audiveris). Вхід — файли сторінок, вихід — MusicXML + координати нот (JSON).
+
+Кожен модуль — глибокий: мала поверхня, багато поведінки всередині.
 
 | Модуль | Питання | Публічна поверхня |
 |---|---|---|
@@ -24,11 +31,13 @@
 | `core/score/` | Що таке композиція і звідки вона береться? | `Score`, `importMusicXml`, `importMidi`, `exportMusicXml`, `exportMidi` |
 | `core/timeline/` | Коли і яку струну защипнути? | `buildTimeline(score, instrument) → Timeline` |
 | `core/playback/` | Як звучить і як іде час? | `Transport` (play/pause/seek/tempo/loop, `now()`); синтез і планування — в AudioWorklet |
-| `core/recognition/` | Як отримати ноти зі скану / аудіо? | `recognizeScan(pages) → {musicXml, noteBoxes}[]` (Web Worker); `transcribeAudio` — v1 |
+| `core/recognition/` | Як отримати ноти зі скану / аудіо? | `recognizeScan(pages) → {musicXml, noteBoxes}[]` — клієнт до preload-API; `transcribeAudio` — v1 |
+| `electron/` | Як застосунок живе на комп'ютері? | main-процес: вікно, preload-API (`recognizeScan`, діалоги файлів), запуск рушіїв, прогрес |
+| `engines/` | Який рушій розпізнає і як його запустити? | CLI кожного рушія: `pages → musicxml + boxes.json`; вибір рушія — за S1 |
 | `core/library/` | Де лежать композиції і як вони не губляться? | `Library` (list/get/save/delete/history/restore); синхронізація всередині |
 | `app/` (Angular) | Що бачить користувач? | `BanduraView`, `PianoRoll` (перегляд і редагування), `ScanViewer`, екрани імпорту |
 
-Залежності йдуть в один бік: `recognition → score → timeline → playback → app`. `instrument` використовують `timeline` і `app`.
+Залежності йдуть в один бік: `recognition → score → timeline → playback → app`. `instrument` використовують `timeline` і `app`. Ядро не знає про Electron — `recognition` отримує API через інтерфейс, тож ядро й далі тестується без оболонки.
 
 ## 3. Модель даних
 
@@ -148,7 +157,7 @@ sequenceDiagram
 sequenceDiagram
   actor U as Користувач
   participant UI as Імпорт сканів
-  participant R as OMR Worker
+  participant R as Рушій OMR (дочірній процес через main)
   participant P as core/score
   participant E as PianoRoll-редактор + ScanViewer
   participant L as Library
@@ -168,7 +177,7 @@ sequenceDiagram
   E->>L: save(score)
 ```
 
-Двигун OMR (oemer / homr / Audiveris-у-Tauri) визначає S1; інтерфейс `recognizeScan` однаковий.
+Рушій OMR (homr / Audiveris / oemer) визначає S1; інтерфейс `recognizeScan` однаковий.
 
 ### 4.3 Збереження, синхронізація, бекапи
 
@@ -198,7 +207,7 @@ sequenceDiagram
 
 ## 5. Технології
 
-TypeScript · Angular (standalone, signals, `@angular/service-worker` для PWA) · Web Audio + AudioWorklet · Dexie · Supabase (Postgres, Auth, RLS, RPC) · GitHub Actions · OMR у Web Worker (за S1) · модульні тести ядра — тест-раннер Angular CLI за замовчуванням.
+TypeScript · Angular (standalone, signals, zoneless) · Electron + electron-builder · Web Audio + AudioWorklet · Dexie (IndexedDB у renderer) · Supabase (Postgres, Auth, RLS, RPC) · GitHub Actions · рушії OMR як дочірні процеси (Python / Java, за S1) · модульні тести ядра — тест-раннер Angular CLI за замовчуванням.
 
 ## 6. Етапи
 
