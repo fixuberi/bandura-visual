@@ -66,6 +66,10 @@ export class PlayerSession {
     else this.transport.play().catch((e) => this.error.set(`Не вдалося почати відтворення: ${message(e)}`));
   }
 
+  pause(): void {
+    this.transport.pause();
+  }
+
   seek(position: number): void {
     this.transport.seek(position);
   }

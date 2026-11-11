@@ -6,6 +6,10 @@
 export interface BanduraDesktopApi {
   readonly isDesktop: true;
   readonly versions: { readonly electron: string; readonly chrome: string; readonly node: string };
+  /** Writes <Documents>/Bandura Visual/Записи/<fileName>.wav (name sanitized, never overwrites: adds " (2)"…). */
+  saveRecording(fileName: string, wav: ArrayBuffer): Promise<{ path: string }>;
+  /** Opens that folder in the system file manager. */
+  showRecordingsFolder(): Promise<void>;
 }
 
 declare global {

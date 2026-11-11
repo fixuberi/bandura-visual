@@ -14,6 +14,9 @@
  *    which the dev server needs). F12 / Ctrl+Shift+I toggle DevTools.
  *  - CSP: see buildCsp(). Production script-src has no 'unsafe-inline'; blob: is allowed
  *    because the playback AudioWorklet is loaded from a Blob URL.
+ *  - Microphone (F15): only `media` permission, audio only, only for the app/dev origin (installPermissions());
+ *    everything else is denied. The capture AudioWorklet is a Blob URL too (script-src/worker-src blob:).
+ *    Recordings are saved through ipc `recordings:save` / `recordings:show-folder` (electron/recordings.ts).
  *  - Navigation away from the app origin and window.open are blocked; http(s) links open in the system browser.
  *  - Smoke mode: `BANDURA_SMOKE=1` — load, log renderer console / load failures, run sanity
  *    checks (secure context, AudioWorklet from blob:, fetch of demo/chords.musicxml), print
@@ -21,10 +24,11 @@
  *
  * Build: `tsc -p tsconfig.electron.json` -> dist-electron/electron/*.js (package.json "main").
  */
-import { app, BrowserWindow, Menu, net, protocol, session, shell } from 'electron';
+import { app, BrowserWindow, ipcMain, Menu, net, protocol, session, shell } from 'electron';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { saveRecording, showRecordingsFolder } from './recordings';
 
 const isDev = process.argv.includes('--dev');
 const isSmoke = process.env['BANDURA_SMOKE'] === '1';
@@ -79,6 +83,44 @@ async function serveApp(request: Request): Promise<Response> {
   const headers = new Headers(res.headers);
   headers.set('Content-Security-Policy', csp);
   return new Response(res.body, { status: res.status, headers });
+}
+
+function isAppOrigin(url: string): boolean {
+  try {
+    const u = new URL(url); // Node gives origin 'null' for the custom app: scheme, so compare scheme + host
+    return `${u.protocol}//${u.host}` === (isDev ? DEV_ORIGIN : APP_ORIGIN);
+  } catch {
+    return false;
+  }
+}
+
+/** Audio-only microphone access for our own origin; every other permission is refused. */
+function installPermissions(): void {
+  session.defaultSession.setPermissionRequestHandler((_wc, permission, callback, details) => {
+    const types = (details as { mediaTypes?: string[] }).mediaTypes ?? [];
+    callback(
+      permission === 'media' && isAppOrigin(details.requestingUrl) && types.length > 0 && types.every((t) => t === 'audio'),
+    );
+  });
+  session.defaultSession.setPermissionCheckHandler((_wc, permission, requestingOrigin, details) => {
+    const type = (details as { mediaType?: string }).mediaType;
+    return permission === 'media' && isAppOrigin(requestingOrigin) && (type === 'audio' || type === 'unknown' || type === undefined);
+  });
+}
+
+/** IPC from the preload; only our own page may call, arguments are validated in recordings.ts. */
+function installIpc(): void {
+  const trusted = (e: Electron.IpcMainInvokeEvent) => {
+    if (!e.senderFrame || !isAppOrigin(e.senderFrame.url)) throw new Error('untrusted sender');
+  };
+  ipcMain.handle('recordings:save', (e, fileName: unknown, wav: unknown) => {
+    trusted(e);
+    return saveRecording(fileName, wav);
+  });
+  ipcMain.handle('recordings:show-folder', (e) => {
+    trusted(e);
+    return showRecordingsFolder();
+  });
 }
 
 function isAppUrl(url: string): boolean {
@@ -146,7 +188,7 @@ async function runSmoke(win: BrowserWindow): Promise<void> {
     out.appRendered = !!document.querySelector('app-root')?.children.length;
     out.isSecureContext = window.isSecureContext;
     out.audioWorkletNode = typeof AudioWorkletNode;
-    out.banduraDesktop = window.banduraDesktop ?? null;
+    out.banduraDesktop = window.banduraDesktop ? Object.keys(window.banduraDesktop) : null; // keys only: functions are not cloneable
     out.hasRequire = typeof require;
     try { out.demoStatus = (await fetch('demo/chords.musicxml')).status; } catch (e) { out.demoStatus = String(e); }
     try {
@@ -158,6 +200,29 @@ async function runSmoke(win: BrowserWindow): Promise<void> {
       out.blobWorklet = 'ok';
       await ctx.close();
     } catch (e) { out.blobWorklet = String(e); }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: { ideal: 1 } },
+      });
+      const track = stream.getAudioTracks()[0];
+      const settings = track.getSettings();
+      const ctx = new AudioContext(settings.sampleRate ? { sampleRate: settings.sampleRate } : undefined);
+      const wurl = URL.createObjectURL(new Blob(
+        ['class C extends AudioWorkletProcessor{constructor(){super();this.n=0}process(i){const c=i[0]&&i[0][0];if(c){this.n+=c.length}this.port.postMessage(this.n);return true}}registerProcessor("smoke-c",C)'],
+        { type: 'text/javascript' }));
+      await ctx.audioWorklet.addModule(wurl);
+      const node = new AudioWorkletNode(ctx, 'smoke-c', { numberOfOutputs: 0 });
+      let frames = 0;
+      node.port.onmessage = (e) => { frames = e.data; };
+      ctx.createMediaStreamSource(stream).connect(node);
+      await ctx.resume();
+      await new Promise((r) => setTimeout(r, 1000));
+      out.getUserMedia = { ok: true, label: track.label, settings, contextRate: ctx.sampleRate, framesIn1s: frames };
+      stream.getTracks().forEach((t) => t.stop());
+      await ctx.close();
+    } catch (e) { out.getUserMedia = { ok: false, error: String(e) }; }
+    try { out.devices = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput').length; } catch (e) { out.devices = String(e); }
+    try { out.videoDenied = await navigator.mediaDevices.getUserMedia({ video: true }).then(() => false, () => true); } catch (e) { out.videoDenied = true; }
     return out;
   })()`)) as Record<string, unknown>;
 
@@ -169,6 +234,8 @@ async function runSmoke(win: BrowserWindow): Promise<void> {
   if (checks['blobWorklet'] !== 'ok') problems.push('blob worklet failed');
   if (checks['hasRequire'] !== 'undefined') problems.push('node leaked into renderer');
   if (!checks['banduraDesktop']) problems.push('preload API missing');
+  if (checks['videoDenied'] !== true) problems.push('video capture was not denied');
+  // getUserMedia may legitimately fail (no microphone on this machine): reported in `checks`, not a problem.
 
   console.log('SMOKE ' + JSON.stringify({ ok: problems.length === 0, problems, checks }));
   app.exit(problems.length ? 1 : 0);
@@ -176,6 +243,8 @@ async function runSmoke(win: BrowserWindow): Promise<void> {
 
 app.whenReady().then(() => {
   Menu.setApplicationMenu(null);
+  installPermissions();
+  installIpc();
   if (isDev) {
     session.defaultSession.webRequest.onHeadersReceived((details, cb) => {
       const headers = { ...details.responseHeaders };

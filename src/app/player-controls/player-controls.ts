@@ -9,6 +9,7 @@ import {
   model,
   viewChild,
 } from '@angular/core';
+import { Recorder } from '../recording/recorder';
 import { PlayerSession } from '../session/player-session';
 import { formatTime } from '../text/format-time';
 import { FrameClock } from '../transport/frame-clock';
@@ -19,6 +20,7 @@ import { FrameClock } from '../transport/frame-clock';
  */
 @Component({
   selector: 'app-player-controls',
+  imports: [Recorder],
   templateUrl: './player-controls.html',
   styleUrl: './player-controls.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
