@@ -7,7 +7,8 @@
  *       prepare-image.ts   копія в робочу теку + зменшення, якщо > 9 Мпікс
  *       audiveris.ts       Audiveris -batch -transcribe -export  ->  MusicXML (або mvt1, mvt2...)
  *       progress -> рендерер (recognize:progress: сторінка i з n, фаза)
- *     -> { ok, pages: [{ fileName, musicXml[] }] } або типізована помилка; робоча тека в os.tmpdir() видаляється
+ *     -> { ok, pages: [{ fileName, musicXml[], image }] } або типізована помилка; робоча тека в os.tmpdir() видаляється
+ *        image = PNG, який бачив Audiveris (+ розмір і масштаб до оригіналу) - рендерер кладе його в бібліотеку
  *   ipc recognize:cancel -> вбиває поточний процес; результат поточного виклику = { kind: 'cancelled' }
  *
  * Типи обміну - src/app/desktop/desktop-api.ts (спільні з рендерером і preload).
@@ -17,7 +18,7 @@ import type { ChildProcess } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import type { RecognizeProgress, RecognizeResult } from '../../src/app/desktop/desktop-api';
+import type { RecognizedPage, RecognizeProgress, RecognizeResult } from '../../src/app/desktop/desktop-api';
 import { AudiverisFailure, findEngine, killTree, runAudiveris } from './audiveris';
 import { preparePage } from './prepare-image';
 
@@ -68,7 +69,7 @@ export async function recognizeFiles(files: string[], progress: (p: RecognizePro
   const work = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'bandura-omr-'));
   const smoke = process.env['BANDURA_SMOKE'] === '1';
   try {
-    const pages: { fileName: string; musicXml: string[] }[] = [];
+    const pages: RecognizedPage[] = [];
     for (let i = 0; i < files.length; i++) {
       const fileName = path.basename(files[i]);
       const page = i + 1;
@@ -87,11 +88,16 @@ export async function recognizeFiles(files: string[], progress: (p: RecognizePro
         if (smoke) {
           const sec = (a: number, b: number) => ((b - a) / 1000).toFixed(1);
           const size = prepared.scaled ? ` (-> ${prepared.width}x${prepared.height})` : '';
+          const png = prepared.png ? `, png ${(prepared.png.length / 1e6).toFixed(1)} MB` : ', no png';
           console.log(
-            `[recognize] ${page}/${files.length} ${fileName}: prepare ${sec(t0, t1)}s${size}, audiveris ${sec(t1, Date.now())}s, ${run.musicXml.length} xml`,
+            `[recognize] ${page}/${files.length} ${fileName}: prepare ${sec(t0, t1)}s${size}, audiveris ${sec(t1, Date.now())}s, ${run.musicXml.length} xml${png}`,
           );
         }
-        pages.push({ fileName, musicXml: run.musicXml });
+        const image =
+          prepared.png && prepared.width && prepared.height
+            ? { png: new Uint8Array(prepared.png), width: prepared.width, height: prepared.height, scale: prepared.scale }
+            : null;
+        pages.push({ fileName, musicXml: run.musicXml, image });
       } catch (e) {
         if (job.cancelled) return { ok: false, error: { kind: 'cancelled' } };
         const log = e instanceof AudiverisFailure ? e.logTail : '';

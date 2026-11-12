@@ -17,8 +17,24 @@ export type RecognizeError =
   | { readonly kind: 'cancelled' }
   | { readonly kind: 'page-failed'; readonly page: number; readonly fileName: string; readonly message: string; readonly log: string };
 
+/** Сторінка, як її побачив Audiveris (після зменшення до ≈ 8,5 Мпікс); координати нот (M3b) - у пікселях цього PNG. */
+export interface ScanPageImage {
+  readonly png: Uint8Array;
+  readonly width: number;
+  readonly height: number;
+  /** Підготовлений розмір / оригінальний (1 = не зменшено). */
+  readonly scale: number;
+}
+
+export interface RecognizedPage {
+  readonly fileName: string;
+  readonly musicXml: readonly string[];
+  /** null - формат, який main не декодує (tif/bmp іде в Audiveris як є). */
+  readonly image: ScanPageImage | null;
+}
+
 export type RecognizeResult =
-  | { readonly ok: true; readonly pages: readonly { readonly fileName: string; readonly musicXml: readonly string[] }[] }
+  | { readonly ok: true; readonly pages: readonly RecognizedPage[] }
   | { readonly ok: false; readonly error: RecognizeError };
 
 export interface BanduraDesktopApi {

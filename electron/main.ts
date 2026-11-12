@@ -24,7 +24,12 @@
  *    checks (secure context, AudioWorklet from blob:, fetch of demo/chords.musicxml), print
  *    `SMOKE {json}` and exit 0 (ok) / 1 (problems). Works with or without `--dev`.
  *    With `BANDURA_SMOKE_SCAN="<img1>;<img2>"` it also clicks «Відкрити скан…» (the dialog is bypassed with those files),
- *    waits for the real pipeline (Audiveris -> scoreFromScan -> player) and reports the loaded piece / error.
+ *    waits for the real pipeline (Audiveris -> scoreFromScan -> player -> library) and reports the loaded piece / error.
+ *    `BANDURA_SMOKE_IDB=write|read` checks that IndexedDB/localStorage persist under app:// across runs (write in one
+ *    run, read in the next) and dumps the library (core/library rows: titles, pages, sizes).
+ *    `BANDURA_SMOKE_USERDATA=<dir>` keeps smoke runs out of the real profile (library, Audiveris config).
+ *  - Library (M2b-L): IndexedDB of the renderer (core/library, Dexie) in <userData>; it works because `app` is a
+ *    standard scheme (storage APIs are disabled for non-standard ones) with a stable origin app://bandura.
  *
  * Build: `tsc -p tsconfig.electron.json` -> dist-electron/electron/*.js (package.json "main").
  */
@@ -45,6 +50,8 @@ const DEV_ORIGIN = `http://localhost:${DEV_PORT}`;
 const DEV_WS = `ws://localhost:${DEV_PORT}`;
 // dist-electron/electron/main.js -> project (or app.asar) root
 const WEB_ROOT = path.join(__dirname, '..', '..', 'dist', 'bandura-visual', 'browser');
+
+if (isSmoke && process.env['BANDURA_SMOKE_USERDATA']) app.setPath('userData', process.env['BANDURA_SMOKE_USERDATA']);
 
 protocol.registerSchemesAsPrivileged([
   { scheme: SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true } },
@@ -256,17 +263,23 @@ async function runSmoke(win: BrowserWindow): Promise<void> {
 
   if (smokeScanPaths()) {
     const t0 = Date.now();
+    // The start-up piece (demo / last composition) is already loaded: wait for the scan button to be busy and free again.
     const scan = (await wc.executeJavaScript(`(async () => {
       const btn = [...document.querySelectorAll('button')].find((b) => b.textContent.includes('скан'));
       if (!btn) return { error: 'no scan button' };
       btn.click();
       const deadline = Date.now() + 15 * 60 * 1000;
+      let started = false;
       while (Date.now() < deadline) {
         await new Promise((r) => setTimeout(r, 500));
         const err = document.querySelector('.error');
         if (err) return { error: err.textContent };
-        const name = document.querySelector('.name')?.textContent;
-        if (name && name !== 'Нічого не відкрито') return { name };
+        if (btn.disabled) started = true;
+        else if (started) {
+          await new Promise((r) => setTimeout(r, 1500)); // library save after load
+          const late = document.querySelector('.error');
+          return late ? { error: late.textContent } : { name: document.querySelector('.name')?.textContent };
+        }
       }
       return { error: 'timeout' };
     })()`)) as { name?: string; error?: string };
@@ -274,8 +287,50 @@ async function runSmoke(win: BrowserWindow): Promise<void> {
     if (scan.error) problems.push('scan: ' + scan.error);
   }
 
+  const idbMode = process.env['BANDURA_SMOKE_IDB'];
+  if (idbMode === 'write' || idbMode === 'read') {
+    const idb = (await wc.executeJavaScript(`(${smokeStorage.toString()})('${idbMode}')`)) as { marker?: unknown; localStorage?: unknown };
+    checks['storage'] = idb;
+    if (!idb.marker) problems.push('IndexedDB marker missing');
+    if (idb.localStorage !== 'yes') problems.push('localStorage marker missing');
+  }
+
   console.log('SMOKE ' + JSON.stringify({ ok: problems.length === 0, problems, checks }));
   app.exit(problems.length ? 1 : 0);
+}
+
+/** Runs IN THE RENDERER (serialized with toString): raw IndexedDB marker + a dump of the app library. */
+async function smokeStorage(mode: 'write' | 'read'): Promise<Record<string, unknown>> {
+  const req = <T>(r: IDBRequest<T>) => new Promise<T>((res, rej) => ((r.onsuccess = () => res(r.result)), (r.onerror = () => rej(r.error))));
+  const open = (name: string, upgrade?: (db: IDBDatabase) => void) => {
+    const r = indexedDB.open(name, upgrade ? 1 : undefined);
+    if (upgrade) r.onupgradeneeded = () => upgrade(r.result);
+    return req(r);
+  };
+  const out: Record<string, unknown> = { mode };
+  const db = await open('bandura-smoke', (d) => d.createObjectStore('kv'));
+  const kv = (m: IDBTransactionMode) => db.transaction('kv', m).objectStore('kv');
+  if (mode === 'write') {
+    await req(kv('readwrite').put({ at: Date.now() }, 'marker'));
+    localStorage.setItem('bandura.smoke', 'yes');
+  }
+  out['marker'] = (await req(kv('readonly').get('marker'))) ?? null;
+  out['localStorage'] = localStorage.getItem('bandura.smoke');
+  db.close();
+  const names = (await indexedDB.databases()).map((d) => d.name);
+  out['databases'] = names;
+  if (names.includes('bandura-visual-library')) {
+    const lib = await open('bandura-visual-library');
+    const all = (store: string) => req(lib.transaction(store).objectStore(store).getAll()) as Promise<Record<string, any>[]>;
+    out['library'] = {
+      compositions: (await all('compositions')).map((c) => ({ title: c['title'], source: c['source'], rev: c['rev'], pageCount: c['pageCount'], notes: c['doc'].notes.length, deleted: c['deletedAt'] !== null })),
+      versions: (await all('versions')).length,
+      pages: (await all('scanPages')).map((p) => ({ index: p['index'], width: p['width'], height: p['height'], scale: p['scale'], bytes: p['png'].byteLength })),
+    };
+    lib.close();
+  }
+  out['name'] = document.querySelector('.name')?.textContent ?? null;
+  return out;
 }
 
 app.whenReady().then(() => {

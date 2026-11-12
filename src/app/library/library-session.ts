@@ -1,0 +1,153 @@
+import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
+import { openLibrary, type CompositionInfo, type Library, type ScanPageInput, type SnapshotResult, type VersionInfo } from '../../core/library';
+import type { Score } from '../../core/score';
+import { PlayerSession } from '../session/player-session';
+
+/** The app's library; null where IndexedDB is missing (unit tests in jsdom) — then nothing is saved. */
+export const LIBRARY = new InjectionToken<Library | null>('LIBRARY', {
+  providedIn: 'root',
+  factory: () => (typeof indexedDB === 'undefined' ? null : openLibrary()),
+});
+
+const LAST_KEY = 'bandura.lastComposition';
+
+/**
+ * «Бібліотека» in the app: what is saved and which entry is playing. Opened files and scans are loaded into the
+ * player first (nothing waits for storage), then saved (core/library dedups same content) and the piece is marked
+ * with its composition id. The demo is never saved. The last opened entry's id lives in localStorage; on start
+ * (main.ts) it is reopened, otherwise the demo.
+ * Errors go to PlayerSession.error, like every other error of the toolbar.
+ */
+@Injectable({ providedIn: 'root' })
+export class LibrarySession {
+  private readonly session = inject(PlayerSession);
+  private readonly library = inject(LIBRARY);
+
+  readonly available = !!this.library;
+  readonly items = signal<CompositionInfo[]>([]);
+  readonly trash = signal<CompositionInfo[]>([]);
+  readonly currentId = computed(() => this.session.piece()?.compositionId ?? null);
+
+  async refresh(): Promise<void> {
+    if (!this.library) return;
+    await this.guard('прочитати бібліотеку', async () => {
+      const [items, trash] = await Promise.all([this.library!.list('active'), this.library!.list('trash')]);
+      this.items.set(items);
+      this.trash.set(trash);
+    });
+  }
+
+  /** «Відкрити файл…»: play it, then keep it. */
+  async openFile(file: File): Promise<void> {
+    const score = await this.session.openFile(file);
+    if (score) await this.keep(score, file.name.replace(/\.[^.]+$/, '') || file.name);
+  }
+
+  /** Saves a just-loaded piece (file or scan) and marks it as the current entry. */
+  async keep(score: Score, title: string, pages?: readonly ScanPageInput[]): Promise<void> {
+    if (!this.library) return;
+    await this.guard('зберегти в бібліотеку', async () => {
+      const created = await this.library!.create(score, { title, pages });
+      this.session.attachComposition(score, created.id, created.title);
+      remember(created.id);
+      await this.refresh();
+    });
+  }
+
+  async open(id: string): Promise<boolean> {
+    if (!this.library) return false;
+    return (
+      (await this.guard('відкрити з бібліотеки', async () => {
+        const c = await this.library!.get(id);
+        if (!c) return false;
+        this.session.load(c.title, c.score, c.id);
+        remember(c.id);
+        return true;
+      })) ?? false
+    );
+  }
+
+  /** On start: the last opened entry (if it still exists and is not in the trash), else the demo. */
+  async reopenLast(): Promise<void> {
+    const id = recall();
+    const c = id && this.library ? await this.library.get(id).catch(() => null) : null;
+    if (c && c.deletedAt === null) await this.open(c.id);
+    else await this.session.openDemo();
+    await this.refresh();
+  }
+
+  async rename(id: string, title: string): Promise<void> {
+    await this.guard('перейменувати', async () => {
+      await this.library!.rename(id, title);
+      const piece = this.session.piece();
+      if (piece?.compositionId === id) this.session.attachComposition(piece.score, id, title.trim());
+      await this.refresh();
+    });
+  }
+
+  async moveToTrash(id: string): Promise<void> {
+    await this.guard('перемістити в кошик', async () => {
+      await this.library!.moveToTrash(id);
+      await this.refresh();
+    });
+  }
+
+  async restoreFromTrash(id: string): Promise<void> {
+    await this.guard('відновити з кошика', async () => {
+      await this.library!.restoreFromTrash(id);
+      await this.refresh();
+    });
+  }
+
+  async purge(id: string): Promise<void> {
+    await this.guard('видалити назавжди', async () => {
+      await this.library!.purge(id);
+      await this.refresh();
+    });
+  }
+
+  async history(id: string): Promise<VersionInfo[]> {
+    return (await this.guard('прочитати версії', () => this.library!.history(id))) ?? [];
+  }
+
+  /** The restored state replaces the current one in the library; if it is playing, the player reloads it. */
+  async restoreVersion(id: string, versionId: string): Promise<void> {
+    await this.guard('відновити версію', async () => {
+      const c = await this.library!.restoreVersion(id, versionId);
+      if (this.currentId() === id) this.session.load(c.title, c.score, c.id);
+      await this.refresh();
+    });
+  }
+
+  /** «Зберегти версію» of the playing entry. */
+  async saveVersion(): Promise<SnapshotResult | null> {
+    const id = this.currentId();
+    if (!id) return null;
+    return (await this.guard('зберегти версію', () => this.library!.snapshot(id, 'manual'))) ?? null;
+  }
+
+  private async guard<T>(what: string, work: () => Promise<T>): Promise<T | undefined> {
+    try {
+      return await work();
+    } catch (e) {
+      this.session.error.set(`Бібліотека: не вдалося ${what}: ${e instanceof Error ? e.message : String(e)}`);
+      return undefined;
+    }
+  }
+}
+
+function remember(id: string): void {
+  try {
+    localStorage.setItem(LAST_KEY, id);
+  } catch {
+    // storage blocked: the app just starts with the demo next time
+  }
+}
+
+function recall(): string | null {
+  try {
+    return localStorage.getItem(LAST_KEY);
+  } catch {
+    return null;
+  }
+}

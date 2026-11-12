@@ -15,9 +15,10 @@
  *
  *   Score ─ musicxml/write.ts ─► MusicXML (hands as <words>, round-trips with import)
  *   Score ─ midi/write.ts ─► MIDI bytes
+ *   Score ⇄ json/score-json.ts ⇄ plain JSON { schemaVersion: 1, … }, fractions as "n/d" (storage: core/library)
  *
  * Folders: model/ — the data (Score, Note, Fraction); musicxml/ and midi/ — one reader + one writer per format;
- * linearize/ — written notation → played order.
+ * linearize/ — written notation → played order; json/ — the stored form.
  */
 import { Fraction } from './model/fraction';
 import type { Score } from './model/score';
@@ -28,6 +29,7 @@ import { readMidi } from './midi/read';
 import { writeMidi } from './midi/write';
 
 export { Fraction };
+export { SCORE_SCHEMA_VERSION, scoreFromJson, scoreToJson, type ScoreJson } from './json/score-json';
 export type { Hand, Note, Part, PartRole, Score, ScoreSource, Spelling, Staff, Step, System, TimeSig } from './model/score';
 
 /** Partwise MusicXML text → linear Score. Throws on invalid XML or timewise files. */

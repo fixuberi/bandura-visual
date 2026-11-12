@@ -36,7 +36,7 @@
 | `core/recording/` | Як записати гру? | `startRecording(device) → {level, stop(): Recording}`; Recording = PCM + sampleRate → WAV у локальну теку (через preload) |
 | `electron/` | Як застосунок живе на комп'ютері? | main-процес: вікно, preload-API (`recognizeScan`, діалоги файлів), запуск рушіїв, прогрес |
 | `engines/` | Який рушій розпізнає і як його запустити? | CLI кожного рушія: `pages → musicxml + boxes.json`; вибір рушія — за S1 |
-| `core/library/` | Де лежать композиції і як вони не губляться? | `Library` (list/get/save/delete/history/restore); синхронізація всередині |
+| `core/library/` | Де лежать композиції і як вони не губляться? | `openLibrary() → Library`: list / get / create / save / snapshot / history / restoreVersion / rename / кошик / purge / pages; локально на Dexie (M2b-L), синхронізація (M2b) — всередині поверх тих самих полів |
 | `app/` (Angular) | Що бачить користувач? | `BanduraView`, `PianoRoll` (перегляд і редагування), `ScanViewer`, екрани імпорту |
 
 Залежності йдуть в один бік: `recognition → score → timeline → playback → app`. `instrument` використовують `timeline` і `app`. Ядро не знає про Electron — `recognition` отримує API через інтерфейс, тож ядро й далі тестується без оболонки.
@@ -213,6 +213,8 @@ sequenceDiagram
 Запис лишається локально (Q11d); у хмару — лише ноти, коли буде M2.
 
 ### 4.3 Збереження, синхронізація, бекапи
+
+Спершу локально (D15, M2b-L): IndexedDB у renderer — `compositions` (doc = `scoreToJson`, schemaVersion 1; `rev` — локальний лічильник змін; `deletedAt` — кошик; `contentHash`), `versions` (лише додавання: при створенні, `save` — не частіше ніж раз на 5 хв, «Зберегти версію», перед правками, перед відновленням), `scanPages` (PNG, які бачив Audiveris). Хмара нижче — M2a/M2b поверх цих полів.
 
 ```mermaid
 sequenceDiagram

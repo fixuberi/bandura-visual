@@ -13,6 +13,8 @@ export interface LoadedPiece {
   name: string;
   score: Score;
   timeline: Timeline;
+  /** Library entry this piece is (null = demo / not saved). Set by LibrarySession. */
+  compositionId: string | null;
 }
 
 /**
@@ -39,26 +41,32 @@ export class PlayerSession {
     inject(DestroyRef).onDestroy(unsubscribe);
   }
 
-  openFile(file: File): Promise<void> {
+  /** Resolves with the loaded Score, or null if the file could not be read (the error is in `error`). */
+  openFile(file: File): Promise<Score | null> {
     return this.loadFrom(file.name, file.name, () => file.arrayBuffer());
   }
 
-  openDemo(): Promise<void> {
-    return this.loadFrom('Демо: акорди', DEMO_URL, async () => {
+  async openDemo(): Promise<void> {
+    await this.loadFrom('Демо: акорди', DEMO_URL, async () => {
       const response = await fetch(DEMO_URL);
       if (!response.ok) throw new Error(`демо недоступне (${response.status})`);
       return response.arrayBuffer();
     });
   }
 
-  load(name: string, score: Score): void {
+  load(name: string, score: Score, compositionId: string | null = null): void {
     const timeline = buildTimeline(score, this.instrument);
     this.transport.pause();
     this.transport.load(timeline, this.instrument, score.tempoBpm);
     this.loopRange.set(null);
     this.transport.setLoop(null);
-    this.piece.set({ name, score, timeline });
+    this.piece.set({ name, score, timeline, compositionId });
     this.error.set(null);
+  }
+
+  /** Marks the loaded piece as a library entry (after it was saved). No-op if another piece was loaded meanwhile. */
+  attachComposition(score: Score, compositionId: string, name: string): void {
+    this.piece.update((p) => (p && p.score === score ? { ...p, compositionId, name } : p));
   }
 
   togglePlay(): void {
@@ -111,11 +119,14 @@ export class PlayerSession {
     this.transport.setLoop(null);
   }
 
-  private async loadFrom(name: string, fileName: string, bytes: () => Promise<ArrayBuffer>): Promise<void> {
+  private async loadFrom(name: string, fileName: string, bytes: () => Promise<ArrayBuffer>): Promise<Score | null> {
     try {
-      this.load(name, readScoreFile(fileName, await bytes()));
+      const score = readScoreFile(fileName, await bytes());
+      this.load(name, score);
+      return score;
     } catch (e) {
       this.error.set(`Не вдалося відкрити «${name}»: ${message(e)}`);
+      return null;
     }
   }
 }

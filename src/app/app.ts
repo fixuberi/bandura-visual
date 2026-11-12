@@ -11,6 +11,8 @@ import { PlayerControls } from './player-controls/player-controls';
  *   transport/        Transport behind the TRANSPORT token (real Web Audio transport; SilentTransport is the silent alternative, see app.config.ts)
  *                     + FrameClock: the one requestAnimationFrame loop reading transport.now() (O14).
  *   session/          PlayerSession: open file / demo → Score → Timeline → Transport; playback state as signals.
+ *   library/          LibrarySession + «Бібліотека» dialog: opened files and scans are saved locally (core/library, IndexedDB);
+ *                     the last opened one is reopened on start (main.ts), else the demo.
  *   player-controls/  toolbar: files, play, seek, tempo, loop, metronome, voice (+ volume), latency, labels.
  *   recording/        «Запис»: record own playing from a microphone to WAV (core/recording), saved via the Electron preload.
  *   bandura/          SVG of the bandura; strings from the preset geometry, highlighted per frame.

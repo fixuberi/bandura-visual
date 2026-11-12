@@ -1,0 +1,198 @@
+import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
+import { fixture } from '../fixtures/load';
+import { Fraction, importMusicXml, type Score } from '../score';
+import { AUTO_VERSION_INTERVAL_MS, contentHash, openLibrary, type Library } from './index';
+
+const MIN = 60 * 1000;
+
+describe('Library (Dexie on fake-indexeddb)', () => {
+  let clock: number;
+  let lib: Library;
+  let factory: IDBFactory;
+  const open = () => openLibrary({ indexedDB: factory, IDBKeyRange, now: () => clock });
+
+  beforeEach(() => {
+    clock = Date.UTC(2026, 10, 12, 10, 0);
+    factory = new IDBFactory();
+    lib = open();
+  });
+  afterEach(() => lib.close());
+
+  const score = (file = 'voice-and-bandura') => importMusicXml(fixture(`musicxml/${file}.musicxml`));
+  /** A changed copy: one note moved by a quarter. */
+  const edited = (s: Score, by = 1): Score => ({
+    ...s,
+    notes: s.notes.map((n, i) => (i === 0 ? { ...n, duration: Fraction.add(n.duration, Fraction.of(by)) } : n)),
+  });
+
+  it('creates a composition with its first version and reads it back', async () => {
+    const s = score();
+    const { id, existing } = await lib.create(s, { title: 'Пісня' });
+    expect(existing).toBe(false);
+    const c = (await lib.get(id))!;
+    expect(c).toMatchObject({ id, title: 'Пісня', source: 'musicxml', rev: 1, deletedAt: null, pageCount: 0 });
+    expect(c.score).toEqual({ ...s, id, title: 'Пісня' });
+    const history = await lib.history(id);
+    expect(history.map((v) => [v.reason, v.rev])).toEqual([['create', 1]]);
+    expect((await lib.list()).map((x) => x.id)).toEqual([id]);
+  });
+
+  it('persists across reopening the database', async () => {
+    const { id } = await lib.create(score());
+    lib.close();
+    lib = open();
+    expect((await lib.get(id))?.score.notes.length).toBe(score().notes.length);
+  });
+
+  it('opening the same content again returns the existing entry (not when it is in the trash)', async () => {
+    const a = await lib.create(score(), { title: 'Перше' });
+    const b = await lib.create(score(), { title: 'Друге' }); // a fresh import: new score id, same music
+    expect(b).toEqual({ id: a.id, title: 'Перше', existing: true });
+    expect(await lib.list()).toHaveLength(1);
+
+    await lib.moveToTrash(a.id);
+    const c = await lib.create(score());
+    expect(c.existing).toBe(false);
+    expect(c.id).not.toBe(a.id);
+  });
+
+  it('hashes music, not id or title', async () => {
+    const s = score();
+    expect(await contentHash({ ...s, id: 'x', title: 'y' })).toBe(await contentHash(s));
+    expect(await contentHash(edited(s))).not.toBe(await contentHash(s));
+  });
+
+  it('save: no-op on same content; rev+1 on change; auto version only after 5 min since the last one', async () => {
+    const s = score();
+    const { id } = await lib.create(s);
+    expect(await lib.save(id, s)).toEqual({ rev: 1, changed: false, version: null });
+
+    clock += 1 * MIN;
+    const r1 = await lib.save(id, edited(s, 1));
+    expect(r1).toMatchObject({ rev: 2, changed: true, version: null });
+
+    clock += AUTO_VERSION_INTERVAL_MS - 1 * MIN; // 5 min after 'create'
+    const r2 = await lib.save(id, edited(s, 2));
+    expect(r2.version).toMatchObject({ reason: 'auto', rev: 3 });
+
+    clock += 1 * MIN;
+    expect((await lib.save(id, edited(s, 3))).version).toBeNull();
+    expect((await lib.history(id)).map((v) => v.reason)).toEqual(['auto', 'create']);
+    expect((await lib.get(id))!.score.notes[0].duration).toEqual(edited(s, 3).notes[0].duration);
+  });
+
+  it('snapshot: manual version of the stored doc, no duplicate when nothing changed', async () => {
+    const s = score();
+    const { id } = await lib.create(s);
+    const same = await lib.snapshot(id, 'before-edit');
+    expect(same.created).toBe(false);
+    expect(same.version.reason).toBe('create');
+
+    clock += MIN;
+    await lib.save(id, edited(s));
+    const manual = await lib.snapshot(id);
+    expect(manual).toMatchObject({ created: true, version: { reason: 'manual', rev: 2 } });
+    expect((await lib.snapshot(id)).created).toBe(false);
+  });
+
+  it('restoreVersion keeps the replaced state as a version and bumps rev', async () => {
+    const s = score();
+    const { id } = await lib.create(s);
+    const [first] = await lib.history(id);
+    clock += MIN;
+    await lib.save(id, edited(s));
+
+    clock += MIN;
+    const restored = await lib.restoreVersion(id, first.id);
+    expect(restored.rev).toBe(3);
+    expect(restored.score.notes).toEqual(s.notes);
+    const history = await lib.history(id);
+    expect(history.map((v) => [v.reason, v.rev])).toEqual([
+      ['before-restore', 2],
+      ['create', 1],
+    ]);
+    // the edited state is recoverable
+    const back = await lib.restoreVersion(id, history[0].id);
+    expect(back.score.notes[0].duration).toEqual(edited(s).notes[0].duration);
+    await expect(lib.restoreVersion(id, 'nope')).rejects.toThrow(/версію не знайдено/);
+  });
+
+  it('rename updates title in the row and in the document', async () => {
+    const { id } = await lib.create(score(), { title: 'Старе' });
+    clock += MIN;
+    await lib.rename(id, '  Нове  ');
+    const c = (await lib.get(id))!;
+    expect([c.title, c.score.title, c.rev, c.updatedAt]).toEqual(['Нове', 'Нове', 2, clock]);
+    await expect(lib.rename(id, ' ')).rejects.toThrow(/порожня/);
+  });
+
+  it('trash: move, list, restore, purge with versions and pages', async () => {
+    const a = await lib.create(score('voice-and-bandura'), { title: 'A', pages: [page('a.png')] });
+    clock += MIN;
+    const b = await lib.create(score('grace-and-tuplets'), { title: 'B' });
+    expect((await lib.list()).map((x) => x.title)).toEqual(['B', 'A']);
+
+    clock += MIN;
+    await lib.moveToTrash(a.id);
+    expect((await lib.list()).map((x) => x.title)).toEqual(['B']);
+    const trash = await lib.list('trash');
+    expect(trash.map((x) => [x.title, x.deletedAt, x.rev])).toEqual([['A', clock, 2]]);
+
+    await lib.restoreFromTrash(a.id);
+    expect((await lib.get(a.id))!.deletedAt).toBeNull();
+
+    await lib.moveToTrash(b.id);
+    await lib.purge(b.id);
+    expect(await lib.get(b.id)).toBeNull();
+    expect(await lib.history(b.id)).toEqual([]);
+    expect(await lib.list('trash')).toEqual([]);
+    expect(await lib.pages(a.id)).toHaveLength(1);
+  });
+
+  it('stores scan pages in order as PNG blobs', async () => {
+    const pages = [page('p1.png', [1, 2, 3]), page('p2.png', [4, 5])];
+    const { id } = await lib.create(score(), { pages });
+    expect((await lib.get(id))!.pageCount).toBe(2);
+    const back = await lib.pages(id);
+    expect(back.map((p) => [p.index, p.fileName, p.width, p.height, p.scale, p.png.type])).toEqual([
+      [0, 'p1.png', 100, 200, 0.5, 'image/png'],
+      [1, 'p2.png', 100, 200, 0.5, 'image/png'],
+    ]);
+    expect([...new Uint8Array(await blobBytes(back[1].png))]).toEqual([4, 5]);
+  });
+
+  it('attaches pages to an existing entry that had none', async () => {
+    const a = await lib.create(score());
+    await lib.create(score(), { pages: [page('p1.png')] });
+    expect((await lib.get(a.id))!.pageCount).toBe(1);
+  });
+
+  it('copies page bytes (a later change to the caller buffer does not leak in)', async () => {
+    const bytes = new Uint8Array([9, 9, 9, 9]);
+    const view = new Uint8Array(bytes.buffer, 1, 2);
+    const { id } = await lib.create(score(), { pages: [{ ...page('x.png'), png: view }] });
+    bytes.fill(0);
+    expect([...new Uint8Array(await blobBytes((await lib.pages(id))[0].png))]).toEqual([9, 9]);
+  });
+
+  it('rejects operations on a missing composition', async () => {
+    await expect(lib.save('missing', score())).rejects.toThrow(/не знайдено/);
+    await expect(lib.snapshot('missing')).rejects.toThrow(/не знайдено/);
+    expect(await lib.get('missing')).toBeNull();
+  });
+});
+
+function page(fileName: string, bytes = [137, 80, 78, 71]) {
+  return { fileName, png: new Uint8Array(bytes), width: 100, height: 200, scale: 0.5 };
+}
+
+/** jsdom's Blob may lack arrayBuffer(); FileReader works everywhere. */
+function blobBytes(blob: Blob): Promise<ArrayBuffer> {
+  if (typeof blob.arrayBuffer === 'function') return blob.arrayBuffer();
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result as ArrayBuffer);
+    r.onerror = () => reject(r.error);
+    r.readAsArrayBuffer(blob);
+  });
+}

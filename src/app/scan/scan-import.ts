@@ -1,15 +1,19 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { scoreFromScan } from '../../core/recognition';
-import type { RecognizeError, RecognizeProgress } from '../desktop/desktop-api';
+import type { ScanPageInput } from '../../core/library';
+import type { RecognizedPage, RecognizeError, RecognizeProgress } from '../desktop/desktop-api';
+import { LibrarySession } from '../library/library-session';
 import { PlayerSession } from '../session/player-session';
 
 /**
  * «Відкрити скан…»: main показує діалог і розпізнає сторінки (Audiveris), тут із MusicXML збирається Score
- * (core/recognition) і вантажиться в плеєр, як будь-який інший файл. Лише в Electron (window.banduraDesktop).
+ * (core/recognition) і вантажиться в плеєр, як будь-який інший файл, а потім зберігається в бібліотеку разом зі сторінками
+ * (PNG, які бачив Audiveris). Лише в Electron (window.banduraDesktop).
  */
 @Injectable({ providedIn: 'root' })
 export class ScanImport {
   private readonly session = inject(PlayerSession);
+  private readonly library = inject(LibrarySession);
   private readonly api = window.banduraDesktop;
 
   readonly available = !!this.api;
@@ -48,8 +52,10 @@ export class ScanImport {
       console.info(
         `[scan] ${report.pages} стор., систем ${report.systems} (${report.systemsPerPage.join('+')}), нот ${report.notes} (голос ${report.voiceNotes}), відкинуто станів ${report.droppedStaves}`,
       );
-      this.session.load(`${score.title || 'Скан'} (скан)`, score);
+      const title = score.title || 'Скан';
+      this.session.load(title, score);
       console.info(`[scan] без струни: ${this.session.piece()?.timeline.missing.length ?? 0}`);
+      await this.library.keep(score, title, scanPages(result.pages));
     } catch (e) {
       this.session.error.set(`Не вдалося обробити скан: ${e instanceof Error ? e.message : String(e)}`);
     } finally {
@@ -61,6 +67,15 @@ export class ScanImport {
   cancel(): void {
     void this.api?.cancelRecognize();
   }
+}
+
+/** Усі сторінки з PNG — або жодної: індекс сторінки в бібліотеці = номер сторінки скану. */
+function scanPages(pages: readonly RecognizedPage[]): ScanPageInput[] | undefined {
+  if (!pages.every((p) => p.image)) {
+    console.info('[scan] не всі сторінки мають PNG (tif/bmp) — сторінки в бібліотеку не збережено');
+    return undefined;
+  }
+  return pages.map((p) => ({ fileName: p.fileName, ...p.image! }));
 }
 
 function describeError(e: RecognizeError): string {

@@ -1,0 +1,126 @@
+/**
+ * What the library stores (IndexedDB rows) and what it hands out. Field names match the future Supabase tables
+ * (`compositions`, `score_versions`), so M2b sync is a transport on top, not a migration.
+ */
+import type { Score, ScoreJson, ScoreSource } from '../../score';
+
+/** Why a version was written (D15). */
+export type VersionReason =
+  /** First state, written by `create`. */
+  | 'create'
+  /** `save` after ≥ 5 min without a version. */
+  | 'auto'
+  /** «Зберегти версію». */
+  | 'manual'
+  /** Before the first edit after opening (M3a). */
+  | 'before-edit'
+  /** Current state, written by `restoreVersion` before it replaces the doc. */
+  | 'before-restore';
+
+/** A list row: everything but the document. */
+export interface CompositionInfo {
+  readonly id: string;
+  readonly title: string;
+  readonly source: ScoreSource;
+  /** ms since epoch. */
+  readonly createdAt: number;
+  readonly updatedAt: number;
+  /** null = active; a timestamp = in the trash («кошик»). */
+  readonly deletedAt: number | null;
+  /** Local change counter, +1 on every change of the row (doc, title, trash). Sync base for M2b. */
+  readonly rev: number;
+  readonly pageCount: number;
+}
+
+export interface Composition extends CompositionInfo {
+  /** `score.id` = composition id, `score.title` = composition title. */
+  readonly score: Score;
+}
+
+export interface VersionInfo {
+  readonly id: string;
+  readonly compositionId: string;
+  /** Composition rev of the saved document. */
+  readonly rev: number;
+  readonly createdAt: number;
+  readonly reason: VersionReason;
+}
+
+/** A scan page as Audiveris saw it (after downscaling); note coordinates (M3b) refer to this image. */
+export interface ScanPageInput {
+  readonly fileName: string;
+  readonly png: ArrayBuffer | Uint8Array;
+  readonly width: number;
+  readonly height: number;
+  /** Prepared size / original size (1 = not scaled). */
+  readonly scale: number;
+}
+
+export interface ScanPage extends Omit<ScanPageInput, 'png'> {
+  readonly compositionId: string;
+  /** 0-based page order. */
+  readonly index: number;
+  readonly png: Blob;
+}
+
+export interface CreateResult {
+  readonly id: string;
+  /** The stored title (an existing entry keeps its own, e.g. after a rename). */
+  readonly title: string;
+  /** true = the same content was already in the library (not in the trash); nothing new was written. */
+  readonly existing: boolean;
+}
+
+export interface SaveResult {
+  readonly rev: number;
+  /** false = same content as stored, nothing written. */
+  readonly changed: boolean;
+  /** The automatic version, if this save wrote one. */
+  readonly version: VersionInfo | null;
+}
+
+export interface SnapshotResult {
+  readonly version: VersionInfo;
+  /** false = the latest version already has this content; it is returned instead of a duplicate. */
+  readonly created: boolean;
+}
+
+// ── rows ──────────────────────────────────────────────────────────────────────────────────────────────────
+
+export interface CompositionRow {
+  id: string;
+  title: string;
+  source: ScoreSource;
+  doc: ScoreJson;
+  createdAt: number;
+  updatedAt: number;
+  deletedAt: number | null;
+  rev: number;
+  /** SHA-256 of the musical content (no id / title), see content/content-hash.ts. */
+  contentHash: string;
+  pageCount: number;
+  /** createdAt of the newest version — the 5-minute rule reads it without scanning versions. */
+  lastVersionAt: number;
+}
+
+/** Append-only. */
+export interface VersionRow {
+  id: string;
+  compositionId: string;
+  rev: number;
+  doc: ScoreJson;
+  contentHash: string;
+  createdAt: number;
+  reason: VersionReason;
+}
+
+/** Bytes, not Blob: survives every IndexedDB implementation; Chromium moves large values out of line anyway. */
+export interface ScanPageRow {
+  compositionId: string;
+  index: number;
+  fileName: string;
+  png: ArrayBuffer;
+  width: number;
+  height: number;
+  scale: number;
+}
