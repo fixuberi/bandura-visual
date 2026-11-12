@@ -1,0 +1,173 @@
+{
+ "label": "\u041f\u041e\u041f\u0415\u0420\u0415\u0414\u041d\u042c\u041e, \u043d\u0430 \u043d\u0435\u0447\u0438\u0449\u0435\u043d\u0456\u0439 \u0447\u0435\u0440\u043d\u0435\u0442\u0446\u0456",
+ "ref": "../../.claude/new-feature-planning/bandura-visual-prd/inputs/reference/pro-supruna-bandura.draft.musicxml",
+ "engine": "out/audiveris-sw",
+ "pages": {
+  "1": {
+   "mode": "system",
+   "ref_systems": 4,
+   "eng_systems": 4,
+   "ref_notes": 214,
+   "eng_notes": 208,
+   "strict": 165,
+   "per_staff": 196,
+   "pitch_bag": 201,
+   "systems": [
+    {
+     "ref": 64,
+     "eng": 63,
+     "matched": 48,
+     "acc": 75.0
+    },
+    {
+     "ref": 51,
+     "eng": 48,
+     "matched": 40,
+     "acc": 78.4
+    },
+    {
+     "ref": 50,
+     "eng": 50,
+     "matched": 33,
+     "acc": 66.0
+    },
+    {
+     "ref": 49,
+     "eng": 47,
+     "matched": 44,
+     "acc": 89.8
+    }
+   ],
+   "by_ref_staff": {
+    "1": [
+     144,
+     157
+    ],
+    "2": [
+     52,
+     57
+    ]
+   },
+   "extra": 43
+  },
+  "2": {
+   "mode": "system",
+   "ref_systems": 4,
+   "eng_systems": 4,
+   "ref_notes": 181,
+   "eng_notes": 174,
+   "strict": 127,
+   "per_staff": 160,
+   "pitch_bag": 169,
+   "systems": [
+    {
+     "ref": 48,
+     "eng": 44,
+     "matched": 31,
+     "acc": 64.6
+    },
+    {
+     "ref": 46,
+     "eng": 44,
+     "matched": 32,
+     "acc": 69.6
+    },
+    {
+     "ref": 48,
+     "eng": 50,
+     "matched": 33,
+     "acc": 68.8
+    },
+    {
+     "ref": 39,
+     "eng": 36,
+     "matched": 31,
+     "acc": 79.5
+    }
+   ],
+   "by_ref_staff": {
+    "1": [
+     109,
+     123
+    ],
+    "2": [
+     51,
+     58
+    ]
+   },
+   "extra": 47
+  },
+  "3": {
+   "mode": "system",
+   "ref_systems": 4,
+   "eng_systems": 4,
+   "ref_notes": 170,
+   "eng_notes": 164,
+   "strict": 117,
+   "per_staff": 151,
+   "pitch_bag": 162,
+   "systems": [
+    {
+     "ref": 53,
+     "eng": 54,
+     "matched": 36,
+     "acc": 67.9
+    },
+    {
+     "ref": 40,
+     "eng": 35,
+     "matched": 24,
+     "acc": 60.0
+    },
+    {
+     "ref": 25,
+     "eng": 25,
+     "matched": 17,
+     "acc": 68.0
+    },
+    {
+     "ref": 52,
+     "eng": 50,
+     "matched": 40,
+     "acc": 76.9
+    }
+   ],
+   "by_ref_staff": {
+    "1": [
+     100,
+     115
+    ],
+    "2": [
+     51,
+     55
+    ]
+   },
+   "extra": 47
+  }
+ },
+ "total": {
+  "ref_notes": 565,
+  "eng_notes": 546,
+  "strict": 409,
+  "pitch_bag": 532,
+  "extra": 137,
+  "per_staff": 507,
+  "by_ref_staff": {
+   "1": [
+    353,
+    395
+   ],
+   "2": [
+    154,
+    170
+   ]
+  },
+  "by_ref_staff_pct": {
+   "1": 89.4,
+   "2": 90.6
+  },
+  "strict_pct": 72.4,
+  "per_staff_pct": 89.7,
+  "pitch_bag_pct": 94.2
+ }
+}

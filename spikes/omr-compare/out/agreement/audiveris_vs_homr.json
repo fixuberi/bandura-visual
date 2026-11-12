@@ -1,0 +1,344 @@
+{
+ "label": "agreement, NOT accuracy",
+ "a": "out/audiveris",
+ "b": "out/homr",
+ "pages": {
+  "1": {
+   "mode": "system",
+   "ref_systems": 4,
+   "eng_systems": 4,
+   "ref_notes": 218,
+   "eng_notes": 169,
+   "strict": 157,
+   "per_staff": null,
+   "pitch_bag": 163,
+   "systems": [
+    {
+     "ref": 64,
+     "eng": 50,
+     "matched": 44,
+     "acc": 68.8
+    },
+    {
+     "ref": 52,
+     "eng": 38,
+     "matched": 38,
+     "acc": 73.1
+    },
+    {
+     "ref": 51,
+     "eng": 32,
+     "matched": 31,
+     "acc": 60.8
+    },
+    {
+     "ref": 51,
+     "eng": 49,
+     "matched": 44,
+     "acc": 86.3
+    }
+   ],
+   "by_ref_staff": {
+    "1": [
+     148,
+     161
+    ],
+    "2": [
+     15,
+     57
+    ]
+   },
+   "extra": 12
+  },
+  "2": {
+   "mode": "system",
+   "ref_systems": 4,
+   "eng_systems": 4,
+   "ref_notes": 185,
+   "eng_notes": 121,
+   "strict": 117,
+   "per_staff": null,
+   "pitch_bag": 117,
+   "systems": [
+    {
+     "ref": 49,
+     "eng": 32,
+     "matched": 31,
+     "acc": 63.3
+    },
+    {
+     "ref": 48,
+     "eng": 35,
+     "matched": 35,
+     "acc": 72.9
+    },
+    {
+     "ref": 50,
+     "eng": 28,
+     "matched": 27,
+     "acc": 54.0
+    },
+    {
+     "ref": 38,
+     "eng": 26,
+     "matched": 24,
+     "acc": 63.2
+    }
+   ],
+   "by_ref_staff": {
+    "1": [
+     117,
+     125
+    ],
+    "2": [
+     3,
+     60
+    ]
+   },
+   "extra": 4
+  },
+  "3": {
+   "mode": "system",
+   "ref_systems": 4,
+   "eng_systems": 4,
+   "ref_notes": 167,
+   "eng_notes": 142,
+   "strict": 107,
+   "per_staff": null,
+   "pitch_bag": 129,
+   "systems": [
+    {
+     "ref": 54,
+     "eng": 30,
+     "matched": 30,
+     "acc": 55.6
+    },
+    {
+     "ref": 38,
+     "eng": 30,
+     "matched": 27,
+     "acc": 71.1
+    },
+    {
+     "ref": 25,
+     "eng": 28,
+     "matched": 17,
+     "acc": 68.0
+    },
+    {
+     "ref": 50,
+     "eng": 54,
+     "matched": 33,
+     "acc": 66.0
+    }
+   ],
+   "by_ref_staff": {
+    "1": [
+     101,
+     113
+    ],
+    "2": [
+     23,
+     54
+    ]
+   },
+   "extra": 35
+  },
+  "4": {
+   "mode": "system",
+   "ref_systems": 4,
+   "eng_systems": 4,
+   "ref_notes": 167,
+   "eng_notes": 97,
+   "strict": 95,
+   "per_staff": null,
+   "pitch_bag": 95,
+   "systems": [
+    {
+     "ref": 43,
+     "eng": 24,
+     "matched": 24,
+     "acc": 55.8
+    },
+    {
+     "ref": 60,
+     "eng": 36,
+     "matched": 36,
+     "acc": 60.0
+    },
+    {
+     "ref": 26,
+     "eng": 16,
+     "matched": 15,
+     "acc": 57.7
+    },
+    {
+     "ref": 38,
+     "eng": 21,
+     "matched": 20,
+     "acc": 52.6
+    }
+   ],
+   "by_ref_staff": {
+    "1": [
+     95,
+     98
+    ],
+    "2": [
+     2,
+     69
+    ]
+   },
+   "extra": 2
+  },
+  "5": {
+   "mode": "system",
+   "ref_systems": 4,
+   "eng_systems": 4,
+   "ref_notes": 157,
+   "eng_notes": 104,
+   "strict": 100,
+   "per_staff": null,
+   "pitch_bag": 102,
+   "systems": [
+    {
+     "ref": 46,
+     "eng": 33,
+     "matched": 33,
+     "acc": 71.7
+    },
+    {
+     "ref": 39,
+     "eng": 26,
+     "matched": 26,
+     "acc": 66.7
+    },
+    {
+     "ref": 45,
+     "eng": 30,
+     "matched": 28,
+     "acc": 62.2
+    },
+    {
+     "ref": 27,
+     "eng": 15,
+     "matched": 13,
+     "acc": 48.1
+    }
+   ],
+   "by_ref_staff": {
+    "1": [
+     100,
+     102
+    ],
+    "2": [
+     4,
+     55
+    ]
+   },
+   "extra": 4
+  },
+  "6": {
+   "mode": "system",
+   "ref_systems": 4,
+   "eng_systems": 4,
+   "ref_notes": 183,
+   "eng_notes": 122,
+   "strict": 118,
+   "per_staff": null,
+   "pitch_bag": 120,
+   "systems": [
+    {
+     "ref": 62,
+     "eng": 48,
+     "matched": 47,
+     "acc": 75.8
+    },
+    {
+     "ref": 22,
+     "eng": 8,
+     "matched": 8,
+     "acc": 36.4
+    },
+    {
+     "ref": 43,
+     "eng": 30,
+     "matched": 29,
+     "acc": 67.4
+    },
+    {
+     "ref": 56,
+     "eng": 36,
+     "matched": 34,
+     "acc": 60.7
+    }
+   ],
+   "by_ref_staff": {
+    "1": [
+     118,
+     122
+    ],
+    "2": [
+     3,
+     61
+    ]
+   },
+   "extra": 4
+  },
+  "7": {
+   "mode": "system",
+   "ref_systems": 1,
+   "eng_systems": 1,
+   "ref_notes": 39,
+   "eng_notes": 44,
+   "strict": 35,
+   "per_staff": 38,
+   "pitch_bag": 39,
+   "systems": [
+    {
+     "ref": 39,
+     "eng": 44,
+     "matched": 35,
+     "acc": 89.7
+    }
+   ],
+   "by_ref_staff": {
+    "1": [
+     20,
+     20
+    ],
+    "2": [
+     18,
+     19
+    ]
+   },
+   "extra": 9
+  }
+ },
+ "total": {
+  "ref_notes": 1116,
+  "eng_notes": 799,
+  "strict": 729,
+  "pitch_bag": 765,
+  "extra": 70,
+  "per_staff": null,
+  "by_ref_staff": {
+   "1": [
+    699,
+    741
+   ],
+   "2": [
+    68,
+    375
+   ]
+  },
+  "by_ref_staff_pct": {
+   "1": 94.3,
+   "2": 18.1
+  },
+  "strict_pct": 65.3,
+  "per_staff_pct": null,
+  "pitch_bag_pct": 68.5
+ },
+ "dice_pct": 76.1
+}

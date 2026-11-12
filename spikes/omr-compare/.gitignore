@@ -1,0 +1,10 @@
+# tools (Audiveris + JRE, redirected APPDATA), venvs, models, big images — do not commit
+tools/
+.venv*/
+*.onnx
+*.pkl
+*.png
+*.omr
+__pycache__/
+# Audiveris per-page work folders (book files, logs); the copied pN.musicxml stays
+out/audiveris*/p*/

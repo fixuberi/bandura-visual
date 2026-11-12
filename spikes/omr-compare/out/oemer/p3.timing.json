@@ -1,0 +1,13 @@
+{
+ "page": 3,
+ "ok": true,
+ "error": null,
+ "wall_s": 178.2,
+ "model_load_s": 0.4,
+ "nn_s": {
+  "unet_big": 55.6,
+  "seg_net": 108.7
+ },
+ "wall_minus_load_s": 177.9,
+ "device": "CPU (onnxruntime 1.31.1)"
+}

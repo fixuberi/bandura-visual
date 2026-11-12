@@ -1,0 +1,291 @@
+Processing out/homr\p1.png
+Starting Inference.
+Segnet Inference time: 2.5851786999992328; batch_size 8
+Creating bounds for noteheads
+Creating bounds for staff_fragments
+Creating bounds for clefs_keys
+Creating bounds for stems_rest
+Creating bounds for bar_lines
+Found 632 staff line fragments
+Found 188 noteheads
+Average note head height: 15.357595920562744
+Found 4 bar lines
+Found 24 clefs
+Found 1 possible other clefs
+Found 30 staff anchors
+Found 5 staffs
+Found 169 notes during segmentation
+Found 4 connected staffs (after merging grand staffs, multiple voices):  [1, 1, 1, 1]
+Dewarping staff 0
+[32m[INFO] 2026-11-11 23:24:08,566 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+Dewarping staff 0 done
+Running TrOmr inference on staff image 0
+[32m[INFO] 2026-11-11 23:24:08,609 [RapidOCR] download_file.py:60: File exists and is valid: C:\dev\bandura-visual\spikes\omr-browser\.venv-homr\Lib\site-packages\rapidocr\models\PP-OCRv6_det_small.onnx[0m
+[32m[INFO] 2026-11-11 23:24:08,609 [RapidOCR] main.py:63: Using C:\dev\bandura-visual\spikes\omr-browser\.venv-homr\Lib\site-packages\rapidocr\models\PP-OCRv6_det_small.onnx[0m
+[32m[INFO] 2026-11-11 23:24:09,715 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-11 23:24:09,740 [RapidOCR] download_file.py:60: File exists and is valid: C:\dev\bandura-visual\spikes\omr-browser\.venv-homr\Lib\site-packages\rapidocr\models\ch_ppocr_mobile_v2.0_cls_mobile.onnx[0m
+[32m[INFO] 2026-11-11 23:24:09,740 [RapidOCR] main.py:63: Using C:\dev\bandura-visual\spikes\omr-browser\.venv-homr\Lib\site-packages\rapidocr\models\ch_ppocr_mobile_v2.0_cls_mobile.onnx[0m
+[32m[INFO] 2026-11-11 23:24:09,836 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-11 23:24:09,879 [RapidOCR] download_file.py:60: File exists and is valid: C:\dev\bandura-visual\spikes\omr-browser\.venv-homr\Lib\site-packages\rapidocr\models\PP-OCRv6_rec_small.onnx[0m
+[32m[INFO] 2026-11-11 23:24:09,880 [RapidOCR] main.py:63: Using C:\dev\bandura-visual\spikes\omr-browser\.venv-homr\Lib\site-packages\rapidocr\models\PP-OCRv6_rec_small.onnx[0m
+Inference Time Tromr: 1.1426986000005854
+Dewarping staff 1
+Dewarping staff 1 done
+Running TrOmr inference on staff image 1
+Inference Time Tromr: 0.5783787000036682
+Dewarping staff 2
+Dewarping staff 2 done
+Running TrOmr inference on staff image 2
+Inference Time Tromr: 0.4074211999977706
+Dewarping staff 3
+Dewarping staff 3 done
+Running TrOmr inference on staff image 3
+Inference Time Tromr: 0.7117970000035712
+Removing tuplets from measure # 4
+Removing tuplets from measure # 5
+Removing tuplets from measure # 6
+Found title: 
+Writing XML [[clef_G2 _ _ _ _ upper, keySignature_-1 . . . . ., note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_4 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ _ upper, note_8 B4 b _ _ upper, note_8 A4 _ _ _ upper, chord . . . . ., note_8 F4 _ _ _ upper, chord . . . . ., note_8 D4 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_8 C5 _ _ _ upper, chord . . . . ., note_8 A4 _ _ _ upper, chord . . . . ., note_8 E4 _ _ _ upper, chord . . . . ., note_8 A3 _ _ _ upper, note_8 D5 _ _ _ upper, chord . . . . ., note_8 B4 b _ _ upper, chord . . . . ., note_8 F4 _ _ _ upper, chord . . . . ., note_8 D4 _ _ _ upper, note_8 A4 _ _ _ upper, chord . . . . ., note_2 E4 _ _ _ upper, note_8 G4 _ _ _ upper, note_4 A4 _ _ _ upper, note_8 F4 _ _ _ upper, note_8 E4 _ _ _ upper, note_4 F4 _ _ _ upper, note_4 D4 _ _ _ upper, note_8 G4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_8 A4 _ _ _ upper, note_16 G4 _ _ _ upper, chord . . . . ., note_2 E4 _ _ _ upper, note_16 F4 _ _ _ upper, note_16 E4 _ _ _ upper, note_16 D4 _ _ _ upper, note_4 A4 _ _ _ upper, note_12 G4 _ _ slurStart upper, note_12 F4 _ _ _ upper, note_12 E4 _ _ slurStop upper, note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_2 D5 _ fermata _ upper, chord . . . . ., note_2 A4 _ _ _ upper, chord . . . . ., note_2 F4 _ _ _ upper, chord . . . . ., note_2 D4 _ _ _ upper, barline . . . . ., newline . . . . ., note_4 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_12 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, note_12 B4 b _ _ upper, note_12 A4 _ _ _ upper, note_4 G4 _ _ _ upper, note_2 D5 _ _ _ upper, chord . . . . ., note_2 A4 _ _ _ upper, chord . . . . ., note_2 F4 _ _ _ upper, chord . . . . ., note_2 D4 _ _ _ upper, note_4 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_4 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ _ upper, note_8 A4 _ _ _ upper, note_8 G4 _ _ _ upper, note_4 A4 _ _ _ upper, note_32 E4 _ _ _ upper, note_32 F4 _ _ _ upper, note_32 E4 _ _ _ upper, note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, barline . . . . ., newline . . . . ., note_8 G4 _ _ _ upper, chord . . . . ., note_8 D4 _ _ _ upper, note_32 D4 _ _ _ upper, note_32 G4 _ _ _ upper, note_32 D4 _ _ _ upper, note_32 G4 _ _ _ upper, note_8 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, note_32 G4 _ _ _ upper, note_32 F4 _ _ _ upper, note_32 E4 _ _ _ upper, note_32 D4 _ _ _ upper, note_8 A4 _ _ _ upper, note_8 G4 _ _ _ upper, note_8 F4 _ _ _ upper, note_8 E4 _ _ _ upper, note_4. D4 _ _ _ upper, note_8 G4 _ _ _ upper, chord . . . . ., note_8 D4 _ _ _ upper, note_8 B4 b _ _ upper, note_8 A4 _ _ _ upper, note_8 G4 _ _ _ upper, note_8 A4 _ _ _ upper, note_32 G4 _ _ _ upper, note_32 F4 _ _ _ upper, note_32 E4 _ _ _ upper, note_32 D4 _ _ _ upper, note_8 A4 _ _ slurStart upper, note_8 G4 _ _ _ upper, note_8 F4 _ _ _ upper, note_8 E4 _ _ _ upper, note_4 D4 _ _ _ upper, barline . . . . ., newline . . . . ., clef_F4 _ _ _ _ upper, note_4 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ _ upper, chord . . . . ., note_4 A2 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, chord . . . . ., note_4 D3 _ _ _ upper, note_2 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_2 E4 _ _ _ upper, chord . . . . ., note_2 A3 b _ _ upper, chord . . . . ., note_2 A2 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, chord . . . . ., note_4 D3 _ _ _ upper, note_4 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 b _ _ upper, chord . . . . ., note_4 A3 b _ _ upper, chord . . . . ., note_4 A2 _ _ _ upper, barline . . . . ., note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, chord . . . . ., note_2 D3 _ _ _ upper, note_8 A4 _ _ _ upper, note_8 G4 _ _ _ upper, note_8 A4 _ _ _ upper, chord . . . . ., note_8 E4 _ _ _ upper, chord . . . . ., note_4 A2 _ _ _ upper, note_16 G4 _ _ slurStart upper, note_16 F4 _ _ _ upper, note_16 E4 _ _ _ upper, note_4 D4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ _ upper, chord . . . . ., note_4 D3 _ _ _ upper, chord . . . . ., note_4 D2 _ _ _ upper, rest_8 _ _ _ _ upper, chord . . . . ., note_2 G2 _ _ _ upper, note_16 D4 _ _ _ upper, note_16 G4 _ _ _ upper, note_16 D4 _ _ _ upper, note_16 G4 _ _ _ upper, note_16 D4 _ _ _ upper, note_16 G4 _ _ _ upper, barline . . . . ., newline . . . . .]]
+Finished parsing 1 staves
+Result was written to out/homr\p1.musicxml
+=== p1: {'page': 1, 'ok': True, 'wall_s': 6.8, 'model_load_s': 0.6, 'onnx_run_s': 6.0, 'wall_minus_load_s': 6.2}
+Processing out/homr\p2.png
+Starting Inference.
+Segnet Inference time: 2.465583199998946; batch_size 8
+Creating bounds for noteheads
+Creating bounds for staff_fragments
+Creating bounds for clefs_keys
+Creating bounds for stems_rest
+Creating bounds for bar_lines
+Found 647 staff line fragments
+Found 175 noteheads
+Average note head height: 14.97690486907959
+Found 3 bar lines
+Found 18 clefs
+Found 1 possible other clefs
+Found 24 staff anchors
+Found 4 staffs
+Found 124 notes during segmentation
+Found 4 connected staffs (after merging grand staffs, multiple voices):  [1, 1, 1, 1]
+Dewarping staff 0
+Dewarping staff 0 done
+Running TrOmr inference on staff image 0
+Inference Time Tromr: 0.6892384000020684
+Dewarping staff 1
+Dewarping staff 1 done
+Running TrOmr inference on staff image 1
+Inference Time Tromr: 0.7480523999984143
+Dewarping staff 2
+Dewarping staff 2 done
+Running TrOmr inference on staff image 2
+Inference Time Tromr: 0.3442152999996324
+Dewarping staff 3
+Dewarping staff 3 done
+Running TrOmr inference on staff image 3
+Inference Time Tromr: 0.38864990000001853
+Removing tuplets from measure # 1
+Removing tuplets from measure # 5
+Found title: 
+Writing XML [[clef_G2 _ _ _ _ upper, keySignature_-1 . . . . ., note_16 E4 _ _ slurStart upper, note_16 A4 _ _ slurStop upper, note_32 G4 _ _ slurStart upper, note_32 F4 _ _ _ upper, note_32 E4 _ _ _ upper, note_32 D4 _ _ _ upper, note_8 A4 _ _ _ upper, chord . . . . ., note_8 E4 _ _ _ upper, note_8 A4 _ _ _ upper, note_8 G4 _ _ slurStart upper, note_8 F4 _ _ _ upper, note_8 E4 _ _ _ upper, note_8 D4 _ _ _ upper, note_8 D4 _ _ _ upper, note_8 G4 _ _ _ upper, chord . . . . ., note_8 D4 _ _ _ upper, note_8 G4 _ _ _ upper, chord . . . . ., note_8 E4 _ _ _ upper, note_8 G4 _ _ _ upper, chord . . . . ., rest_8 _ _ _ _ upper, note_8 A4 _ _ _ upper, note_32 G4 _ _ _ upper, note_32 F4 _ _ _ upper, note_32 E4 _ _ _ upper, note_32 D4 _ _ _ upper, note_8 G4 _ _ _ upper, note_8 F4 _ _ _ upper, note_8 E4 _ _ _ upper, note_8 D4 _ _ _ upper, note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_8 A3 _ _ _ upper, note_8 D4 _ _ _ upper, barline . . . . ., newline . . . . ., note_4 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_8 C5 _ . _ upper, chord . . . . ., note_2 A4 _ _ _ upper, chord . . . . ., note_2 E4 _ _ _ upper, note_8 B4 b _ _ upper, note_8 A4 _ _ _ upper, note_8 G4 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_4 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_4 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ _ upper, note_4 A4 _ _ _ upper, note_8 F4 _ _ _ upper, note_8 E4 _ _ _ upper, note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, barline . . . . ., newline . . . . ., note_4 G4 _ _ _ upper, note_4 G4 _ _ _ upper, note_8. A4 _ _ _ upper, note_32 G4 _ _ _ upper, note_32 F4 _ _ _ upper, note_32 E4 _ _ _ upper, note_32 D4 _ _ _ upper, note_8 A4 _ _ _ upper, note_8 G4 _ _ _ upper, note_8 F4 _ _ _ upper, note_8 E4 _ _ _ upper, note_8 D4 _ _ _ upper, note_8 D4 _ _ _ upper, note_8 G4 _ _ slurStart upper, note_32 A4 b _ _ upper, note_32 G4 _ _ _ upper, note_8 A4 _ _ slurStop upper, note_32 G4 _ _ _ upper, note_32 F4 _ _ _ upper, note_32 E4 _ _ _ upper, note_32 D4 _ _ _ upper, note_8 A4 _ _ slurStart upper, note_32 G4 _ _ _ upper, note_32 F4 _ _ _ upper, note_32 E4 _ _ _ upper, note_32 D4 _ _ slurStop upper, rest_4 _ _ _ _ upper, note_8 D4 _ breathMark _ upper, note_8 D4 _ _ _ upper, barline . . . . ., newline . . . . ., note_4 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_8 C5 _ _ slurStart upper, chord . . . . ., note_2 A4 _ _ _ upper, chord . . . . ., note_2 E4 _ _ _ upper, note_8 B4 b _ _ upper, note_8 A4 _ _ _ upper, note_8 G4 _ _ slurStop upper, note_4. D5 _ _ _ upper, chord . . . . ., note_2 A4 _ _ _ upper, note_8 C5 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_8 A4 _ _ _ upper, note_8 G4 _ _ _ upper, note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, note_4 F4 _ _ slurStart upper, note_4 E4 _ _ _ upper, note_4 D4 _ _ _ upper, barline . . . . ., newline . . . . .]]
+WARNING note without valid articulation .
+Finished parsing 1 staves
+Result was written to out/homr\p2.musicxml
+=== p2: {'page': 2, 'ok': True, 'wall_s': 5.6, 'model_load_s': 0.1, 'onnx_run_s': 5.4, 'wall_minus_load_s': 5.5}
+Processing out/homr\p3.png
+Starting Inference.
+Segnet Inference time: 2.0925157999954536; batch_size 8
+Creating bounds for noteheads
+Creating bounds for staff_fragments
+Creating bounds for clefs_keys
+Creating bounds for stems_rest
+Creating bounds for bar_lines
+Found 672 staff line fragments
+Found 154 noteheads
+Average note head height: 14.699555397033691
+Found 5 bar lines
+Found 30 clefs
+Found 1 possible other clefs
+Found 36 staff anchors
+Found 6 staffs
+Found 145 notes during segmentation
+Found 4 connected staffs (after merging grand staffs, multiple voices):  [1, 1, 1, 1]
+Dewarping staff 0
+Dewarping staff 0 done
+Running TrOmr inference on staff image 0
+Inference Time Tromr: 0.6758486000035191
+Dewarping staff 1
+Dewarping staff 1 done
+Running TrOmr inference on staff image 1
+Inference Time Tromr: 0.4735443000026862
+Dewarping staff 2
+Dewarping staff 2 done
+Running TrOmr inference on staff image 2
+Inference Time Tromr: 0.4523434000002453
+Dewarping staff 3
+Dewarping staff 3 done
+Running TrOmr inference on staff image 3
+Inference Time Tromr: 0.7362923999971827
+Removing tuplets from measure # 2
+Removing tuplets from measure # 3
+Removing tuplets from measure # 7
+Found title: 
+Writing XML [[clef_G2 _ _ _ _ upper, keySignature_-1 . . . . ., note_4. G4 _ _ _ upper, note_8 G4 _ _ _ upper, note_8 A4 _ _ _ upper, note_16 G4 _ _ _ upper, note_16 F4 _ _ _ upper, note_8 A4 _ _ _ upper, note_8 G4 _ _ _ upper, note_8 F4 _ _ slurStart upper, note_8 E4 _ _ slurStop upper, rest_8 _ _ _ _ upper, note_16 D4 _ _ _ upper, note_16 D4 _ _ _ upper, rest_8 _ _ _ _ upper, note_8 G4 _ _ _ upper, note_16 B4 b _ _ upper, note_16 A4 _ _ _ upper, note_16 G4 _ _ _ upper, note_4 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, note_16 B4 b _ _ upper, chord . . . . ., note_16 G4 _ _ _ upper, note_16 A4 _ _ _ upper, chord . . . . ., note_16 F4 _ _ _ upper, note_16 G4 _ _ _ upper, chord . . . . ., note_16 E4 _ _ _ upper, note_4 C5 _ _ _ upper, chord . . . . ., note_16 A4 _ _ _ upper, note_16 G4 _ _ _ upper, note_16 F4 _ _ _ upper, note_16 E4 _ _ _ upper, note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, barline . . . . ., newline . . . . ., note_4 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, barline . . . . ., note_8 C5 _ _ _ upper, chord . . . . ., note_2 A4 _ _ _ upper, chord . . . . ., note_2 E4 _ _ _ upper, note_8 B4 b _ _ upper, note_8 A4 _ _ _ upper, note_8 F4 _ _ _ upper, note_4. D5 _ _ _ upper, chord . . . . ., note_4. A4 _ _ _ upper, chord . . . . ., note_4. F4 _ _ _ upper, chord . . . . ., note_4. D4 _ _ _ upper, note_8 C5 _ _ slurStart upper, chord . . . . ., note_8 A4 _ _ _ upper, chord . . . . ., note_8 E4 _ _ _ upper, barline . . . . ., note_4 D5 _ _ slurStop upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, rest_4 _ _ _ _ upper, note_8 A4 _ _ _ upper, chord . . . . ., rest_4 _ _ _ _ upper, note_8 A4 _ _ _ upper, note_8 G4 _ _ _ upper, note_8 F4 _ _ _ upper, note_8 E4 _ _ _ upper, note_4 D4 _ _ _ upper, barline . . . . ., newline . . . . ., clef_F4 _ _ _ _ upper, note_4. G4 _ _ _ upper, chord . . . . ., note_2 A2 _ _ _ upper, chord . . . . ., rest_16 _ _ _ _ upper, note_16 A3 _ _ slurStart upper, note_4 A3 _ _ slurStop upper, note_8 G4 _ _ _ upper, note_2 G4 _ _ _ upper, chord . . . . ., note_2 A2 _ _ _ upper, chord . . . . ., rest_16 _ _ _ _ upper, note_16 A3 _ _ slurStart upper, note_4 A3 _ _ slurStop upper, note_4 A4 _ _ _ upper, chord . . . . ., note_2 A2 _ _ _ upper, chord . . . . ., rest_16 _ _ _ _ upper, note_16 A3 _ _ slurStart upper, note_4 A3 _ _ slurStop upper, note_16 G4 _ _ _ upper, note_16 F4 _ _ _ upper, note_16 E4 _ _ _ upper, note_16 D4 _ _ _ upper, note_8. A4 _ _ _ upper, chord . . . . ., note_4 A2 _ _ _ upper, chord . . . . ., rest_2 _ _ _ _ upper, note_16 G4 _ _ _ upper, note_8 F4 _ _ _ upper, chord . . . . ., note_4 A2 _ _ _ upper, note_8 E4 _ _ _ upper, note_8 D4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ slurStop upper, chord . . . . ., note_4 D3 _ _ _ upper, chord . . . . ., note_4 F2 _ _ _ upper, note_8 D4 _ _ _ upper, barline . . . . ., newline . . . . ., clef_G2 _ _ _ _ upper, chord . . . . ., clef_F4 _ _ _ _ upper, note_4. G4 _ _ _ upper, chord . . . . ., note_4 G2 _ _ _ upper, chord . . . . ., rest_8 _ _ _ _ upper, note_8 G3 _ _ slurStart upper, note_4 G3 _ _ slurStop upper, chord . . . . ., rest_4 _ _ _ _ upper, note_24 B4 b _ _ upper, note_24 A4 _ _ _ upper, note_24 G4 _ _ _ upper, note_4 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, chord . . . . ., note_2 A2 _ _ _ upper, note_12 B4 b _ slurStart upper, chord . . . . ., note_12 G4 _ _ _ upper, note_12 A4 _ _ _ upper, chord . . . . ., note_12 F4 _ _ _ upper, note_12 G4 _ _ slurStop upper, chord . . . . ., note_12 E4 _ _ _ upper, note_16 A4 _ _ slurStart upper, chord . . . . ., note_4 G4 _ _ _ upper, chord . . . . ., note_2 D4 _ _ _ upper, chord . . . . ., note_2 A2 _ _ _ upper, note_8. G4 _ _ _ upper, note_16 F4 _ _ _ upper, note_8. E4 _ _ _ upper, note_4 D4 _ _ _ upper, chord . . . . ., note_8 D2 _ _ _ upper, note_8 D3 _ _ slurStart upper, note_4 D4 _ _ _ upper, chord . . . . ., note_4 D3 _ _ slurStop upper, note_4 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ _ upper, chord . . . . ., note_4 A2 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 B4 b _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, chord . . . . ., note_4 D3 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 B4 b _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 b _ _ upper, chord . . . . ., note_2 A2 _ _ _ upper, note_4 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 b _ _ upper, chord . . . . ., note_4 A3 _ _ _ upper, chord . . . . ., note_4 D3 _ _ _ upper, note_4 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 b _ _ upper, chord . . . . ., note_4 A3 _ _ _ upper, chord . . . . ., note_4 A2 _ _ _ upper, barline . . . . ., newline . . . . .]]
+Finished parsing 1 staves
+Result was written to out/homr\p3.musicxml
+=== p3: {'page': 3, 'ok': True, 'wall_s': 5.4, 'model_load_s': 0.1, 'onnx_run_s': 4.7, 'wall_minus_load_s': 5.3}
+Processing out/homr\p4.png
+Starting Inference.
+Segnet Inference time: 2.1577237000019522; batch_size 8
+Creating bounds for noteheads
+Creating bounds for staff_fragments
+Creating bounds for clefs_keys
+Creating bounds for stems_rest
+Creating bounds for bar_lines
+Found 666 staff line fragments
+Found 167 noteheads
+Average note head height: 14.758047103881836
+Found 5 bar lines
+Found 24 clefs
+Found 0 possible other clefs
+Found 24 staff anchors
+Found 4 staffs
+Found 108 notes during segmentation
+Found 4 connected staffs (after merging grand staffs, multiple voices):  [1, 1, 1, 1]
+Dewarping staff 0
+Dewarping staff 0 done
+Running TrOmr inference on staff image 0
+Inference Time Tromr: 0.5762362000023131
+Dewarping staff 1
+Dewarping staff 1 done
+Running TrOmr inference on staff image 1
+Inference Time Tromr: 0.6505348000064259
+Dewarping staff 2
+Dewarping staff 2 done
+Running TrOmr inference on staff image 2
+Inference Time Tromr: 0.2555207000041264
+Dewarping staff 3
+Dewarping staff 3 done
+Running TrOmr inference on staff image 3
+Inference Time Tromr: 0.28162999999767635
+Removing tuplets from measure # 2
+Removing tuplets from measure # 3
+Removing tuplets from measure # 6
+Found title: 
+Writing XML [[clef_G2 _ _ _ _ upper, keySignature_-1 . . . . ., note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_8. A4 _ _ _ upper, note_16 G4 _ _ _ upper, note_4 A4 _ _ _ upper, note_8 F4 _ _ _ upper, note_8 E4 _ _ _ upper, note_4 D4 _ _ _ upper, note_4 G4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, rest_4. _ _ _ _ upper, note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, note_16 G4 _ _ slurStart upper, note_16 F4 _ _ _ upper, note_16 E4 _ _ _ upper, note_16 D4 _ _ _ upper, note_12 A4 _ _ _ upper, note_12 G4 _ _ _ upper, note_8 F4 _ _ _ upper, note_8 E4 _ _ _ upper, rest_8 _ _ _ _ upper, note_4 D4 _ _ _ upper, note_4 D4 _ _ _ upper, barline . . . . ., newline . . . . ., rest_1 _ _ _ _ upper, note_8 G4 _ _ slurStart upper, note_8 B4 b _ slurStop upper, note_8 A4 _ _ _ upper, note_8 G4 _ _ _ upper, note_8 A4 _ _ _ upper, note_32 G4 _ _ _ upper, note_32 F4 _ _ _ upper, note_32 E4 _ _ _ upper, note_8 D4 _ _ _ upper, note_8 A4 _ _ _ upper, note_8 G4 _ _ _ upper, note_8 F4 _ _ _ upper, note_8 E4 _ _ _ upper, note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_4 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, barline . . . . ., note_8 C5 _ _ _ upper, chord . . . . ., note_2 A4 _ _ _ upper, chord . . . . ., note_2 E4 _ _ _ upper, note_8 B4 b _ _ upper, note_8 A4 _ _ _ upper, note_8 G4 _ _ _ upper, note_4. D5 _ _ _ upper, chord . . . . ., note_4. A4 _ _ _ upper, chord . . . . ., note_4. F4 _ _ _ upper, chord . . . . ., note_4. D4 _ _ _ upper, note_8 C5 _ _ _ upper, chord . . . . ., note_8 A4 _ _ _ upper, chord . . . . ., note_8 E4 _ _ _ upper, barline . . . . ., newline . . . . ., note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_8 A4 _ _ _ upper, note_8 G4 _ _ _ upper, note_4 A4 _ _ _ upper, note_12 F4 _ _ _ upper, note_12 E4 _ _ _ upper, note_2 D4 _ _ _ upper, note_4 G4 _ _ _ upper, note_4 A4 _ _ slurStart upper, note_8 A4 _ _ slurStop upper, note_32 G4 _ _ _ upper, note_32 F4 _ _ _ upper, note_32 E4 _ _ _ upper, note_32 D4 _ _ _ upper, barline . . . . ., newline . . . . ., note_8 A4 _ _ _ upper, note_8 G4 _ _ _ upper, note_8 F4 _ _ _ upper, note_8 E4 _ _ _ upper, note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_4 G4 _ _ _ upper, note_8 B4 b _ slurStart upper, note_16 A4 _ _ _ upper, note_16 G4 _ _ slurStop upper, note_8 A4 _ _ _ upper, note_32 G4 _ _ _ upper, note_32 F4 _ _ _ upper, note_32 E4 _ _ _ upper, note_32 D4 _ _ _ upper, note_8 A4 _ _ _ upper, note_8 G4 _ _ _ upper, note_8 F4 _ _ _ upper, note_8 E4 _ _ _ upper, note_2 D4 _ _ _ upper, note_2 D4 _ _ _ upper, barline . . . . ., newline . . . . .]]
+Finished parsing 1 staves
+Result was written to out/homr\p4.musicxml
+=== p4: {'page': 4, 'ok': True, 'wall_s': 4.8, 'model_load_s': 0.1, 'onnx_run_s': 4.5, 'wall_minus_load_s': 4.7}
+Processing out/homr\p5.png
+Starting Inference.
+Segnet Inference time: 2.1592629000006127; batch_size 8
+Creating bounds for noteheads
+Creating bounds for staff_fragments
+Creating bounds for clefs_keys
+Creating bounds for stems_rest
+Creating bounds for bar_lines
+Found 580 staff line fragments
+Found 149 noteheads
+Average note head height: 14.310833930969238
+Found 6 bar lines
+Found 24 clefs
+Found 0 possible other clefs
+Found 24 staff anchors
+Found 4 staffs
+Found 104 notes during segmentation
+Found 4 connected staffs (after merging grand staffs, multiple voices):  [1, 1, 1, 1]
+Dewarping staff 0
+Dewarping staff 0 done
+Running TrOmr inference on staff image 0
+Inference Time Tromr: 0.7388028999994276
+Dewarping staff 1
+Dewarping staff 1 done
+Running TrOmr inference on staff image 1
+Inference Time Tromr: 0.35320669999782695
+Dewarping staff 2
+Dewarping staff 2 done
+Running TrOmr inference on staff image 2
+Inference Time Tromr: 0.42627259999426315
+Dewarping staff 3
+Dewarping staff 3 done
+Running TrOmr inference on staff image 3
+Inference Time Tromr: 0.27808680000453023
+Removing tuplets from measure # 1
+Removing tuplets from measure # 2
+Removing tuplets from measure # 6
+Found title: 
+Writing XML [[clef_G2 _ _ _ _ upper, keySignature_-1 . . . . ., note_4 C5 _ _ slurStop upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, barline . . . . ., note_8 C5 _ _ slurStart upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, note_8 B4 b _ _ upper, note_8 A4 _ _ _ upper, note_8 G4 _ _ slurStop upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_8 C5 _ _ _ upper, chord . . . . ., note_8 A4 _ _ _ upper, chord . . . . ., note_8 E4 _ _ _ upper, chord . . . . ., note_8 A3 _ _ _ upper, note_8 D5 _ _ _ upper, chord . . . . ., note_8 A4 _ _ _ upper, chord . . . . ., note_8 F4 _ _ _ upper, chord . . . . ., note_8 D4 _ _ _ upper, note_8 A4 _ _ _ upper, note_8 G4 _ _ _ upper, note_4 A4 _ _ _ upper, note_8 F4 _ _ _ upper, note_8 E4 _ _ _ upper, note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, barline . . . . ., newline . . . . ., note_4 G4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_16 D4 _ _ _ upper, note_16 G4 _ _ _ upper, note_16 D4 _ _ _ upper, note_16 G4 _ _ _ upper, note_4. A4 _ _ _ upper, chord . . . . ., note_4. E4 _ _ _ upper, note_8. A4 _ _ slurStart upper, note_16 G4 _ _ _ upper, note_8. F4 _ _ _ upper, note_16 E4 _ _ _ upper, note_4 D4 _ _ _ upper, rest_8 _ _ _ _ upper, note_8 G4 _ _ _ upper, note_8 B4 b _ _ upper, note_16 A4 _ _ _ upper, note_8. G4 _ _ _ upper, note_12 A4 _ _ slurStart upper, note_32 G4 _ _ _ upper, note_32 F4 _ _ _ upper, note_32 E4 _ _ _ upper, note_32 D4 _ _ _ upper, note_8 A4 _ _ slurStart upper, note_8 G4 _ _ slurStop upper, note_16 F4 _ _ _ upper, note_8. E4 _ _ _ upper, rest_8 _ _ _ _ upper, barline . . . . ., newline . . . . ., note_2 D4 _ _ _ upper, note_4 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, chord . . . . ., note_4 C4 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_8 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, note_8 B4 b _ _ upper, note_8 A4 _ _ _ upper, note_8 G4 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_12 A4 _ _ slurStart upper, note_12 G4 _ _ _ upper, note_4 A4 _ _ _ upper, note_12 F4 _ _ _ upper, note_12 E4 _ _ _ upper, note_2 D4 _ _ _ upper, barline . . . . ., newline . . . . ., rest_8 _ _ _ _ upper, note_4. G4 _ _ _ upper, note_8 G4 _ _ _ upper, note_8 G4 _ _ _ upper, note_4 A4 _ _ _ upper, note_8 A4 _ _ slurStart upper, note_32 G4 _ _ _ upper, note_32 F4 _ _ _ upper, note_32 E4 _ _ _ upper, note_32 D4 _ _ _ upper, note_8 A4 _ _ slurStart upper, note_8 G4 _ _ _ upper, note_8 F4 _ _ _ upper, note_8 E4 _ _ _ upper, note_4. F4 _ _ _ upper, chord . . . . ., note_4. D4 _ _ _ upper, barline . . . . ., newline . . . . .]]
+Finished parsing 1 staves
+Result was written to out/homr\p5.musicxml
+=== p5: {'page': 5, 'ok': True, 'wall_s': 4.8, 'model_load_s': 0.1, 'onnx_run_s': 4.2, 'wall_minus_load_s': 4.7}
+Processing out/homr\p6.png
+Starting Inference.
+Segnet Inference time: 2.2047300999984145; batch_size 8
+Creating bounds for noteheads
+Creating bounds for staff_fragments
+Creating bounds for clefs_keys
+Creating bounds for stems_rest
+Creating bounds for bar_lines
+Found 647 staff line fragments
+Found 167 noteheads
+Average note head height: 14.298541069030762
+Found 1 bar lines
+Found 24 clefs
+Found 0 possible other clefs
+Found 24 staff anchors
+Found 4 staffs
+Found 122 notes during segmentation
+Found 4 connected staffs (after merging grand staffs, multiple voices):  [1, 1, 1, 1]
+Dewarping staff 0
+Dewarping staff 0 done
+Running TrOmr inference on staff image 0
+Inference Time Tromr: 0.8786731000000145
+Dewarping staff 1
+Dewarping staff 1 done
+Running TrOmr inference on staff image 1
+Inference Time Tromr: 0.28805499999725726
+Dewarping staff 2
+Dewarping staff 2 done
+Running TrOmr inference on staff image 2
+Inference Time Tromr: 0.37390030000096885
+Dewarping staff 3
+Dewarping staff 3 done
+Running TrOmr inference on staff image 3
+Inference Time Tromr: 0.5197711000000709
+Removing tuplets from measure # 2
+Removing tuplets from measure # 5
+Removing tuplets from measure # 7
+Found title: 
+Writing XML [[clef_G2 _ _ _ _ upper, keySignature_-1 . . . . ., note_4 G4 _ fermata _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_8 B4 b _ slurStart upper, note_24 A4 _ _ _ upper, note_24 G4 _ _ _ upper, note_24 F4 _ _ _ upper, note_8 A4 _ _ slurStop upper, note_32 G4 _ _ _ upper, note_32 F4 _ _ _ upper, note_32 E4 _ _ _ upper, note_32 D4 _ _ _ upper, note_8 A4 _ _ slurStart upper, note_32 G4 _ _ _ upper, note_32 F4 _ _ _ upper, note_32 E4 _ _ _ upper, note_32 D4 _ _ _ upper, note_4 D4 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_4 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_12 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, note_12 B4 b _ _ upper, note_12 A4 _ _ _ upper, note_12 G4 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_8G D5 _ _ _ upper, note_8 C5 _ _ _ upper, chord . . . . ., note_8 A4 _ _ _ upper, chord . . . . ., note_8 E4 _ _ _ upper, chord . . . . ., note_8 A3 _ _ _ upper, note_8 D5 _ _ _ upper, chord . . . . ., note_8 A4 _ _ _ upper, chord . . . . ., note_8 F4 _ _ _ upper, chord . . . . ., note_8 D4 _ _ _ upper, barline . . . . ., newline . . . . ., rest_4 _ _ _ _ upper, rest_4 _ _ _ _ upper, rest_2 _ _ _ _ upper, barline . . . . ., note_4 G4 _ _ _ upper, note_8 G4 _ _ _ upper, note_8 G4 _ _ _ upper, note_4 A4 _ _ _ upper, note_8 G4 _ _ _ upper, note_8 F4 _ _ _ upper, note_8 E4 _ _ _ upper, note_8 D4 _ _ _ upper, barline . . . . ., newline . . . . ., note_12 A4 _ _ _ upper, note_12 G4 _ _ _ upper, note_12 F4 _ _ _ upper, note_12 E4 _ _ _ upper, rest_8 _ _ _ _ upper, note_4 D4 _ _ _ upper, note_4 D4 _ _ _ upper, note_4 G4 _ _ _ upper, note_12 B4 b _ slurStart upper, note_12 A4 _ _ _ upper, note_12 G4 _ _ slurStop upper, note_4 C5 _ turn slurStart upper, chord . . . . ., note_16 A4 _ _ _ upper, note_16 G4 _ _ _ upper, note_16 F4 _ _ _ upper, note_16 E4 _ _ _ upper, note_16 D4 _ _ slurStop upper, note_8 C5 _ _ _ upper, chord . . . . ., note_8 A4 _ _ _ upper, note_8 B4 b _ _ upper, chord . . . . ., note_8 G4 _ _ _ upper, note_8 A4 _ _ _ upper, chord . . . . ., note_8 F4 _ _ _ upper, note_8 G4 _ _ _ upper, chord . . . . ., note_8 D4 _ _ _ upper, note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_16 A4 _ _ slurStart upper, note_16 D5 _ _ _ upper, note_16 A4 _ _ _ upper, note_16 D5 _ _ slurStop upper, barline . . . . ., newline . . . . ., note_4 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_4 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 b _ _ upper, chord . . . . ., note_4 A3 b _ _ upper, barline . . . . ., note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_4 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, note_8 F4 _ _ _ upper, note_8 E4 _ _ _ upper, note_4 D4 _ _ _ upper, note_4 G4 _ _ _ upper, note_4 G4 _ _ _ upper, note_4 A4 _ _ _ upper, note_8 G4 _ _ slurStart upper, note_8 F4 _ _ _ upper, note_8 E4 _ _ _ upper, note_8 D4 _ _ slurStop upper, barline . . . . ., newline . . . . .]]
+Finished parsing 1 staves
+Result was written to out/homr\p6.musicxml
+=== p6: {'page': 6, 'ok': True, 'wall_s': 5.1, 'model_load_s': 0.1, 'onnx_run_s': 4.8, 'wall_minus_load_s': 5.0}
+Processing out/homr\p7.png
+Starting Inference.
+Segnet Inference time: 2.2774685000040336; batch_size 8
+Creating bounds for noteheads
+Creating bounds for staff_fragments
+Creating bounds for clefs_keys
+Creating bounds for stems_rest
+Creating bounds for bar_lines
+Found 155 staff line fragments
+Found 41 noteheads
+Average note head height: 14.309601783752441
+Found 5 bar lines
+Found 6 clefs
+Found 0 possible other clefs
+Found 24 staff anchors
+Found 2 staffs
+Found 41 notes during segmentation
+Found 1 connected staffs (after merging grand staffs, multiple voices):  [1]
+Dewarping staff 0
+Dewarping staff 0 done
+Running TrOmr inference on staff image 0
+[33m[WARNING] 2026-11-11 23:24:41,354 [RapidOCR] main.py:164: The text detection result is empty[0m
+Inference Time Tromr: 0.9939043000049423
+Removing tuplets from measure # 2
+Found title: 
+Writing XML [[clef_G2 _ _ _ _ upper, chord . . . . ., clef_F4 _ _ _ _ lower, keySignature_-1 . . . . ., note_8. A4 _ _ _ upper, chord . . . . ., note_2 A2 _ _ _ lower, chord . . . . ., rest_8 _ _ _ _ lower, note_8 A3 _ _ slurStart lower, note_16 G4 _ _ _ upper, note_8 F4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ slurStop lower, note_8 E4 _ _ _ upper, rest_8 _ _ _ _ upper, chord . . . . ., rest_8 _ _ _ _ lower, note_2 D4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ _ lower, chord . . . . ., note_4 D3 _ _ _ lower, chord . . . . ., note_4 F2 _ _ _ lower, rest_8 _ _ _ _ upper, rest_4 _ _ _ _ lower, note_8 G4 _ _ _ upper, chord . . . . ., note_4 G3 _ _ _ lower, chord . . . . ., note_4 G2 _ _ _ lower, note_8 B4 b _ _ upper, chord . . . . ., note_8 G3 _ _ _ lower, note_8 A4 _ _ _ upper, chord . . . . ., note_4 G3 _ _ _ lower, note_8 A2 _ _ _ lower, chord . . . . ., rest_8 _ _ _ _ lower, note_8 G4 _ _ _ upper, chord . . . . ., note_8 A3 _ _ _ lower, chord . . . . ., rest_8 _ _ _ _ lower, note_8 A4 _ _ slurStart upper, chord . . . . ., note_8 D3 _ _ _ lower, chord . . . . ., rest_8 _ _ _ _ lower, note_32 G4 _ _ _ upper, chord . . . . ., note_48 D3 _ _ _ lower, note_48 F4 _ _ _ upper, chord . . . . ., note_48 A3 _ _ _ lower, note_16 E4 _ _ _ upper, chord . . . . ., note_48 D3 _ _ _ lower, note_48 D4 _ _ _ upper, chord . . . . ., note_48 A3 _ _ _ lower, note_8 A4 _ fermata slurStop upper, chord . . . . ., note_4 A2 _ _ _ lower, note_8 G4 _ _ _ upper, note_8 D3 _ _ _ lower, chord . . . . ., note_8 G2 _ _ _ lower, note_8 F4 _ _ _ upper, note_8 G3 _ _ _ lower, note_8 E4 _ _ _ upper, note_2 F4 _ fermata _ upper, chord . . . . ., note_2 D4 _ _ _ upper, chord . . . . ., note_2 A3 _ _ _ lower, chord . . . . ., note_2 D3 _ _ _ lower, chord . . . . ., note_2 D2 _ _ _ lower, bolddoublebarline . . . . ., newline . . . . .]]
+Finished parsing 1 staves
+Result was written to out/homr\p7.musicxml
+=== p7: {'page': 7, 'ok': True, 'wall_s': 3.8, 'model_load_s': 0.1, 'onnx_run_s': 3.8, 'wall_minus_load_s': 3.7}
+_check_choices_intelligently: intelligent choice for <musicxml.xmlelement.xmlelement.XMLNote object at 0x0000022B198AA8F0>

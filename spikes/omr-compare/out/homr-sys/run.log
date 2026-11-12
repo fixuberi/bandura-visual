@@ -1,0 +1,719 @@
+Processing out/homr-sys\p1s1.png
+Starting Inference.
+Segnet Inference time: 0.5988318000017898; batch_size 8
+Creating bounds for noteheads
+Creating bounds for staff_fragments
+Creating bounds for clefs_keys
+Creating bounds for stems_rest
+Creating bounds for bar_lines
+Found 167 staff line fragments
+Found 53 noteheads
+Average note head height: 16.0
+Found 1 bar lines
+Found 6 clefs
+Found 0 possible other clefs
+Found 9 staff anchors
+Found 2 staffs
+Found 66 notes during segmentation
+Found 1 connected staffs (after merging grand staffs, multiple voices):  [1]
+Dewarping staff 0
+Dewarping staff 0 done
+Running TrOmr inference on staff image 0
+[32m[INFO] 2026-11-11 23:51:41,340 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-11 23:51:41,382 [RapidOCR] download_file.py:60: File exists and is valid: C:\dev\bandura-visual\spikes\omr-browser\.venv-homr\Lib\site-packages\rapidocr\models\PP-OCRv6_det_small.onnx[0m
+[32m[INFO] 2026-11-11 23:51:41,382 [RapidOCR] main.py:63: Using C:\dev\bandura-visual\spikes\omr-browser\.venv-homr\Lib\site-packages\rapidocr\models\PP-OCRv6_det_small.onnx[0m
+[32m[INFO] 2026-11-11 23:51:41,986 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-11 23:51:42,009 [RapidOCR] download_file.py:60: File exists and is valid: C:\dev\bandura-visual\spikes\omr-browser\.venv-homr\Lib\site-packages\rapidocr\models\ch_ppocr_mobile_v2.0_cls_mobile.onnx[0m
+[32m[INFO] 2026-11-11 23:51:42,009 [RapidOCR] main.py:63: Using C:\dev\bandura-visual\spikes\omr-browser\.venv-homr\Lib\site-packages\rapidocr\models\ch_ppocr_mobile_v2.0_cls_mobile.onnx[0m
+[32m[INFO] 2026-11-11 23:51:42,099 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-11 23:51:42,142 [RapidOCR] download_file.py:60: File exists and is valid: C:\dev\bandura-visual\spikes\omr-browser\.venv-homr\Lib\site-packages\rapidocr\models\PP-OCRv6_rec_small.onnx[0m
+[32m[INFO] 2026-11-11 23:51:42,142 [RapidOCR] main.py:63: Using C:\dev\bandura-visual\spikes\omr-browser\.venv-homr\Lib\site-packages\rapidocr\models\PP-OCRv6_rec_small.onnx[0m
+Inference Time Tromr: 1.0271787000019685
+Removing tuplets from measure # 2
+Found title: 
+Writing XML [[clef_G2 _ _ _ _ upper, chord . . . . ., clef_F4 _ _ _ _ lower, keySignature_-1 . . . . ., note_4 D5 _ _ slurStart upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, chord . . . . ., note_4 D3 _ _ _ lower, note_4 C5 _ _ slurStop upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 b _ _ upper, chord . . . . ., note_4 A3 _ _ _ upper, chord . . . . ., note_2. A2 _ _ _ lower, note_12 B4 b _ slurStart upper, note_12 A4 _ _ _ upper, note_4 G4 _ _ _ upper, note_4 D5 _ _ slurStop upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, chord . . . . ., note_4 D3 _ _ _ lower, note_8 C5 _ _ _ upper, chord . . . . ., note_8 A4 _ _ _ upper, chord . . . . ., note_8 E4 b _ _ upper, chord . . . . ., note_8 A3 _ _ _ upper, chord . . . . ., note_8 A3 _ _ _ lower, note_8 D5 _ _ _ upper, chord . . . . ., note_8 B4 b _ _ upper, chord . . . . ., note_8 F4 _ _ _ upper, chord . . . . ., note_8 D4 _ _ _ upper, chord . . . . ., note_8 D3 _ _ _ lower, note_8 A4 _ _ _ upper, chord . . . . ., note_2 E4 b _ _ upper, chord . . . . ., note_2 A2 _ _ _ lower, note_8 G4 _ _ _ upper, note_4 A4 _ _ _ upper, note_8 F4 _ _ _ upper, chord . . . . ., note_4 G2 _ _ _ lower, note_8 E4 _ _ _ upper, note_4 F4 _ _ _ upper, chord . . . . ., note_2 A2 _ _ _ lower, note_8 D4 _ _ _ upper, note_8 G4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, chord . . . . ., note_2 A2 _ _ _ lower, note_8 F4 _ _ _ upper, note_16 G4 _ _ _ upper, chord . . . . ., note_2 E4 _ _ _ upper, chord . . . . ., note_2 A2 _ _ _ lower, note_16 F4 _ _ _ upper, note_16 E4 _ _ _ upper, note_16 D4 _ _ _ upper, note_4 A4 _ _ _ upper, note_12 G4 _ _ slurStart upper, chord . . . . ., note_4 A2 _ _ _ lower, note_12 F4 _ _ _ upper, note_12 E4 _ _ slurStop upper, note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, chord . . . . ., note_4 A3 b _ _ lower, chord . . . . ., note_4 D3 b _ _ lower, chord . . . . ., note_4 D2 _ _ _ lower, note_2 D5 _ _ _ upper, chord . . . . ., note_2 A4 _ _ _ upper, chord . . . . ., note_2 F4 _ _ _ upper, chord . . . . ., note_2 D4 _ _ _ upper, chord . . . . ., note_2 D3 _ _ _ lower, barline . . . . ., newline . . . . .]]
+Finished parsing 1 staves
+Result was written to out/homr-sys\p1s1.musicxml
+=== p1s1: {'page': 'p1s1', 'ok': True, 'wall_s': 2.2, 'model_load_s': 0.6, 'onnx_run_s': 2.0, 'wall_minus_load_s': 1.6}
+Processing out/homr-sys\p1s2.png
+Starting Inference.
+Segnet Inference time: 0.5906497999967542; batch_size 8
+Creating bounds for noteheads
+Creating bounds for staff_fragments
+Creating bounds for clefs_keys
+Creating bounds for stems_rest
+Creating bounds for bar_lines
+Found 159 staff line fragments
+Found 41 noteheads
+Average note head height: 16.0
+Found 1 bar lines
+Found 6 clefs
+Found 0 possible other clefs
+Found 6 staff anchors
+Found 1 staffs
+Found 38 notes during segmentation
+Found 1 connected staffs (after merging grand staffs, multiple voices):  [1]
+Dewarping staff 0
+Dewarping staff 0 done
+Running TrOmr inference on staff image 0
+Inference Time Tromr: 0.7201072000025306
+Removing tuplets from measure # 2
+Found title: 
+Writing XML [[clef_G2 _ _ _ _ upper, keySignature_-1 . . . . ., note_4 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_12 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, note_12 B4 b _ _ upper, note_12 A4 _ _ _ upper, note_4 G4 _ _ _ upper, note_2 D5 _ _ _ upper, chord . . . . ., note_2 A4 _ _ _ upper, chord . . . . ., note_2 F4 _ _ _ upper, chord . . . . ., note_2 D4 _ _ _ upper, note_4 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_4 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ _ upper, note_8 A4 _ _ _ upper, note_8 G4 _ _ _ upper, note_4 A4 _ _ _ upper, note_32 E4 _ _ _ upper, note_32 F4 _ _ _ upper, note_32 E4 _ _ _ upper, note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, barline . . . . ., newline . . . . .]]
+Finished parsing 1 staves
+Result was written to out/homr-sys\p1s2.musicxml
+=== p1s2: {'page': 'p1s2', 'ok': True, 'wall_s': 1.5, 'model_load_s': 0.1, 'onnx_run_s': 1.6, 'wall_minus_load_s': 1.5}
+Processing out/homr-sys\p1s3.png
+Starting Inference.
+Segnet Inference time: 0.5411833000034676; batch_size 8
+Creating bounds for noteheads
+Creating bounds for staff_fragments
+Creating bounds for clefs_keys
+Creating bounds for stems_rest
+Creating bounds for bar_lines
+Found 165 staff line fragments
+Found 59 noteheads
+Average note head height: 15.0
+Found 1 bar lines
+Found 6 clefs
+Found 0 possible other clefs
+Found 6 staff anchors
+Found 1 staffs
+Found 32 notes during segmentation
+Found 1 connected staffs (after merging grand staffs, multiple voices):  [1]
+Dewarping staff 0
+Dewarping staff 0 done
+Running TrOmr inference on staff image 0
+Inference Time Tromr: 0.5245011000006343
+Removing tuplets from measure # 2
+Found title: 
+Writing XML [[clef_G2 _ _ _ _ upper, keySignature_-1 . . . . ., note_8 G4 _ _ _ upper, chord . . . . ., note_8 D4 _ _ _ upper, note_32 D4 _ _ _ upper, note_32 G4 _ _ _ upper, note_32 D4 _ _ _ upper, note_32 G4 _ _ _ upper, note_8 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, note_32 G4 _ _ _ upper, note_32 F4 _ _ _ upper, note_32 E4 _ _ _ upper, note_32 D4 _ _ _ upper, note_8 A4 _ _ _ upper, note_8 G4 _ _ _ upper, note_8 F4 _ _ _ upper, note_8 E4 _ _ _ upper, note_4. D4 _ _ _ upper, note_8 B4 b _ _ upper, note_8 A4 _ _ _ upper, note_8 G4 _ _ _ upper, note_8 A4 _ _ _ upper, note_32 G4 _ _ _ upper, note_32 F4 _ _ _ upper, note_32 E4 _ _ _ upper, note_32 D4 _ _ _ upper, note_8 A4 _ _ slurStart upper, note_32 G4 _ _ _ upper, note_32 F4 _ _ _ upper, note_32 E4 _ _ _ upper, note_8 D4 _ _ _ upper, barline . . . . ., newline . . . . .]]
+Finished parsing 1 staves
+Result was written to out/homr-sys\p1s3.musicxml
+=== p1s3: {'page': 'p1s3', 'ok': True, 'wall_s': 1.4, 'model_load_s': 0.1, 'onnx_run_s': 1.5, 'wall_minus_load_s': 1.2}
+Processing out/homr-sys\p1s4.png
+Starting Inference.
+Segnet Inference time: 0.5535693999991054; batch_size 8
+Creating bounds for noteheads
+Creating bounds for staff_fragments
+Creating bounds for clefs_keys
+Creating bounds for stems_rest
+Creating bounds for bar_lines
+Found 156 staff line fragments
+Found 43 noteheads
+Average note head height: 15.556350708007812
+Found 0 bar lines
+Found 6 clefs
+Found 0 possible other clefs
+Found 6 staff anchors
+Found 1 staffs
+Found 38 notes during segmentation
+Found 1 connected staffs (after merging grand staffs, multiple voices):  [1]
+Dewarping staff 0
+Dewarping staff 0 done
+Running TrOmr inference on staff image 0
+Inference Time Tromr: 0.7026369000013801
+Removing tuplets from measure # 3
+Found title: 
+Writing XML [[clef_G2 _ _ _ _ upper, keySignature_-1 . . . . ., note_4 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_2 C5 _ _ _ upper, chord . . . . ., note_2 A4 _ _ _ upper, chord . . . . ., note_2 E4 b _ _ upper, chord . . . . ., note_2 A3 b _ _ upper, barline . . . . ., note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_4 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_12 A4 _ _ _ upper, note_12 G4 _ _ _ upper, note_8 A4 _ _ _ upper, chord . . . . ., note_8 E4 _ _ _ upper, note_24 G4 _ _ _ upper, note_24 F4 _ _ _ upper, note_24 E4 _ _ _ upper, note_4 D4 _ _ _ upper, rest_8 _ _ _ _ upper, clef_F4 _ _ _ _ upper, note_16 D4 _ _ _ upper, note_16 G4 _ _ _ upper, note_16 D4 _ _ _ upper, note_16 G4 _ _ _ upper, note_16 D4 _ _ _ upper, note_16 G4 _ _ _ upper, barline . . . . ., newline . . . . .]]
+Finished parsing 1 staves
+Result was written to out/homr-sys\p1s4.musicxml
+=== p1s4: {'page': 'p1s4', 'ok': True, 'wall_s': 1.5, 'model_load_s': 0.1, 'onnx_run_s': 1.5, 'wall_minus_load_s': 1.4}
+Processing out/homr-sys\p2s1.png
+Starting Inference.
+Segnet Inference time: 0.6007591999950819; batch_size 8
+Creating bounds for noteheads
+Creating bounds for staff_fragments
+Creating bounds for clefs_keys
+Creating bounds for stems_rest
+Creating bounds for bar_lines
+Found 174 staff line fragments
+Found 55 noteheads
+Average note head height: 14.849241256713867
+Found 2 bar lines
+Found 0 clefs
+Found 0 possible other clefs
+Found 0 staff anchors
+Found 0 staffs
+FAILED p2s1 Exception('No staffs found')
+=== p2s1: {'page': 'p2s1', 'ok': False, 'wall_s': 0.7, 'model_load_s': 0.1, 'onnx_run_s': 0.5, 'wall_minus_load_s': 0.6}
+Processing out/homr-sys\p2s2.png
+Starting Inference.
+Segnet Inference time: 0.608025199995609; batch_size 8
+Creating bounds for noteheads
+Creating bounds for staff_fragments
+Creating bounds for clefs_keys
+Creating bounds for stems_rest
+Creating bounds for bar_lines
+Found 156 staff line fragments
+Found 35 noteheads
+Average note head height: 15.62208366394043
+Found 0 bar lines
+Found 5 clefs
+Found 0 possible other clefs
+Found 5 staff anchors
+Found 1 staffs
+Found 35 notes during segmentation
+Found 1 connected staffs (after merging grand staffs, multiple voices):  [1]
+Dewarping staff 0
+Dewarping staff 0 done
+Running TrOmr inference on staff image 0
+Inference Time Tromr: 0.8728741999948397
+Removing tuplets from measure # 2
+Found title: 
+Writing XML [[clef_G2 _ _ _ _ upper, keySignature_-1 . . . . ., note_4 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_8 C5 _ _ _ upper, chord . . . . ., note_2 A4 _ _ _ upper, chord . . . . ., note_2 E4 _ _ _ upper, note_8 B4 b _ _ upper, note_8 A4 _ _ _ upper, note_8 G4 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_4 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_4 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ _ upper, note_4 A4 _ _ _ upper, note_8 F4 _ _ _ upper, note_8 E4 _ _ _ upper, note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, barline . . . . ., newline . . . . .]]
+Finished parsing 1 staves
+Result was written to out/homr-sys\p2s2.musicxml
+=== p2s2: {'page': 'p2s2', 'ok': True, 'wall_s': 1.7, 'model_load_s': 0.1, 'onnx_run_s': 2.0, 'wall_minus_load_s': 1.6}
+Processing out/homr-sys\p2s3.png
+Starting Inference.
+Segnet Inference time: 0.595741299999645; batch_size 8
+Creating bounds for noteheads
+Creating bounds for staff_fragments
+Creating bounds for clefs_keys
+Creating bounds for stems_rest
+Creating bounds for bar_lines
+Found 166 staff line fragments
+Found 55 noteheads
+Average note head height: 14.758047103881836
+Found 1 bar lines
+Found 6 clefs
+Found 0 possible other clefs
+Found 6 staff anchors
+Found 1 staffs
+Found 29 notes during segmentation
+Found 1 connected staffs (after merging grand staffs, multiple voices):  [1]
+Dewarping staff 0
+Dewarping staff 0 done
+Running TrOmr inference on staff image 0
+Inference Time Tromr: 0.5050592999978107
+Removing tuplets from measure # 2
+[33m[WARNING] 2026-11-11 23:51:50,703 [RapidOCR] main.py:164: The text detection result is empty[0m
+Found title: 
+Writing XML [[clef_G2 _ _ _ _ upper, keySignature_-1 . . . . ., note_4 G4 _ _ _ upper, note_4 G4 _ _ _ upper, note_8. A4 _ _ _ upper, note_32 G4 _ _ _ upper, note_32 F4 _ _ _ upper, note_32 E4 _ _ _ upper, note_32 D4 _ _ _ upper, note_8 A4 _ _ _ upper, note_8 G4 _ _ _ upper, note_16 F4 _ _ _ upper, note_16 E4 _ _ _ upper, note_8 D4 _ _ _ upper, note_8 D4 _ _ _ upper, note_8 G4 _ _ slurStart upper, note_32 A4 b _ _ upper, note_32 G4 _ _ _ upper, note_8 A4 _ _ _ upper, note_32 G4 _ _ _ upper, note_32 F4 _ _ _ upper, note_32 E4 _ _ _ upper, note_32 D4 _ _ _ upper, note_8 A4 _ _ _ upper, note_32 G4 _ _ _ upper, note_32 F4 _ _ _ upper, note_32 E4 _ _ _ upper, note_32 D4 _ _ _ upper, rest_4 _ _ _ _ upper, note_8 D4 _ breathMark _ upper, note_8 D4 _ _ _ upper, barline . . . . ., newline . . . . .]]
+Finished parsing 1 staves
+Result was written to out/homr-sys\p2s3.musicxml
+=== p2s3: {'page': 'p2s3', 'ok': True, 'wall_s': 1.3, 'model_load_s': 0.1, 'onnx_run_s': 1.4, 'wall_minus_load_s': 1.2}
+Processing out/homr-sys\p2s4.png
+Starting Inference.
+Segnet Inference time: 0.5899728000003961; batch_size 8
+Creating bounds for noteheads
+Creating bounds for staff_fragments
+Creating bounds for clefs_keys
+Creating bounds for stems_rest
+Creating bounds for bar_lines
+Found 153 staff line fragments
+Found 36 noteheads
+Average note head height: 15.539313793182373
+Found 2 bar lines
+Found 6 clefs
+Found 0 possible other clefs
+Found 6 staff anchors
+Found 1 staffs
+Found 26 notes during segmentation
+Found 1 connected staffs (after merging grand staffs, multiple voices):  [1]
+Dewarping staff 0
+Dewarping staff 0 done
+Running TrOmr inference on staff image 0
+Inference Time Tromr: 0.579895700000634
+Removing tuplets from measure # 2
+Found title: 
+Writing XML [[clef_G2 _ _ _ _ upper, keySignature_-1 . . . . ., note_4 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_8 C5 _ _ slurStart upper, chord . . . . ., note_2 A4 _ _ _ upper, chord . . . . ., note_2 E4 _ _ _ upper, note_8 B4 b _ _ upper, note_8 A4 _ _ _ upper, note_8 G4 _ _ slurStop upper, note_4. D5 _ _ _ upper, chord . . . . ., note_2 A4 _ _ _ upper, note_8 C5 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_8 A4 _ _ _ upper, note_8 G4 _ _ _ upper, note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, note_4 F4 _ _ _ upper, note_4 E4 _ _ _ upper, note_4 D4 _ _ _ upper, barline . . . . ., newline . . . . .]]
+Finished parsing 1 staves
+Result was written to out/homr-sys\p2s4.musicxml
+=== p2s4: {'page': 'p2s4', 'ok': True, 'wall_s': 1.3, 'model_load_s': 0.1, 'onnx_run_s': 1.4, 'wall_minus_load_s': 1.2}
+Processing out/homr-sys\p3s1.png
+Starting Inference.
+Segnet Inference time: 0.5142115000053309; batch_size 8
+Creating bounds for noteheads
+Creating bounds for staff_fragments
+Creating bounds for clefs_keys
+Creating bounds for stems_rest
+Creating bounds for bar_lines
+Found 171 staff line fragments
+Found 52 noteheads
+Average note head height: 14.776360034942627
+Found 2 bar lines
+Found 6 clefs
+Found 0 possible other clefs
+Found 8 staff anchors
+Found 2 staffs
+Found 56 notes during segmentation
+Found 1 connected staffs (after merging grand staffs, multiple voices):  [1]
+Dewarping staff 0
+Dewarping staff 0 done
+Running TrOmr inference on staff image 0
+Inference Time Tromr: 1.0177862999989884
+Removing tuplets from measure # 2
+Found title: 
+Writing XML [[clef_G2 _ _ _ _ upper, chord . . . . ., clef_F4 _ _ _ _ lower, keySignature_-1 . . . . ., note_4. G4 _ _ _ upper, chord . . . . ., note_16 G2 _ _ _ lower, chord . . . . ., rest_16 _ _ _ _ lower, note_16 G3 _ _ _ lower, chord . . . . ., rest_16 _ _ _ _ lower, note_16 G2 _ _ _ lower, chord . . . . ., rest_16 _ _ _ _ lower, note_16 G3 _ _ _ lower, chord . . . . ., rest_16 _ _ _ _ lower, note_8 G4 _ _ _ upper, chord . . . . ., note_16 A2 _ _ _ lower, chord . . . . ., rest_16 _ _ _ _ lower, note_16 A3 _ _ _ lower, chord . . . . ., rest_16 _ _ _ _ lower, note_16 G4 _ _ _ upper, chord . . . . ., note_16 A2 _ _ _ lower, chord . . . . ., rest_16 _ _ _ _ lower, note_16 F4 _ _ _ upper, chord . . . . ., note_16 A3 _ _ _ lower, chord . . . . ., rest_16 _ _ _ _ lower, note_12 A4 _ _ _ upper, chord . . . . ., note_2 A2 _ _ _ lower, chord . . . . ., rest_4 _ _ _ _ lower, note_12 G4 _ _ _ upper, note_8 F4 _ _ slurStart upper, chord . . . . ., note_4 A3 _ _ _ lower, note_8 E4 _ _ slurStop upper, rest_8 _ _ _ _ upper, chord . . . . ., rest_8 _ _ _ _ lower, note_16 D4 _ _ _ upper, chord . . . . ., note_16 D3 _ _ _ lower, note_12 G4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, chord . . . . ., note_4 G3 _ _ _ lower, note_12 B4 b _ _ upper, note_12 A4 _ _ _ upper, note_12 G4 _ _ _ upper, chord . . . . ., rest_12 _ _ _ _ lower, note_4 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_2 A2 _ _ _ lower, chord . . . . ., rest_16 _ _ _ _ lower, note_16 A3 _ _ _ lower, note_8 A3 _ _ _ lower, note_16 B4 b _ _ upper, chord . . . . ., note_16 G4 _ _ _ upper, chord . . . . ., note_16 F4 _ _ _ upper, note_16 G4 _ _ _ upper, chord . . . . ., note_16 E4 _ _ _ upper, chord . . . . ., note_16 A2 _ _ _ lower, chord . . . . ., rest_16 _ _ _ _ lower, note_16 A3 _ _ slurStart lower, note_4 C5 _ _ _ upper, chord . . . . ., note_16 A4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ _ lower, note_16 G4 _ _ _ upper, note_16 F4 _ _ _ upper, note_16 E4 _ _ _ upper, note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ _ lower, chord . . . . ., note_4 D3 _ _ _ lower, chord . . . . ., note_4 D2 _ _ _ lower, barline . . . . ., newline . . . . .]]
+Finished parsing 1 staves
+Result was written to out/homr-sys\p3s1.musicxml
+=== p3s1: {'page': 'p3s1', 'ok': True, 'wall_s': 1.8, 'model_load_s': 0.1, 'onnx_run_s': 1.8, 'wall_minus_load_s': 1.7}
+Processing out/homr-sys\p3s2.png
+Starting Inference.
+Segnet Inference time: 0.573066299999482; batch_size 8
+Creating bounds for noteheads
+Creating bounds for staff_fragments
+Creating bounds for clefs_keys
+Creating bounds for stems_rest
+Creating bounds for bar_lines
+Found 165 staff line fragments
+Found 34 noteheads
+Average note head height: 14.310833930969238
+Found 4 bar lines
+Found 6 clefs
+Found 0 possible other clefs
+Found 6 staff anchors
+Found 1 staffs
+Found 29 notes during segmentation
+Found 1 connected staffs (after merging grand staffs, multiple voices):  [1]
+Dewarping staff 0
+Dewarping staff 0 done
+Running TrOmr inference on staff image 0
+Inference Time Tromr: 0.6506395999967935
+Removing tuplets from measure # 3
+Found title: 
+Writing XML [[clef_G2 _ _ _ _ upper, keySignature_-1 . . . . ., note_4 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_8 . _ _ . upper, chord . . . . ., note_8 C5 _ _ _ upper, chord . . . . ., note_2 A4 _ _ _ upper, chord . . . . ., note_2 E4 b _ _ upper, note_8 B4 b _ _ upper, note_8 A4 _ _ _ upper, note_8 F4 _ _ _ upper, note_4. D5 _ _ _ upper, chord . . . . ., note_4. A4 _ _ _ upper, chord . . . . ., note_4. F4 _ _ _ upper, chord . . . . ., note_4. D4 _ _ _ upper, note_8 C5 _ _ slurStart upper, chord . . . . ., note_8 A4 _ _ _ upper, chord . . . . ., note_8 E4 _ _ _ upper, barline . . . . ., note_4 D5 _ _ slurStop upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, rest_4 _ _ _ _ upper, note_8 . _ _ . ., chord . . . . ., rest_4 _ _ _ _ upper, note_8 A4 _ _ slurStart upper, note_8 G4 _ _ _ upper, note_8 F4 _ _ _ upper, note_8 E4 _ _ _ upper, note_4 D4 _ _ slurStop upper, barline . . . . ., newline . . . . .]]
+WARNING note without pitch note_8 . _ _ . upper
+WARNING note without valid articulation .
+WARNING note without pitch note_8 . _ _ . .
+WARNING note without valid articulation .
+Finished parsing 1 staves
+Result was written to out/homr-sys\p3s2.musicxml
+=== p3s2: {'page': 'p3s2', 'ok': True, 'wall_s': 1.4, 'model_load_s': 0.1, 'onnx_run_s': 1.4, 'wall_minus_load_s': 1.3}
+Processing out/homr-sys\p3s3.png
+Starting Inference.
+Segnet Inference time: 0.5640380999975605; batch_size 8
+Creating bounds for noteheads
+Creating bounds for staff_fragments
+Creating bounds for clefs_keys
+Creating bounds for stems_rest
+Creating bounds for bar_lines
+Found 155 staff line fragments
+Found 29 noteheads
+Average note head height: 14.310833930969238
+Found 1 bar lines
+Found 6 clefs
+Found 0 possible other clefs
+Found 6 staff anchors
+Found 1 staffs
+Found 14 notes during segmentation
+Found 1 connected staffs (after merging grand staffs, multiple voices):  [1]
+Dewarping staff 0
+Dewarping staff 0 done
+Running TrOmr inference on staff image 0
+Inference Time Tromr: 0.43990520000079414
+Removing tuplets from measure # 2
+[33m[WARNING] 2026-11-11 23:51:56,489 [RapidOCR] main.py:164: The text detection result is empty[0m
+Found title: 
+Writing XML [[clef_G2 _ _ _ _ upper, keySignature_-1 . . . . ., note_4. G4 _ fermata _ upper, note_8 G4 _ _ _ upper, note_2 G4 _ _ _ upper, note_4 A4 _ _ _ upper, note_16 G4 _ _ _ upper, note_16 F4 _ _ _ upper, note_16 E4 _ _ _ upper, note_16 D4 _ _ _ upper, note_8. A4 _ _ slurStart upper, note_16 G4 _ _ _ upper, note_8 F4 _ _ _ upper, note_8 E4 _ _ _ upper, note_8 D4 _ _ _ upper, note_8 D4 _ _ _ upper, barline . . . . ., newline . . . . .]]
+Finished parsing 1 staves
+Result was written to out/homr-sys\p3s3.musicxml
+=== p3s3: {'page': 'p3s3', 'ok': True, 'wall_s': 1.2, 'model_load_s': 0.1, 'onnx_run_s': 1.3, 'wall_minus_load_s': 1.1}
+Processing out/homr-sys\p3s4.png
+Starting Inference.
+Segnet Inference time: 0.5959148000038113; batch_size 8
+Creating bounds for noteheads
+Creating bounds for staff_fragments
+Creating bounds for clefs_keys
+Creating bounds for stems_rest
+Creating bounds for bar_lines
+Found 169 staff line fragments
+Found 44 noteheads
+Average note head height: 14.627593040466309
+Found 1 bar lines
+Found 6 clefs
+Found 1 possible other clefs
+Found 12 staff anchors
+Found 2 staffs
+Found 56 notes during segmentation
+Found 1 connected staffs (after merging grand staffs, multiple voices):  [1]
+Dewarping staff 0
+Dewarping staff 0 done
+Running TrOmr inference on staff image 0
+Inference Time Tromr: 0.8822356000018772
+Removing tuplets from measure # 2
+Found title: 
+Writing XML [[clef_G2 _ _ _ _ upper, chord . . . . ., clef_F4 _ _ _ _ lower, keySignature_-1 . . . . ., note_4. G4 _ _ _ upper, chord . . . . ., note_4 G2 _ _ _ lower, chord . . . . ., rest_8 _ _ _ _ lower, note_8 G3 _ _ slurStart lower, note_4 G3 _ _ slurStop lower, chord . . . . ., rest_4 _ _ _ _ lower, note_24 B4 b _ slurStart upper, note_24 A4 _ _ _ upper, note_24 G4 _ _ _ upper, note_4 C5 _ _ slurStop upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, chord . . . . ., note_2 A2 _ _ _ lower, note_12 B4 b _ slurStart upper, chord . . . . ., note_12 G4 _ _ _ upper, note_12 A4 _ _ _ upper, chord . . . . ., note_12 F4 _ _ _ upper, note_12 G4 _ _ slurStop upper, chord . . . . ., note_12 E4 _ _ _ upper, note_16G A4 _ _ slurStart upper, note_4 G4 _ _ slurStop upper, chord . . . . ., note_4 E4 _ _ _ upper, chord . . . . ., note_8 C4 _ _ _ lower, note_8 D3 _ _ slurStart lower, note_4 D4 _ _ _ upper, chord . . . . ., note_8 D2 _ _ _ lower, note_8 D3 _ _ slurStop lower, note_4 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ _ upper, chord . . . . ., note_4 A2 _ _ _ lower, note_4 D5 _ _ _ upper, chord . . . . ., note_4 B4 b _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, chord . . . . ., note_4 D3 _ _ _ lower, note_12 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, chord . . . . ., note_2 A2 _ _ _ lower, note_12 B4 b _ _ upper, note_12 A4 _ _ _ upper, note_12 G4 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, chord . . . . ., note_4 D3 _ _ _ lower, note_4 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 b _ _ upper, chord . . . . ., note_4 A3 b _ _ upper, chord . . . . ., note_4 A2 _ _ _ lower, barline . . . . ., newline . . . . .]]
+Finished parsing 1 staves
+Result was written to out/homr-sys\p3s4.musicxml
+=== p3s4: {'page': 'p3s4', 'ok': True, 'wall_s': 1.7, 'model_load_s': 0.1, 'onnx_run_s': 1.7, 'wall_minus_load_s': 1.6}
+Processing out/homr-sys\p4s1.png
+Starting Inference.
+Segnet Inference time: 0.569176899996819; batch_size 8
+Creating bounds for noteheads
+Creating bounds for staff_fragments
+Creating bounds for clefs_keys
+Creating bounds for stems_rest
+Creating bounds for bar_lines
+Found 161 staff line fragments
+Found 43 noteheads
+Average note head height: 14.74887752532959
+Found 1 bar lines
+Found 4 clefs
+Found 0 possible other clefs
+Found 6 staff anchors
+Found 2 staffs
+Found 43 notes during segmentation
+Found 1 connected staffs (after merging grand staffs, multiple voices):  [1]
+Dewarping staff 0
+Dewarping staff 0 done
+Running TrOmr inference on staff image 0
+Inference Time Tromr: 0.7743028000040795
+Removing tuplets from measure # 2
+Found title: 
+Writing XML [[clef_G2 _ _ _ _ upper, chord . . . . ., clef_F4 _ _ _ _ lower, keySignature_-1 . . . . ., note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, chord . . . . ., note_2 D3 _ _ _ lower, note_8. A4 _ _ _ upper, note_16 G4 _ _ _ upper, note_4 A4 _ _ _ upper, chord . . . . ., note_8 A2 _ _ _ lower, chord . . . . ., rest_8 _ _ _ _ lower, note_8 A3 _ _ slurStart lower, note_8 F4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ slurStop lower, note_8 E4 _ _ _ upper, note_4 D4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ _ lower, chord . . . . ., note_4 D3 _ _ _ lower, chord . . . . ., note_4 D2 _ _ _ lower, note_4 G4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, chord . . . . ., note_4 G2 _ _ _ lower, rest_4. _ _ _ _ upper, chord . . . . ., note_8 G2 _ _ _ lower, chord . . . . ., rest_8 _ _ _ _ lower, note_8 G3 _ _ _ lower, chord . . . . ., rest_8 _ _ _ _ lower, note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, chord . . . . ., note_4 A2 _ _ _ lower, note_24 G4 _ _ _ upper, chord . . . . ., note_16 A2 _ _ _ lower, note_24 F4 _ _ _ upper, note_16 A2 _ _ _ lower, note_24 E4 _ _ _ upper, note_16 A2 _ _ _ lower, note_24 D4 _ _ _ upper, chord . . . . ., note_16 E3 _ _ _ lower, note_12 A4 _ _ _ upper, chord . . . . ., note_2 A2 _ _ _ lower, note_12 G4 _ _ _ upper, note_12 F4 _ _ _ upper, note_12 E4 _ _ _ upper, rest_8 _ _ _ _ upper, chord . . . . ., rest_8 _ _ _ _ lower, note_4 D4 _ _ _ upper, chord . . . . ., note_4 D2 _ _ _ lower, note_8 D3 _ _ slurStart lower, note_4 D4 _ _ _ upper, chord . . . . ., note_4 D3 _ _ slurStop lower, barline . . . . ., newline . . . . .]]
+Finished parsing 1 staves
+Result was written to out/homr-sys\p4s1.musicxml
+=== p4s1: {'page': 'p4s1', 'ok': True, 'wall_s': 1.5, 'model_load_s': 0.1, 'onnx_run_s': 1.6, 'wall_minus_load_s': 1.4}
+Processing out/homr-sys\p4s2.png
+Starting Inference.
+Segnet Inference time: 0.5513445000033244; batch_size 8
+Creating bounds for noteheads
+Creating bounds for staff_fragments
+Creating bounds for clefs_keys
+Creating bounds for stems_rest
+Creating bounds for bar_lines
+Found 172 staff line fragments
+Found 55 noteheads
+Average note head height: 14.758047103881836
+Found 2 bar lines
+Found 6 clefs
+Found 0 possible other clefs
+Found 6 staff anchors
+Found 1 staffs
+Found 38 notes during segmentation
+Found 1 connected staffs (after merging grand staffs, multiple voices):  [1]
+Dewarping staff 0
+Dewarping staff 0 done
+Running TrOmr inference on staff image 0
+[33m[WARNING] 2026-11-11 23:52:00,951 [RapidOCR] main.py:164: The text detection result is empty[0m
+Inference Time Tromr: 0.6496193999992101
+Removing tuplets from measure # 3
+Found title: 
+Writing XML [[clef_G2 _ _ _ _ upper, keySignature_-1 . . . . ., rest_1 _ _ _ _ upper, note_8 G4 _ _ slurStart upper, note_8 B4 b _ slurStop upper, note_8 A4 _ _ _ upper, note_12 G4 _ _ _ upper, note_12 A4 _ _ _ upper, note_32 G4 _ _ _ upper, note_32 F4 _ _ _ upper, note_32 E4 _ _ _ upper, note_8 D4 _ _ _ upper, note_8 A4 _ _ _ upper, note_8 G4 _ _ _ upper, note_8 F4 _ _ _ upper, note_8 E4 _ _ _ upper, note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_4 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, barline . . . . ., note_8 C5 _ _ _ upper, chord . . . . ., note_2 A4 _ _ _ upper, chord . . . . ., note_2 E4 _ _ _ upper, note_8 B4 b _ _ upper, note_8 A4 _ _ _ upper, note_8 G4 _ _ _ upper, note_4. D5 _ _ _ upper, chord . . . . ., note_4. A4 _ _ _ upper, chord . . . . ., note_4. F4 _ _ _ upper, chord . . . . ., note_4. D4 _ _ _ upper, note_8 C5 _ _ _ upper, chord . . . . ., note_8 A4 _ _ _ upper, chord . . . . ., note_8 E4 _ _ _ upper, barline . . . . ., newline . . . . .]]
+Finished parsing 1 staves
+Result was written to out/homr-sys\p4s2.musicxml
+=== p4s2: {'page': 'p4s2', 'ok': True, 'wall_s': 1.4, 'model_load_s': 0.1, 'onnx_run_s': 1.4, 'wall_minus_load_s': 1.3}
+Processing out/homr-sys\p4s3.png
+Starting Inference.
+Segnet Inference time: 0.5595539999994799; batch_size 8
+Creating bounds for noteheads
+Creating bounds for staff_fragments
+Creating bounds for clefs_keys
+Creating bounds for stems_rest
+Creating bounds for bar_lines
+Found 149 staff line fragments
+Found 30 noteheads
+Average note head height: 14.849241733551025
+Found 1 bar lines
+Found 6 clefs
+Found 0 possible other clefs
+Found 6 staff anchors
+Found 1 staffs
+Found 16 notes during segmentation
+Found 1 connected staffs (after merging grand staffs, multiple voices):  [1]
+Dewarping staff 0
+Dewarping staff 0 done
+Running TrOmr inference on staff image 0
+[33m[WARNING] 2026-11-11 23:52:02,328 [RapidOCR] main.py:164: The text detection result is empty[0m
+Inference Time Tromr: 0.45786149999912595
+Removing tuplets from measure # 2
+Found title: 
+Writing XML [[clef_G2 _ _ _ _ upper, keySignature_-1 . . . . ., note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_8 A4 _ _ _ upper, note_8 G4 _ _ _ upper, note_4 A4 _ _ _ upper, note_12 F4 _ _ _ upper, note_12 E4 _ _ _ upper, note_2 D4 _ _ _ upper, note_4 G4 _ _ _ upper, note_4 A4 _ _ slurStart upper, note_8 A4 _ breathMark slurStop upper, note_32 G4 _ _ slurStart upper, note_32 F4 _ _ _ upper, note_32 E4 _ _ _ upper, note_32 D4 _ _ _ upper, barline . . . . ., newline . . . . .]]
+Finished parsing 1 staves
+Result was written to out/homr-sys\p4s3.musicxml
+=== p4s3: {'page': 'p4s3', 'ok': True, 'wall_s': 1.2, 'model_load_s': 0.1, 'onnx_run_s': 1.3, 'wall_minus_load_s': 1.1}
+Processing out/homr-sys\p4s4.png
+Starting Inference.
+Segnet Inference time: 0.5938759999989998; batch_size 8
+Creating bounds for noteheads
+Creating bounds for staff_fragments
+Creating bounds for clefs_keys
+Creating bounds for stems_rest
+Creating bounds for bar_lines
+Found 159 staff line fragments
+Found 44 noteheads
+Average note head height: 14.842184066772461
+Found 2 bar lines
+Found 6 clefs
+Found 0 possible other clefs
+Found 6 staff anchors
+Found 1 staffs
+Found 21 notes during segmentation
+Found 1 connected staffs (after merging grand staffs, multiple voices):  [1]
+Dewarping staff 0
+Dewarping staff 0 done
+Running TrOmr inference on staff image 0
+Inference Time Tromr: 0.5542541000031633
+Removing tuplets from measure # 2
+Found title: 
+Writing XML [[clef_G2 _ _ _ _ upper, keySignature_-1 . . . . ., note_8 A4 _ _ _ upper, note_8 G4 _ _ _ upper, note_8 F4 _ _ _ upper, note_8 E4 _ _ _ upper, note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_4 G4 _ _ _ upper, note_8 B4 b _ slurStart upper, note_16 A4 _ _ _ upper, note_16 G4 _ _ slurStop upper, note_8 A4 _ _ _ upper, note_32 G4 _ _ _ upper, note_32 F4 _ _ _ upper, note_32 E4 _ _ _ upper, note_32 D4 _ _ _ upper, note_8 A4 _ _ _ upper, note_8 G4 _ _ _ upper, note_8 F4 _ _ _ upper, note_8 E4 _ _ _ upper, note_2 D4 _ _ _ upper, note_2 D4 _ _ _ upper, barline . . . . ., newline . . . . .]]
+Finished parsing 1 staves
+Result was written to out/homr-sys\p4s4.musicxml
+=== p4s4: {'page': 'p4s4', 'ok': True, 'wall_s': 1.3, 'model_load_s': 0.1, 'onnx_run_s': 1.4, 'wall_minus_load_s': 1.2}
+Processing out/homr-sys\p5s1.png
+Starting Inference.
+Segnet Inference time: 0.5978692999997293; batch_size 8
+Creating bounds for noteheads
+Creating bounds for staff_fragments
+Creating bounds for clefs_keys
+Creating bounds for stems_rest
+Creating bounds for bar_lines
+Found 145 staff line fragments
+Found 42 noteheads
+Average note head height: 14.728801250457764
+Found 2 bar lines
+Found 6 clefs
+Found 0 possible other clefs
+Found 6 staff anchors
+Found 1 staffs
+Found 33 notes during segmentation
+Found 1 connected staffs (after merging grand staffs, multiple voices):  [1]
+Dewarping staff 0
+Dewarping staff 0 done
+Running TrOmr inference on staff image 0
+[33m[WARNING] 2026-11-11 23:52:04,850 [RapidOCR] main.py:164: The text detection result is empty[0m
+Inference Time Tromr: 0.6307754000008572
+Removing tuplets from measure # 3
+Found title: 
+Writing XML [[clef_G2 _ _ _ _ upper, keySignature_-1 . . . . ., note_4 C5 _ _ slurStop upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, barline . . . . ., note_8 C5 _ _ slurStart upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, note_8 B4 b _ _ upper, note_8 A4 _ _ _ upper, note_8 G4 _ _ slurStop upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_8 C5 _ _ _ upper, chord . . . . ., note_8 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ _ upper, note_8 D5 _ _ _ upper, chord . . . . ., note_8 A4 _ _ _ upper, chord . . . . ., note_8 F4 _ _ _ upper, chord . . . . ., note_8 D4 _ _ _ upper, note_8 A4 _ _ _ upper, note_8 G4 _ _ _ upper, note_4 A4 _ _ _ upper, note_8 F4 _ _ _ upper, note_8 E4 _ _ _ upper, note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, barline . . . . ., newline . . . . .]]
+Finished parsing 1 staves
+Result was written to out/homr-sys\p5s1.musicxml
+=== p5s1: {'page': 'p5s1', 'ok': True, 'wall_s': 1.5, 'model_load_s': 0.1, 'onnx_run_s': 1.4, 'wall_minus_load_s': 1.4}
+Processing out/homr-sys\p5s2.png
+Starting Inference.
+Segnet Inference time: 0.5417220999952406; batch_size 8
+Creating bounds for noteheads
+Creating bounds for staff_fragments
+Creating bounds for clefs_keys
+Creating bounds for stems_rest
+Creating bounds for bar_lines
+Found 150 staff line fragments
+Found 46 noteheads
+Average note head height: 13.92715072631836
+Found 1 bar lines
+Found 6 clefs
+Found 0 possible other clefs
+Found 6 staff anchors
+Found 1 staffs
+Found 26 notes during segmentation
+Found 1 connected staffs (after merging grand staffs, multiple voices):  [1]
+Dewarping staff 0
+Dewarping staff 0 done
+Running TrOmr inference on staff image 0
+[33m[WARNING] 2026-11-11 23:52:06,336 [RapidOCR] main.py:164: The text detection result is empty[0m
+Inference Time Tromr: 0.5221588999993401
+Removing tuplets from measure # 2
+Found title: 
+Writing XML [[clef_G2 _ _ _ _ upper, keySignature_-1 . . . . ., note_4 G4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_16 D4 _ _ _ upper, note_16 G4 _ _ _ upper, note_16 D4 _ _ _ upper, note_16 G4 _ _ _ upper, note_4. A4 _ _ _ upper, chord . . . . ., note_4. E4 _ _ _ upper, note_8. A4 _ _ slurStart upper, note_16 G4 _ _ _ upper, note_8. F4 _ _ _ upper, note_16 E4 _ _ _ upper, note_4 D4 _ _ _ upper, rest_8 _ _ _ _ upper, note_8 G4 _ _ _ upper, note_24 B4 b _ _ upper, note_24 A4 _ _ _ upper, note_16. G4 _ _ _ upper, note_12 A4 _ _ slurStart upper, note_32 G4 _ _ _ upper, note_32 F4 _ _ _ upper, note_32 E4 _ _ _ upper, note_32 D4 _ _ _ upper, note_8 A4 _ _ slurStart upper, note_8 G4 _ _ slurStop upper, note_16 F4 _ _ _ upper, note_8. E4 _ _ _ upper, rest_8 _ _ _ _ upper, barline . . . . ., newline . . . . .]]
+Finished parsing 1 staves
+Result was written to out/homr-sys\p5s2.musicxml
+=== p5s2: {'page': 'p5s2', 'ok': True, 'wall_s': 1.2, 'model_load_s': 0.1, 'onnx_run_s': 1.3, 'wall_minus_load_s': 1.2}
+Processing out/homr-sys\p5s3.png
+Starting Inference.
+Segnet Inference time: 0.5626332999963779; batch_size 8
+Creating bounds for noteheads
+Creating bounds for staff_fragments
+Creating bounds for clefs_keys
+Creating bounds for stems_rest
+Creating bounds for bar_lines
+Found 157 staff line fragments
+Found 42 noteheads
+Average note head height: 14.386187076568604
+Found 0 bar lines
+Found 6 clefs
+Found 0 possible other clefs
+Found 6 staff anchors
+Found 1 staffs
+Found 30 notes during segmentation
+Found 1 connected staffs (after merging grand staffs, multiple voices):  [1]
+Dewarping staff 0
+Dewarping staff 0 done
+Running TrOmr inference on staff image 0
+Inference Time Tromr: 0.6469333999993978
+Removing tuplets from measure # 2
+Found title: 
+Writing XML [[clef_G2 _ _ _ _ upper, keySignature_-1 . . . . ., note_2 D4 _ _ _ upper, note_4 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, chord . . . . ., note_4 C4 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_8 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, note_8 B4 b _ _ upper, note_8 A4 _ _ _ upper, note_8 G4 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_12 A4 _ _ slurStart upper, note_12 G4 _ _ _ upper, note_4 A4 _ _ _ upper, note_12 F4 _ _ _ upper, note_12 E4 _ _ _ upper, note_2 D4 _ _ _ upper, barline . . . . ., newline . . . . .]]
+Finished parsing 1 staves
+Result was written to out/homr-sys\p5s3.musicxml
+=== p5s3: {'page': 'p5s3', 'ok': True, 'wall_s': 1.4, 'model_load_s': 0.1, 'onnx_run_s': 1.4, 'wall_minus_load_s': 1.3}
+Processing out/homr-sys\p5s4.png
+Starting Inference.
+Segnet Inference time: 0.5593062000043574; batch_size 8
+Creating bounds for noteheads
+Creating bounds for staff_fragments
+Creating bounds for clefs_keys
+Creating bounds for stems_rest
+Creating bounds for bar_lines
+Found 141 staff line fragments
+Found 31 noteheads
+Average note head height: 14.0
+Found 1 bar lines
+Found 6 clefs
+Found 0 possible other clefs
+Found 8 staff anchors
+Found 2 staffs
+Found 36 notes during segmentation
+Found 2 connected staffs (after merging grand staffs, multiple voices):  [1, 1]
+Dewarping staff 0
+Dewarping staff 0 done
+Running TrOmr inference on staff image 0
+[33m[WARNING] 2026-11-11 23:52:08,963 [RapidOCR] main.py:164: The text detection result is empty[0m
+Inference Time Tromr: 0.43003359999420354
+Dewarping staff 1
+Dewarping staff 1 done
+Running TrOmr inference on staff image 1
+Inference Time Tromr: 0.2931782000014209
+Removing tuplets from measure # 3
+Removing tuplets from measure # 4
+Found title: 
+Writing XML [[clef_G2 _ _ _ _ upper, keySignature_-1 . . . . ., rest_8 _ _ _ _ upper, note_4. G4 _ _ _ upper, note_8 G4 _ _ _ upper, note_8 G4 _ _ _ upper, note_4 A4 _ _ _ upper, note_8 A4 _ _ slurStart upper, note_32 G4 _ _ _ upper, note_32 F4 _ _ _ upper, note_32 E4 _ _ _ upper, note_32 D4 _ _ slurStop upper, note_8 A4 _ _ slurStart upper, note_8 G4 _ _ _ upper, note_8 F4 _ _ _ upper, note_8 E4 _ _ _ upper, note_4. F4 _ _ _ upper, chord . . . . ., note_4. D4 _ _ _ upper, barline . . . . ., newline . . . . ., keySignature_0 . . . . ., note_16 E5 _ _ _ upper, chord . . . . ., rest_16 _ _ _ _ upper, note_16 B4 _ _ slurStart upper, note_16 E5 _ _ . upper, rest_16 _ _ _ _ upper, note_2 F4 _ _ _ upper, note_16 F5 _ _ slurStart upper, note_4 F5 _ _ slurStop upper, rest_8 _ _ _ _ upper, note_2 F4 _ fermata _ upper, chord . . . . ., rest_16 _ _ _ _ upper, note_16 F5 _ _ slurStart upper, note_4 F5 _ _ slurStop upper, rest_8 _ _ _ _ upper, barline . . . . ., note_4. F5 _ _ _ upper, chord . . . . ., note_4. B4 _ _ _ upper, barline . . . . ., newline . . . . .]]
+WARNING note without valid articulation .
+Finished parsing 1 staves
+Result was written to out/homr-sys\p5s4.musicxml
+=== p5s4: {'page': 'p5s4', 'ok': True, 'wall_s': 1.5, 'model_load_s': 0.1, 'onnx_run_s': 1.5, 'wall_minus_load_s': 1.4}
+Processing out/homr-sys\p6s1.png
+Starting Inference.
+Segnet Inference time: 0.5662796999968123; batch_size 8
+Creating bounds for noteheads
+Creating bounds for staff_fragments
+Creating bounds for clefs_keys
+Creating bounds for stems_rest
+Creating bounds for bar_lines
+Found 173 staff line fragments
+Found 57 noteheads
+Average note head height: 14.310833930969238
+Found 0 bar lines
+Found 6 clefs
+Found 0 possible other clefs
+Found 6 staff anchors
+Found 1 staffs
+Found 49 notes during segmentation
+Found 1 connected staffs (after merging grand staffs, multiple voices):  [1]
+Dewarping staff 0
+Dewarping staff 0 done
+Running TrOmr inference on staff image 0
+Inference Time Tromr: 0.8556439000021783
+Removing tuplets from measure # 2
+Found title: 
+Writing XML [[clef_G2 _ _ _ _ upper, keySignature_-1 . . . . ., note_4 G4 _ fermata _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_8 B4 b _ slurStart upper, note_24 A4 _ _ _ upper, note_24 G4 _ _ _ upper, note_24 F4 _ _ _ upper, note_8 A4 _ _ slurStop upper, note_32 G4 _ _ _ upper, note_32 F4 _ _ _ upper, note_32 E4 _ _ _ upper, note_32 D4 _ _ _ upper, note_8 A4 _ _ slurStart upper, note_32 G4 _ _ _ upper, note_32 F4 _ _ _ upper, note_32 E4 _ _ _ upper, note_32 D4 _ _ _ upper, note_4 D4 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_4 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_12 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, chord . . . . ., note_4 . _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_8 D5 _ _ _ upper, note_8 C5 _ _ _ upper, chord . . . . ., note_8 A4 _ _ _ upper, chord . . . . ., note_8 E4 _ _ _ upper, chord . . . . ., note_8 A3 _ _ _ upper, note_8 D5 _ _ _ upper, chord . . . . ., note_8 A4 _ _ _ upper, chord . . . . ., note_8 F4 _ _ _ upper, chord . . . . ., note_8 D4 _ _ _ upper, barline . . . . ., newline . . . . .]]
+WARNING note without pitch note_4 . _ _ _ upper
+Finished parsing 1 staves
+Result was written to out/homr-sys\p6s1.musicxml
+=== p6s1: {'page': 'p6s1', 'ok': True, 'wall_s': 1.6, 'model_load_s': 0.1, 'onnx_run_s': 1.7, 'wall_minus_load_s': 1.6}
+Processing out/homr-sys\p6s2.png
+Starting Inference.
+Segnet Inference time: 0.515594799995597; batch_size 8
+Creating bounds for noteheads
+Creating bounds for staff_fragments
+Creating bounds for clefs_keys
+Creating bounds for stems_rest
+Creating bounds for bar_lines
+Found 142 staff line fragments
+Found 28 noteheads
+Average note head height: 13.86362075805664
+Found 0 bar lines
+Found 6 clefs
+Found 0 possible other clefs
+Found 6 staff anchors
+Found 1 staffs
+Found 8 notes during segmentation
+Found 1 connected staffs (after merging grand staffs, multiple voices):  [1]
+Dewarping staff 0
+Dewarping staff 0 done
+Running TrOmr inference on staff image 0
+Inference Time Tromr: 0.3903154999934486
+Removing tuplets from measure # 3
+[33m[WARNING] 2026-11-11 23:52:12,072 [RapidOCR] main.py:164: The text detection result is empty[0m
+Found title: 
+Writing XML [[clef_G2 _ _ _ _ upper, keySignature_-1 . . . . ., rest_4 _ _ _ _ upper, rest_4 _ _ _ _ upper, rest_2 _ _ _ _ upper, barline . . . . ., note_4 G4 _ _ _ upper, note_8 G4 _ _ _ upper, note_8 G4 _ _ _ upper, note_4 A4 _ _ _ upper, note_8 G4 _ _ _ upper, note_8 F4 _ _ _ upper, note_8 E4 _ _ _ upper, note_8 D4 _ _ _ upper, barline . . . . ., newline . . . . .]]
+Finished parsing 1 staves
+Result was written to out/homr-sys\p6s2.musicxml
+=== p6s2: {'page': 'p6s2', 'ok': True, 'wall_s': 1.1, 'model_load_s': 0.1, 'onnx_run_s': 1.2, 'wall_minus_load_s': 1.0}
+Processing out/homr-sys\p6s3.png
+Starting Inference.
+Segnet Inference time: 0.5627997999981744; batch_size 8
+Creating bounds for noteheads
+Creating bounds for staff_fragments
+Creating bounds for clefs_keys
+Creating bounds for stems_rest
+Creating bounds for bar_lines
+Found 164 staff line fragments
+Found 43 noteheads
+Average note head height: 14.142135620117188
+Found 1 bar lines
+Found 6 clefs
+Found 0 possible other clefs
+Found 6 staff anchors
+Found 1 staffs
+Found 30 notes during segmentation
+Found 1 connected staffs (after merging grand staffs, multiple voices):  [1]
+Dewarping staff 0
+Dewarping staff 0 done
+Running TrOmr inference on staff image 0
+Inference Time Tromr: 0.6130149000018719
+Removing tuplets from measure # 2
+Found title: 
+Writing XML [[clef_G2 _ _ _ _ upper, keySignature_-1 . . . . ., note_12 A4 _ _ _ upper, note_12 G4 _ _ _ upper, note_12 F4 _ _ _ upper, note_12 E4 _ _ _ upper, rest_8 _ _ _ _ upper, note_4 D4 _ _ _ upper, note_4 D4 _ _ _ upper, note_4 G4 _ _ _ upper, note_12 B4 b _ slurStart upper, note_12 A4 _ _ _ upper, note_12 G4 _ _ slurStop upper, note_4 C5 _ _ slurStart upper, chord . . . . ., note_16 A4 _ _ _ upper, note_16 G4 _ _ _ upper, note_16 F4 _ _ _ upper, note_16 E4 _ _ _ upper, note_16 D4 _ _ slurStop upper, note_8 C5 _ _ _ upper, chord . . . . ., note_8 A4 _ _ _ upper, note_8 B4 b _ _ upper, chord . . . . ., note_8 G4 _ _ _ upper, note_8 A4 _ _ _ upper, chord . . . . ., note_8 F4 _ _ _ upper, note_8 G4 _ _ _ upper, chord . . . . ., note_8 D4 _ _ _ upper, note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_16 A4 _ _ slurStart upper, note_16 D5 _ _ _ upper, note_16 A4 _ _ _ upper, note_16 D5 _ _ slurStop upper, barline . . . . ., newline . . . . .]]
+Finished parsing 1 staves
+Result was written to out/homr-sys\p6s3.musicxml
+=== p6s3: {'page': 'p6s3', 'ok': True, 'wall_s': 1.4, 'model_load_s': 0.1, 'onnx_run_s': 1.5, 'wall_minus_load_s': 1.3}
+Processing out/homr-sys\p6s4.png
+Starting Inference.
+Segnet Inference time: 0.5111931999999797; batch_size 8
+Creating bounds for noteheads
+Creating bounds for staff_fragments
+Creating bounds for clefs_keys
+Creating bounds for stems_rest
+Creating bounds for bar_lines
+Found 172 staff line fragments
+Found 49 noteheads
+Average note head height: 14.310833930969238
+Found 1 bar lines
+Found 5 clefs
+Found 0 possible other clefs
+Found 5 staff anchors
+Found 1 staffs
+Found 36 notes during segmentation
+Found 1 connected staffs (after merging grand staffs, multiple voices):  [1]
+Dewarping staff 0
+Dewarping staff 0 done
+Running TrOmr inference on staff image 0
+Inference Time Tromr: 0.7120630999997957
+Removing tuplets from measure # 3
+Found title: 
+Writing XML [[clef_G2 _ _ _ _ upper, keySignature_-1 . . . . ., note_4 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_4 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ _ upper, barline . . . . ., note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_4 C5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ _ upper, note_4 D5 _ _ _ upper, chord . . . . ., note_4 A4 _ _ _ upper, chord . . . . ., note_4 F4 _ _ _ upper, chord . . . . ., note_4 D4 _ _ _ upper, note_4 A4 _ _ _ upper, chord . . . . ., note_4 E4 _ _ _ upper, note_8 F4 _ _ _ upper, note_8 E4 _ _ _ upper, note_4 D4 _ _ _ upper, note_4 G4 _ _ _ upper, note_4 G4 _ _ _ upper, note_4 A4 _ _ _ upper, note_8 G4 _ _ slurStart upper, note_8 F4 _ _ _ upper, note_8 E4 _ _ _ upper, note_8 D4 _ _ slurStop upper, barline . . . . ., newline . . . . .]]
+Finished parsing 1 staves
+Result was written to out/homr-sys\p6s4.musicxml
+=== p6s4: {'page': 'p6s4', 'ok': True, 'wall_s': 1.4, 'model_load_s': 0.1, 'onnx_run_s': 1.6, 'wall_minus_load_s': 1.4}
+Processing out/homr-sys\p7s1.png
+Starting Inference.
+Segnet Inference time: 0.5450868999978411; batch_size 8
+Creating bounds for noteheads
+Creating bounds for staff_fragments
+Creating bounds for clefs_keys
+Creating bounds for stems_rest
+Creating bounds for bar_lines
+Found 157 staff line fragments
+Found 46 noteheads
+Average note head height: 14.142135620117188
+Found 5 bar lines
+Found 6 clefs
+Found 0 possible other clefs
+Found 23 staff anchors
+Found 2 staffs
+Found 41 notes during segmentation
+Found 1 connected staffs (after merging grand staffs, multiple voices):  [1]
+Dewarping staff 0
+Dewarping staff 0 done
+Running TrOmr inference on staff image 0
+Inference Time Tromr: 0.8518162000036682
+Removing tuplets from measure # 2
+Found title: 
+Writing XML [[clef_G2 _ _ _ _ upper, chord . . . . ., clef_F4 _ _ _ _ lower, keySignature_-1 . . . . ., note_8. A4 _ _ _ upper, chord . . . . ., note_2 A2 _ _ _ lower, chord . . . . ., rest_8 _ _ _ _ lower, note_8 A3 _ _ slurStart lower, note_16 G4 _ _ _ upper, note_8 F4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ slurStop lower, note_8 E4 _ _ _ upper, rest_8 _ _ _ _ upper, chord . . . . ., rest_8 _ _ _ _ lower, note_2 D4 _ _ _ upper, chord . . . . ., note_4 A3 _ _ _ lower, chord . . . . ., note_4 D3 _ _ _ lower, chord . . . . ., note_8 F2 _ _ _ lower, rest_8 _ _ _ _ lower, rest_4 _ _ _ _ lower, chord . . . . ., note_8 G2 _ _ _ lower, note_8 G4 _ _ _ upper, chord . . . . ., note_8 G3 _ _ _ lower, chord . . . . ., note_8 _ _ _ _ lower, note_8 A4 _ _ _ upper, chord . . . . ., note_4 G3 _ _ _ lower, note_8 A2 _ _ _ lower, chord . . . . ., rest_8 _ _ _ _ lower, note_8 G4 _ _ _ upper, chord . . . . ., note_8 A3 _ _ _ lower, chord . . . . ., rest_8 _ _ _ _ lower, note_8 A4 _ _ _ upper, chord . . . . ., note_8 D3 _ _ _ lower, chord . . . . ., rest_8 _ _ _ _ lower, note_40 G4 _ _ _ upper, chord . . . . ., note_48 D3 _ _ _ lower, note_48 F4 _ _ _ upper, chord . . . . ., note_48 A3 _ _ _ lower, note_48 E4 _ _ _ upper, chord . . . . ., note_48 D3 _ _ _ lower, note_48 D4 _ _ _ upper, chord . . . . ., note_48 A3 _ _ _ lower, note_8 A4 _ fermata _ upper, chord . . . . ., note_4 A2 _ _ _ lower, note_8 G4 _ _ _ upper, note_12 D3 _ _ _ lower, note_8 F4 _ _ _ upper, note_12 G3 _ _ _ lower, note_8 E4 _ _ _ upper, note_2 F4 _ fermata _ upper, chord . . . . ., note_2 D4 _ _ _ upper, chord . . . . ., note_2 A3 _ _ _ lower, chord . . . . ., note_2 D3 _ _ _ lower, chord . . . . ., note_2 D2 _ _ _ lower, bolddoublebarline . . . . ., newline . . . . .]]
+Finished parsing 1 staves
+Result was written to out/homr-sys\p7s1.musicxml
+=== p7s1: {'page': 'p7s1', 'ok': True, 'wall_s': 1.7, 'model_load_s': 0.1, 'onnx_run_s': 1.7, 'wall_minus_load_s': 1.7}
+_check_choices_intelligently: intelligent choice for <musicxml.xmlelement.xmlelement.XMLNote object at 0x0000026D03BD9D90>

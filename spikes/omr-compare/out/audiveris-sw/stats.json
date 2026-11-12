@@ -1,0 +1,153 @@
+{
+ "1": {
+  "parts": 2,
+  "staves_per_part": 1,
+  "measures": 4,
+  "systems": 4,
+  "notes": 210,
+  "chord_notes": 46,
+  "grace": 0,
+  "tuplet_notes": 7,
+  "rests": 4,
+  "words": [
+   "п.р.",
+   "L'-",
+   "пр.р.",
+   "п.р.",
+   "пр.р.",
+   "п.р."
+  ],
+  "key_fifths": [
+   "-1"
+  ]
+ },
+ "2": {
+  "parts": 2,
+  "staves_per_part": 1,
+  "measures": 4,
+  "systems": 4,
+  "notes": 178,
+  "chord_notes": 22,
+  "grace": 1,
+  "tuplet_notes": 23,
+  "rests": 5,
+  "words": [
+   "Л-Р-",
+   "7",
+   "п.р. '.\"",
+   ".",
+   "п .",
+   "np.p."
+  ],
+  "key_fifths": [
+   "-1"
+  ]
+ },
+ "3": {
+  "parts": 2,
+  "staves_per_part": 1,
+  "measures": 4,
+  "systems": 4,
+  "notes": 170,
+  "chord_notes": 25,
+  "grace": 1,
+  "tuplet_notes": 0,
+  "rests": 25,
+  "words": [
+   "п.р.",
+   "д-Р-",
+   "р.р."
+  ],
+  "key_fifths": [
+   "-1"
+  ]
+ },
+ "4": {
+  "parts": 2,
+  "staves_per_part": 1,
+  "measures": 4,
+  "systems": 4,
+  "notes": 176,
+  "chord_notes": 22,
+  "grace": 0,
+  "tuplet_notes": 5,
+  "rests": 22,
+  "words": [
+   "п.р.",
+   "п.р.",
+   "пр.р.",
+   "п.р.",
+   "п.р.",
+   "пр.р.",
+   "п.р."
+  ],
+  "key_fifths": [
+   "-1",
+   "0"
+  ]
+ },
+ "5": {
+  "parts": 2,
+  "staves_per_part": 1,
+  "measures": 4,
+  "systems": 4,
+  "notes": 156,
+  "chord_notes": 23,
+  "grace": 2,
+  "tuplet_notes": 0,
+  "rests": 16,
+  "words": [],
+  "key_fifths": [
+   "-1",
+   "0"
+  ]
+ },
+ "6": {
+  "parts": 2,
+  "staves_per_part": 1,
+  "measures": 4,
+  "systems": 4,
+  "notes": 161,
+  "chord_notes": 30,
+  "grace": 3,
+  "tuplet_notes": 2,
+  "rests": 17,
+  "words": [
+   "пр.р.",
+   "П.р.",
+   "п.р.",
+   "L3"
+  ],
+  "key_fifths": [
+   "-1"
+  ]
+ },
+ "7": {
+  "parts": 1,
+  "staves_per_part": 2,
+  "measures": 1,
+  "systems": 1,
+  "notes": 39,
+  "chord_notes": 3,
+  "grace": 0,
+  "tuplet_notes": 0,
+  "rests": 4,
+  "words": [
+   "пр.р.",
+   "п.р.",
+   "А у неділеньку",
+   "В обіднюю годину",
+   "Козаче, Супруне,",
+   "Де ж твої ворониї коні?",
+   "Гей, мої коні",
+   "В хана на припоні.",
+   "Сам я молодий у неволі.",
+   "Ой ти, козаче,",
+   "Козаче, Супруне,",
+   "Де ж твої прегромкіїрушниці?"
+  ],
+  "key_fifths": [
+   "-1"
+  ]
+ }
+}

@@ -1,0 +1,60 @@
+INFO  []                      Main 259  | Running in batch mode
+INFO  []                 Languages 138  | Installed OCR languages: eng,ukr
+INFO  []             AliasPatterns 146  | Alias patterns: [(IMSLP[0-9]*)-.*]
+INFO  []                      Main 194  | Submitting 1 task(s) in sequence:
+    Input "C:\dev\bandura-visual\spikes\omr-compare\inputs\masked\p7.png"
+INFO  [p7]                      Book 560  | 1 sheet in C:\dev\bandura-visual\spikes\omr-compare\inputs\masked\p7.png
+INFO  []                      Book 2565 | Stored /book.xml
+INFO  []                      Book 2525 | Book stored as C:\dev\bandura-visual\spikes\omr-compare\out\audiveris-sw\p7\p7.omr
+INFO  []                      Book 1929 | Book reaching PAGE on sheets:[#1]
+INFO  [p7]            StepMonitoring 98   | LOAD
+INFO  [p7]                 SheetStub 1278 | Loaded image #1 2422x3574 from C:\dev\bandura-visual\spikes\omr-compare\inputs\masked\p7.png
+INFO  [p7]            StepMonitoring 98   | BINARY
+INFO  [p7]            StepMonitoring 98   | SCALE
+INFO  [p7]              ScaleBuilder 254  | Beam  guessed height: 11 -- 0.25 of [9..19] range
+INFO  [p7]              ScaleBuilder 271  | Beam measured height: 13 -- 0.40 of [9..19] range at 235% of needed quorum
+INFO  [p7]              ScaleBuilder 401  | Normalized black jitter: 14.29 %
+INFO  [p7]                 ScaleStep 65   | Scale{ interline(19,21,22) line(5,6,8) beam(13)}
+INFO  [p7]            StepMonitoring 98   | GRID
+INFO  [p7]            LinesRetriever 1508 | Global slope: 0.01163
+INFO  [p7]         ClustersRetriever 326  | Retrieved raw line clusters: 2 of sizes [5] with interline(19,21,22)
+INFO  [p7]                 PeakGraph 310  | Systems: #1[1, 2]
+INFO  [p7]             SystemManager 800  | 1 part along 1 system
+INFO  [p7]                      Book 543  | Created scores: [{Score 1}]
+INFO  [p7]            StepMonitoring 98   | HEADERS
+INFO  [p7]            StepMonitoring 98   | STEM_SEEDS
+INFO  [p7]             StemSeedsStep 86   | stem(6 max:8)
+INFO  [p7]            StepMonitoring 98   | BEAMS
+INFO  [p7]            StepMonitoring 98   | LEDGERS
+INFO  [p7]            StepMonitoring 98   | HEADS
+INFO  [p7]             HeadSeedTally 235  | Scale information: HeadSeeds{NOTEHEAD_VOID[R:1.0] NOTEHEAD_BLACK[R:0.5] NOTEHEAD_BLACK_SMALL[R:0.8]}
+INFO  [p7]            StepMonitoring 98   | STEMS
+INFO  [p7]            StepMonitoring 98   | REDUCTION
+INFO  [p7]             ReductionStep 105  | Stems free length median value: 75 pixels, 3.6 interlines
+INFO  [p7]            StepMonitoring 98   | CUE_BEAMS
+INFO  [p7]            StepMonitoring 98   | TEXTS
+INFO  [p7]            StepMonitoring 98   | MEASURES
+INFO  [p7]                      Page 307  | 1 raw measure: [1 in system#1]
+INFO  [p7]            StepMonitoring 98   | CHORDS
+INFO  [p7]            StepMonitoring 98   | CURVES
+INFO  [p7]              SlursBuilder 240  | Slurs: 2
+INFO  [p7]           SegmentsBuilder 155  | Segments: 1
+INFO  [p7]            StepMonitoring 98   | SYMBOLS
+INFO  [p7]            StepMonitoring 98   | LINKS
+INFO  [p7]            StepMonitoring 98   | RHYTHMS
+INFO  [p7]             MeasureRhythm 1276 | Measure{#1} Time inconsistency in {3/16=[HeadChordInter#4166{(0.932/0.932) staff:1 slot#4 off:3/16 dur:1/8}], 1/4=[HeadChordInter#4185{(0.939/0.939) staff:2 slot#4 off:1/4 dur:1/4}]}
+INFO  [p7]            StepMonitoring 98   | PAGE
+WARN  [p7]              MeasureFixer 343  | System#1 No target duration for measures local IDs [1], please check time signatures
+INFO  [p7]                      Book 2584 | Book{p7} storing
+INFO  [p7]                      Book 2565 | Stored /book.xml
+INFO  [p7]                DataHolder 348  | Stored /sheet#1/BINARY.png
+INFO  [p7]                     Sheet 1583 | Stored /sheet#1/sheet#1.xml
+INFO  [p7]                      Book 2525 | Book stored as C:\dev\bandura-visual\spikes\omr-compare\out\audiveris-sw\p7\p7.omr
+INFO  [p7]                 SheetStub 1655 | Sheet disposed
+INFO  [p7]                      Book 2050 | End of Stub#1
+INFO  [p7]                      Book 2057 | End of Book{p7}
+INFO  [p7]                 SheetStub 1000 | Loaded /sheet#1/sheet#1.xml
+INFO  [p7]           PartwiseBuilder 2707 | Exporting sheet(s): [#1]
+INFO  [p7]             ScoreExporter 164  | Score p7 exported to C:\dev\bandura-visual\spikes\omr-compare\out\audiveris-sw\p7\p7.xml
+INFO  [p7]                     Score 181  | Closing {Score 1}
+Estimating resolution as 375

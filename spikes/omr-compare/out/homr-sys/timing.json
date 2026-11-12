@@ -1,0 +1,207 @@
+{
+ "engine": "homr",
+ "version": "0.7.0",
+ "device": "CPU (onnxruntime 1.31.1, ['AzureExecutionProvider', 'CPUExecutionProvider'])",
+ "pages": [
+  {
+   "page": "p1s1",
+   "ok": true,
+   "wall_s": 2.2,
+   "model_load_s": 0.6,
+   "onnx_run_s": 2.0,
+   "wall_minus_load_s": 1.6
+  },
+  {
+   "page": "p1s2",
+   "ok": true,
+   "wall_s": 1.5,
+   "model_load_s": 0.1,
+   "onnx_run_s": 1.6,
+   "wall_minus_load_s": 1.5
+  },
+  {
+   "page": "p1s3",
+   "ok": true,
+   "wall_s": 1.4,
+   "model_load_s": 0.1,
+   "onnx_run_s": 1.5,
+   "wall_minus_load_s": 1.2
+  },
+  {
+   "page": "p1s4",
+   "ok": true,
+   "wall_s": 1.5,
+   "model_load_s": 0.1,
+   "onnx_run_s": 1.5,
+   "wall_minus_load_s": 1.4
+  },
+  {
+   "page": "p2s1",
+   "ok": false,
+   "wall_s": 0.7,
+   "model_load_s": 0.1,
+   "onnx_run_s": 0.5,
+   "wall_minus_load_s": 0.6
+  },
+  {
+   "page": "p2s2",
+   "ok": true,
+   "wall_s": 1.7,
+   "model_load_s": 0.1,
+   "onnx_run_s": 2.0,
+   "wall_minus_load_s": 1.6
+  },
+  {
+   "page": "p2s3",
+   "ok": true,
+   "wall_s": 1.3,
+   "model_load_s": 0.1,
+   "onnx_run_s": 1.4,
+   "wall_minus_load_s": 1.2
+  },
+  {
+   "page": "p2s4",
+   "ok": true,
+   "wall_s": 1.3,
+   "model_load_s": 0.1,
+   "onnx_run_s": 1.4,
+   "wall_minus_load_s": 1.2
+  },
+  {
+   "page": "p3s1",
+   "ok": true,
+   "wall_s": 1.8,
+   "model_load_s": 0.1,
+   "onnx_run_s": 1.8,
+   "wall_minus_load_s": 1.7
+  },
+  {
+   "page": "p3s2",
+   "ok": true,
+   "wall_s": 1.4,
+   "model_load_s": 0.1,
+   "onnx_run_s": 1.4,
+   "wall_minus_load_s": 1.3
+  },
+  {
+   "page": "p3s3",
+   "ok": true,
+   "wall_s": 1.2,
+   "model_load_s": 0.1,
+   "onnx_run_s": 1.3,
+   "wall_minus_load_s": 1.1
+  },
+  {
+   "page": "p3s4",
+   "ok": true,
+   "wall_s": 1.7,
+   "model_load_s": 0.1,
+   "onnx_run_s": 1.7,
+   "wall_minus_load_s": 1.6
+  },
+  {
+   "page": "p4s1",
+   "ok": true,
+   "wall_s": 1.5,
+   "model_load_s": 0.1,
+   "onnx_run_s": 1.6,
+   "wall_minus_load_s": 1.4
+  },
+  {
+   "page": "p4s2",
+   "ok": true,
+   "wall_s": 1.4,
+   "model_load_s": 0.1,
+   "onnx_run_s": 1.4,
+   "wall_minus_load_s": 1.3
+  },
+  {
+   "page": "p4s3",
+   "ok": true,
+   "wall_s": 1.2,
+   "model_load_s": 0.1,
+   "onnx_run_s": 1.3,
+   "wall_minus_load_s": 1.1
+  },
+  {
+   "page": "p4s4",
+   "ok": true,
+   "wall_s": 1.3,
+   "model_load_s": 0.1,
+   "onnx_run_s": 1.4,
+   "wall_minus_load_s": 1.2
+  },
+  {
+   "page": "p5s1",
+   "ok": true,
+   "wall_s": 1.5,
+   "model_load_s": 0.1,
+   "onnx_run_s": 1.4,
+   "wall_minus_load_s": 1.4
+  },
+  {
+   "page": "p5s2",
+   "ok": true,
+   "wall_s": 1.2,
+   "model_load_s": 0.1,
+   "onnx_run_s": 1.3,
+   "wall_minus_load_s": 1.2
+  },
+  {
+   "page": "p5s3",
+   "ok": true,
+   "wall_s": 1.4,
+   "model_load_s": 0.1,
+   "onnx_run_s": 1.4,
+   "wall_minus_load_s": 1.3
+  },
+  {
+   "page": "p5s4",
+   "ok": true,
+   "wall_s": 1.5,
+   "model_load_s": 0.1,
+   "onnx_run_s": 1.5,
+   "wall_minus_load_s": 1.4
+  },
+  {
+   "page": "p6s1",
+   "ok": true,
+   "wall_s": 1.6,
+   "model_load_s": 0.1,
+   "onnx_run_s": 1.7,
+   "wall_minus_load_s": 1.6
+  },
+  {
+   "page": "p6s2",
+   "ok": true,
+   "wall_s": 1.1,
+   "model_load_s": 0.1,
+   "onnx_run_s": 1.2,
+   "wall_minus_load_s": 1.0
+  },
+  {
+   "page": "p6s3",
+   "ok": true,
+   "wall_s": 1.4,
+   "model_load_s": 0.1,
+   "onnx_run_s": 1.5,
+   "wall_minus_load_s": 1.3
+  },
+  {
+   "page": "p6s4",
+   "ok": true,
+   "wall_s": 1.4,
+   "model_load_s": 0.1,
+   "onnx_run_s": 1.6,
+   "wall_minus_load_s": 1.4
+  },
+  {
+   "page": "p7s1",
+   "ok": true,
+   "wall_s": 1.7,
+   "model_load_s": 0.1,
+   "onnx_run_s": 1.7,
+   "wall_minus_load_s": 1.7
+  }
+ ]
+}

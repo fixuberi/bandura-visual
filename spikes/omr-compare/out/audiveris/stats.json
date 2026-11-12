@@ -1,0 +1,132 @@
+{
+ "1": {
+  "parts": 2,
+  "staves_per_part": 1,
+  "measures": 4,
+  "systems": 4,
+  "notes": 220,
+  "chord_notes": 53,
+  "grace": 0,
+  "tuplet_notes": 7,
+  "rests": 4,
+  "words": [
+   "пр.р."
+  ],
+  "key_fifths": [
+   "-1"
+  ]
+ },
+ "2": {
+  "parts": 2,
+  "staves_per_part": 1,
+  "measures": 4,
+  "systems": 4,
+  "notes": 189,
+  "chord_notes": 27,
+  "grace": 0,
+  "tuplet_notes": 6,
+  "rests": 5,
+  "words": [
+   "AV",
+   "пр.р."
+  ],
+  "key_fifths": [
+   "-1"
+  ]
+ },
+ "3": {
+  "parts": 2,
+  "staves_per_part": 1,
+  "measures": 4,
+  "systems": 4,
+  "notes": 173,
+  "chord_notes": 27,
+  "grace": 0,
+  "tuplet_notes": 0,
+  "rests": 26,
+  "words": [],
+  "key_fifths": [
+   "-1"
+  ]
+ },
+ "4": {
+  "parts": 2,
+  "staves_per_part": 1,
+  "measures": 4,
+  "systems": 4,
+  "notes": 175,
+  "chord_notes": 22,
+  "grace": 0,
+  "tuplet_notes": 5,
+  "rests": 23,
+  "words": [
+   "пр.р.",
+   "пр.р."
+  ],
+  "key_fifths": [
+   "-1",
+   "0"
+  ]
+ },
+ "5": {
+  "parts": 2,
+  "staves_per_part": 1,
+  "measures": 4,
+  "systems": 4,
+  "notes": 163,
+  "chord_notes": 27,
+  "grace": 0,
+  "tuplet_notes": 0,
+  "rests": 16,
+  "words": [],
+  "key_fifths": [
+   "-1",
+   "0"
+  ]
+ },
+ "6": {
+  "parts": 2,
+  "staves_per_part": 1,
+  "measures": 4,
+  "systems": 4,
+  "notes": 191,
+  "chord_notes": 35,
+  "grace": 0,
+  "tuplet_notes": 2,
+  "rests": 24,
+  "words": [
+   "пр.р."
+  ],
+  "key_fifths": [
+   "-1"
+  ]
+ },
+ "7": {
+  "parts": 1,
+  "staves_per_part": 2,
+  "measures": 1,
+  "systems": 1,
+  "notes": 40,
+  "chord_notes": 3,
+  "grace": 0,
+  "tuplet_notes": 0,
+  "rests": 5,
+  "words": [
+   "пр.р.",
+   "п.р.",
+   "л. .",
+   "А у неділеньку",
+   "В обіднюю годину",
+   "Козаче, Супруне,",
+   "Де ж твої ворониї коні?",
+   "Гей, мої коні",
+   "В хана на припоні.",
+   "Сам я молодий у неволі.",
+   "Ой ти, козаче,",
+   "Козаче, Супруне,"
+  ],
+  "key_fifths": [
+   "-1"
+  ]
+ }
+}
