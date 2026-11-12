@@ -4,10 +4,14 @@
  *
  * Per 128-frame block (Engine.process):
  *   1. Scheduling — walk the block in pieces split at pending segment starts. Each playing piece goes through
- *      windowBlock, which reports plucks / damps / clicks / wraps / end as composition travel; the sink turns
- *      travel into a frame offset (travel / rate × sampleRate) and queues an action.
+ *      windowBlock, which reports plucks / damps / voice on-off / clicks / wraps / end as composition travel; the
+ *      sink turns travel into a frame offset (travel / rate × sampleRate) and queues an action.
  *   2. Rendering — actions sorted by offset (stable), voices rendered up to each action, action applied, … so
- *      every pluck starts on its exact sample.
+ *      every pluck and every sopilka note starts on its exact sample.
+ *
+ * Voice part (F16): one sopilka pool next to the strings. Voice off → new onsets are ignored and sounding notes
+ * fade fast; on → the next onset sounds (no restart mid-note). Damp-all (pause, seek, wrap, end, load) also
+ * releases the sopilka.
  *
  * `createEngine` and `installProcessor` run inside the worklet and MUST stay self-contained: they reach
  * windowing and synthesis only through `kit` (property names survive minification; outer identifiers do not).
@@ -17,6 +21,7 @@
 import type { BlockSink, EventTable, createWindower } from '../schedule/window';
 import type { createString, StringVoice } from '../synth/string';
 import type { createClick } from '../synth/click';
+import type { createSopilka } from '../synth/sopilka';
 import type { FromWorklet, ToWorklet } from './protocol';
 
 export interface WorkletKit {
@@ -24,6 +29,7 @@ export interface WorkletKit {
   createWindower: typeof createWindower;
   createString: typeof createString;
   createClick: typeof createClick;
+  createSopilka: typeof createSopilka;
 }
 
 /** The AudioWorkletGlobalScope pieces the processor needs (faked in tests). */
@@ -46,15 +52,20 @@ export function createEngine(
   post: (msg: FromWorklet) => void,
 ): Engine {
   const AMP = 0.5; // pluck peak
+  const VOICE_AMP = 0.11; // sopilka sustained peak: the tune is clear, the bandura stays in front
   const MASTER = 0.35;
   const MAX_ACTIONS = 2048;
   const PLUCK = 1;
   const DAMP = 2;
   const CLICK = 3;
   const DAMP_ALL = 4;
+  const VOICE_ON = 5;
+  const VOICE_OFF = 6;
 
   const windowBlock = kit.createWindower();
   const click = kit.createClick(sampleRate);
+  const sopilka = kit.createSopilka(sampleRate);
+  let voiceEnabled = true;
   let voices: StringVoice[] = [];
   let voiceHz: Float64Array = new Float64Array(0);
   let current = new Int32Array(0); // event index ringing on each string, -1 = none
@@ -99,6 +110,8 @@ export function createEngine(
   const sink: BlockSink = {
     pluck: (i, u) => queue(PLUCK, offsetOf(u), i),
     damp: (i, u) => queue(DAMP, offsetOf(u), i),
+    voiceOn: (i, u) => queue(VOICE_ON, offsetOf(u), i),
+    voiceOff: (i, u) => queue(VOICE_OFF, offsetOf(u), i),
     click: (u) => queue(CLICK, offsetOf(u), 0),
     wrap: (u) => queue(DAMP_ALL, offsetOf(u), 0),
     end: (u) => {
@@ -114,10 +127,16 @@ export function createEngine(
     if (type === DAMP_ALL) {
       for (let v = 0; v < voices.length; v++) voices[v].damp();
       current.fill(-1);
+      sopilka.releaseAll(false);
       return;
     }
     if (!table) return;
     const i = actArg[k];
+    if (type === VOICE_ON) {
+      if (voiceEnabled) sopilka.noteOn(i, table.melody.hz[i], VOICE_AMP);
+      return;
+    }
+    if (type === VOICE_OFF) return sopilka.noteOff(i);
     const s = table.string[i];
     if (s < 0 || s >= voices.length) return;
     if (type === PLUCK) {
@@ -131,6 +150,7 @@ export function createEngine(
   const renderAll = (from: number, to: number) => {
     if (to <= from) return;
     for (let v = 0; v < voices.length; v++) voices[v].render(mix, from, to);
+    sopilka.render(mix, from, to);
     click.render(mix, from, to);
   };
 
@@ -144,10 +164,14 @@ export function createEngine(
         }
         current = new Int32Array(voices.length).fill(-1);
         for (const v of voices) v.damp();
+        sopilka.releaseAll(false);
         table = msg.table;
         beatPeriod = msg.beatPeriod;
       } else if (msg.type === 'metronome') {
         metronome = msg.on;
+      } else if (msg.type === 'voice') {
+        voiceEnabled = msg.on;
+        if (!voiceEnabled) sopilka.releaseAll(true);
       } else if (msg.type === 'segment') {
         const frame = msg.t0 === -Infinity ? -Infinity : Math.round(msg.t0 * sampleRate);
         pending = pending.filter((s) => s.frame < frame);

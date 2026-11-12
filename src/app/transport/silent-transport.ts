@@ -4,7 +4,7 @@ import type { Timeline } from '../../core/timeline';
 
 /**
  * Transport without sound: a wall clock (performance.now) that follows the contract, so the whole UI
- * works before the real audio Transport (core/playback) is wired in. Metronome is only remembered.
+ * works before the real audio Transport (core/playback) is wired in. Metronome and voice are only remembered.
  *
  * Position model: `anchorPos` (composition seconds) at wall time `anchorClock`; while playing,
  * position = anchorPos + elapsed × tempoFactor, wrapped by the loop, stopped at the end.
@@ -17,6 +17,7 @@ export class SilentTransport implements Transport {
   private tempoFactor = 1;
   private loop: LoopRange | null = null;
   private metronome = false;
+  private voice = true;
   private latencyMs = 0;
   private readonly listeners = new Set<(state: PlaybackState) => void>();
 
@@ -68,6 +69,11 @@ export class SilentTransport implements Transport {
     this.emit();
   }
 
+  setVoiceEnabled(on: boolean): void {
+    this.voice = on;
+    this.emit();
+  }
+
   setLatencyCalibration(ms: number): void {
     this.latencyMs = ms;
     this.emit();
@@ -87,6 +93,7 @@ export class SilentTransport implements Transport {
       tempoFactor: this.tempoFactor,
       loop: this.loop,
       metronome: this.metronome,
+      voice: this.voice,
       latencyCalibrationMs: this.latencyMs,
     };
   }

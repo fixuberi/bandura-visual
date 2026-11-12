@@ -3,18 +3,21 @@
  * сам запуск Audiveris живе в electron/recognition/, сюди приходить лише текст MusicXML кожної сторінки.
  *
  *   scoreFromScan(pages)
- *     bandura-staves.ts  mergeBanduraStaves: з кожної сторінки лишає ДВА НИЖНІ стани (D13: голос не маскуємо,
- *                        він завжди зверху), зводить у одну партію на 2 стани, сторінки підряд, розриви систем/сторінок
- *                        зберігає (системи - точки синхронізації: сума тривалостей станів у системі часто не сходиться)
+ *     scan-staves.ts     mergeScanStaves: з кожної сторінки два НИЖНІ стани -> партія бандури (2 стани, без <lyric>),
+ *                        стан прямо над ними (якщо станів ≥ 3) -> партія голосу (F16, з текстом), вище - відкидає.
+ *                        Сторінки підряд, такти обох партій один до одного, розриви систем/сторінок зберігає
+ *                        (системи - точки синхронізації: сума тривалостей станів у системі часто не сходиться)
  *     importMusicXml     далі все як для будь-якого MusicXML: руки з <words>, ліги, форшлаги, тріолі, системи
+ *     ролі партій        за позицією (id), не за текстом: голос без жодного слова - все одно голос;
+ *                        партія голосу без нот (усі сторінки по 2 стани) зі Score прибирається
  *     -> Score { source: 'omr', title з імені першого файлу, темп 60 якщо в XML немає } + report
  *
  * Нот без струни (missing) тут не рахуємо: це робить buildTimeline у викликача.
  */
 import { importMusicXml, type Score } from '../score';
-import { mergeBanduraStaves, type PageXml } from './bandura-staves';
+import { BANDURA_PART_ID, mergeScanStaves, type PageXml, VOICE_PART_ID } from './scan-staves';
 
-export type { PageXml } from './bandura-staves';
+export type { PageXml } from './scan-staves';
 
 /** Темп, коли розпізнаний файл його не містить (скани зазвичай без метронома). */
 export const OMR_DEFAULT_TEMPO = 60;
@@ -24,8 +27,11 @@ export interface ScanReport {
   readonly systems: number;
   /** Систем на кожній сторінці (за порядком). */
   readonly systemsPerPage: readonly number[];
+  /** Усі ноти: бандура + голос. */
   readonly notes: number;
-  /** Верхні стани (голос тощо), що відкинуто. */
+  /** Ноти партії голосу (F16). */
+  readonly voiceNotes: number;
+  /** Стани над голосом, що відкинуто. */
   readonly droppedStaves: number;
 }
 
@@ -42,10 +48,14 @@ export function scoreFromScan(pages: readonly ScanPageXml[], opts: ScanOptions =
   if (!pages.length) throw new Error('Немає жодної розпізнаної сторінки');
   const title = opts.title ?? titleFromFileName(opts.firstFileName ?? '');
   const pageXmls: PageXml[] = pages.map((p) => ({ parts: typeof p === 'string' ? [p] : p }));
-  const merged = mergeBanduraStaves(pageXmls, title);
+  const merged = mergeScanStaves(pageXmls, title);
   const imported = importMusicXml(merged.xml);
+  const voiceNotes = imported.notes.filter((n) => n.partId === VOICE_PART_ID).length;
   const score: Score = {
     ...imported,
+    parts: imported.parts
+      .filter((p) => p.id === BANDURA_PART_ID || (p.id === VOICE_PART_ID && voiceNotes > 0))
+      .map((p) => ({ ...p, role: p.id === VOICE_PART_ID ? 'voice' : 'bandura' })),
     source: 'omr',
     tempoBpm: merged.hasTempo ? imported.tempoBpm : OMR_DEFAULT_TEMPO,
   };
@@ -57,6 +67,7 @@ export function scoreFromScan(pages: readonly ScanPageXml[], opts: ScanOptions =
       systems: score.systems.length,
       systemsPerPage,
       notes: score.notes.length,
+      voiceNotes,
       droppedStaves: merged.droppedStaves,
     },
   };

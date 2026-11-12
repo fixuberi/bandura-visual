@@ -20,6 +20,8 @@ export interface PlaybackState {
   tempoFactor: number;
   loop: LoopRange | null;
   metronome: boolean;
+  /** Voice part (Timeline.melody) audible on the sopilka (F16). Default true. */
+  voice: boolean;
   latencyCalibrationMs: number;
 }
 
@@ -32,6 +34,8 @@ export interface Transport {
   setTempo(factor: number): void;
   setLoop(range: LoopRange | null): void;
   setMetronome(on: boolean): void;
+  /** Voice part on/off. Off: sounding notes fade out at once; on: sound resumes from the next voice onset. */
+  setVoiceEnabled(on: boolean): void;
   setLatencyCalibration(ms: number): void;
   /** Composition time that is audible right now (output latency and calibration applied). Cheap; call every frame. */
   now(): number;

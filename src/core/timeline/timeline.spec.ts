@@ -151,3 +151,60 @@ describe('buildTimeline rules', () => {
     expect(t.events.map((e) => e.stringId)).toEqual(['s1', 's21', 's7']);
   });
 });
+
+describe('buildTimeline: melody (voice part, F16)', () => {
+  it('voice notes go to melody with the same seconds; never to events or missing', () => {
+    const s = importMusicXml(fixture('musicxml/voice-and-bandura.musicxml'));
+    expect(s.parts.find((p) => p.id === 'P1')!.role).toBe('voice');
+    const t = buildTimeline(s, myBandura);
+    // A4, B♭4 quarters at ♩=80 → 0.75 s each; the half rest is not a note.
+    expect(t.melody.map((m) => [m.pitchMidi, m.tOn, m.tOff])).toEqual([
+      [69, 0, 0.75],
+      [70, 0.75, 1.5],
+    ]);
+    const ids = new Set(t.melody.map((m) => m.noteId));
+    expect(s.notes.filter((n) => ids.has(n.id)).every((n) => n.partId === 'P1')).toBe(true);
+    expect(t.missing.some((n) => ids.has(n.id))).toBe(false);
+    expect(t.events.some((e) => ids.has(e.noteId))).toBe(false);
+  });
+
+  it('chromatic voice notes are not missing; grace notes use the O10 rule; duration covers the voice', () => {
+    const base = score([{ pitchMidi: 62, start: F(0) }]);
+    const s: Score = {
+      ...base,
+      parts: [...base.parts, { id: 'V', role: 'voice' }],
+      notes: [
+        ...base.notes,
+        ...([
+          [66, F(1), F(1), undefined], // F♯4: no string, still sung
+          [71, F(3), F(0), { group: 'g', index: 0 }],
+          [72, F(3), F(3), undefined], // ends at 6 s, past the system end (4)
+        ] as const).map(([pitchMidi, start, duration, grace], i): Note => ({
+          id: `v${i}`,
+          partId: 'V',
+          staff: 'treble',
+          voice: 1,
+          pitchMidi,
+          spelling: { step: 'C', alter: 0, octave: 5 },
+          start,
+          duration,
+          ...(grace ? { grace } : {}),
+        })),
+      ],
+    };
+    const t = buildTimeline(s, myBandura);
+    expect(t.missing).toEqual([]);
+    expect(t.events).toHaveLength(1);
+    expect(t.melody.map((m) => [m.pitchMidi, m.tOn, m.tOff])).toEqual([
+      [66, 1, 2],
+      [71, 2.94, 3],
+      [72, 3, 6],
+    ]);
+    expect(t.duration).toBe(6);
+  });
+
+  it('no voice part → empty melody', () => {
+    expect(buildTimeline(score([{ pitchMidi: 62, start: F(0) }]), myBandura).melody).toEqual([]);
+  });
+});
+

@@ -1,6 +1,6 @@
-# Архітектура — Bandura Visual (v0.4)
+# Архітектура — Bandura Visual (v0.5)
 
-Статус: **approved** (v0.3 — десктоп на Electron, Q1) · v0.4 — запис гри → ноти (F15): рішення Q13 approved, деталі реалізації **proposed** до S3 · 2026-11-09 · Основа: [prd.md](prd.md) (approved) · Враховано: [critic-objections.md](critic-objections.md) через [objections-plan.md](objections-plan.md)
+Статус: **approved** (v0.3 — десктоп на Electron, Q1) · v0.4 — запис гри → ноти (F15): рішення Q13 approved, деталі реалізації **proposed** до S3 · 2026-11-09 · v0.5 — доріжка голосу (F16, Q14): **proposed** · 2026-11-12 · Основа: [prd.md](prd.md) (approved) · Враховано: [critic-objections.md](critic-objections.md) через [objections-plan.md](objections-plan.md)
 
 ## 1. Перевірка PRD на здійсненність
 
@@ -30,8 +30,8 @@
 |---|---|---|
 | `core/instrument/` | Які струни є і яка струна грає цю ноту / частоту? | `Instrument`, `mapPitch(midi)`, `mapFrequency(hz)` |
 | `core/score/` | Що таке композиція і звідки вона береться? | `Score`, `importMusicXml`, `importMidi`, `exportMusicXml`, `exportMidi` |
-| `core/timeline/` | Коли і яку струну защипнути? | `buildTimeline(score, instrument) → Timeline` |
-| `core/playback/` | Як звучить і як іде час? | `Transport` (play/pause/seek/tempo/loop, `now()`); синтез і планування — в AudioWorklet; F15: доріжка запису поруч із синтезом (`setReference(audio)`, мікс запис / синтез / разом) |
+| `core/timeline/` | Коли і яку струну защипнути? | `buildTimeline(score, instrument) → Timeline` (струни бандури + `melody` — ноти голосу без струн) |
+| `core/playback/` | Як звучить і як іде час? | `Transport` (play/pause/seek/tempo/loop, `now()`); синтез і планування — в AudioWorklet; F16: голос сопілкою, `setVoiceEnabled(on)`; F15: доріжка запису поруч із синтезом (`setReference(audio)`, мікс запис / синтез / разом) |
 | `core/recognition/` | Як отримати ноти зі скану / аудіо? | `recognizeScan(pages) → {musicXml, noteBoxes}[]` — клієнт до preload-API; `transcribeRecording(pcm, instrument) → Score` (F15, метод за S3); `transcribeAudio` — v1 |
 | `core/recording/` | Як записати гру? | `startRecording(device) → {level, stop(): Recording}`; Recording = PCM + sampleRate → WAV у локальну теку (через preload) |
 | `electron/` | Як застосунок живе на комп'ютері? | main-процес: вікно, preload-API (`recognizeScan`, діалоги файлів), запуск рушіїв, прогрес |
@@ -98,6 +98,7 @@ classDiagram
   }
   class Timeline {
     events: StringEvent[]
+    melody: MelodyEvent[]  // F16, голос
     missing: Note[]
     systemTimes: sec[]
     duration
@@ -110,11 +111,18 @@ classDiagram
     hand?: L|R
     grace: bool
   }
+  class MelodyEvent {
+    noteId
+    pitchMidi
+    tOn: sec
+    tOff: sec
+  }
   Instrument "1" *-- "N" StringDef
   Score "1" *-- "*" System
   Score "1" *-- "*" Part
   Score "1" *-- "*" Note
   Timeline "1" *-- "*" StringEvent
+  Timeline "1" *-- "*" MelodyEvent
   Timeline ..> Score : будується з
   Timeline ..> Instrument : будується з
 ```
@@ -129,7 +137,7 @@ classDiagram
 - **Ліги** зливаються при імпорті в одну ноту (O9). **Повтори й вольти** розгортаються при імпорті — Score лінійний (O15).
 - **Форшлаги** (O10): k-й із n у групі звучить за (n−k)·Δ до основної ноти, Δ = min(60 мс, проміжок до попередньої / n); основна — на долі.
 - **Дублікати:** `buildTimeline` зливає однакові (струна, tOn) і обрізає tOff попередньої події на тій самій струні (O9).
-- **Голос** (`role: voice`) у Timeline не потрапляє.
+- **Голос** (`role: voice`, F16) іде в `Timeline.melody`: без струн, без `missing`, ті самі секунди й системи. Звучить сопілкою (синтез у тому ж AudioWorklet) у строї бандури (D14: записана нота → найближча струна + решта півтонів); вимикається без перебудови Timeline. Скан: верхній стан системи з трьох — голос, два нижні — бандура. *(proposed)*
 - **Запис гри (F15) — у вільному часі** (Q13b): `source: recording`, темп 60 (1 чверть = 1 с), старти — секунди з точністю до мс, без тактів і систем. Темп 25–150% і луп працюють; метроном вимкнено. *(proposed)*
 - **Доріжка запису** звучить лише на темпі 100%; на іншому темпі — тільки синтез (без зсуву висоти). *(proposed)*
 

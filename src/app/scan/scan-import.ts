@@ -46,7 +46,7 @@ export class ScanImport {
         { firstFileName: first },
       );
       console.info(
-        `[scan] ${report.pages} стор., систем ${report.systems} (${report.systemsPerPage.join('+')}), нот ${report.notes}, відкинуто станів ${report.droppedStaves}`,
+        `[scan] ${report.pages} стор., систем ${report.systems} (${report.systemsPerPage.join('+')}), нот ${report.notes} (голос ${report.voiceNotes}), відкинуто станів ${report.droppedStaves}`,
       );
       this.session.load(`${score.title || 'Скан'} (скан)`, score);
       console.info(`[scan] без струни: ${this.session.piece()?.timeline.missing.length ?? 0}`);

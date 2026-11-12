@@ -41,6 +41,7 @@ const timeline: Timeline = {
     { stringId: 's8', noteId: 'n2', tOn: 1, tOff: 2, grace: false },
   ],
   missing: [],
+  melody: [{ noteId: 'v1', pitchMidi: 62, tOn: 0.5, tOff: 1.5 }],
   systemTimes: [0],
   duration: 4,
 };
@@ -153,5 +154,23 @@ describe('Transport', () => {
     FakeNode.last.port.onmessage!({ data: { type: 'ended', gen, t: 20 } });
     expect(t.state()).toMatchObject({ status: 'stopped', position: 0 });
     expect(states).toEqual(['stopped', 'playing', 'stopped']);
+  });
+
+  it('voice: on by default, loaded with the strings; the switch reaches the worklet and the state', async () => {
+    const t = createTransport();
+    expect(t.state().voice).toBe(true);
+    t.setVoiceEnabled(false); // before the engine exists: remembered, sent on start
+    t.load(timeline, myBandura, 80);
+    await t.play();
+    const load = FakeNode.last.sent.find((m) => m.type === 'load');
+    expect(load && load.type === 'load' && [...load.table.melody.hz]).toEqual([244]);
+    expect(FakeNode.last.sent.filter((m) => m.type === 'voice')).toEqual([{ type: 'voice', on: false }]);
+    expect(t.state().voice).toBe(false);
+    const states: boolean[] = [];
+    t.subscribe((s) => states.push(s.voice));
+    t.setVoiceEnabled(true);
+    expect(FakeNode.last.sent.at(-1)).toEqual({ type: 'voice', on: true });
+    expect(states).toEqual([true]);
+    expect(t.state().status).toBe('playing'); // no re-anchor, no damping of the strings
   });
 });

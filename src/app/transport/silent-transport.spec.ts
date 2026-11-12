@@ -3,7 +3,7 @@ import type { PlaybackState } from '../../core/playback/contract';
 import type { Timeline } from '../../core/timeline';
 import { SilentTransport } from './silent-transport';
 
-const timeline = (duration: number): Timeline => ({ events: [], missing: [], systemTimes: [0], duration });
+const timeline = (duration: number): Timeline => ({ events: [], missing: [], melody: [], systemTimes: [0], duration });
 
 describe('SilentTransport', () => {
   let ms = 0;

@@ -62,14 +62,47 @@ function bootWorklet() {
   return { send, render, posted };
 }
 
+const noMelody: EventTable['melody'] = {
+  on: new Float64Array(0),
+  hz: new Float64Array(0),
+  offT: new Float64Array(0),
+  offIdx: new Int32Array(0),
+};
 const table = (on: number[], end: number): EventTable => ({
   on: Float64Array.from(on),
   string: Int32Array.from(on, () => 6),
   offT: Float64Array.from(on, (t) => t + 0.2),
   offIdx: Int32Array.from(on, (_, i) => i),
   end,
+  melody: noMelody,
 });
 const hz = Float64Array.from([59.5, 82, 91, 121, 162, 182, 244]);
+/** No strings; voice notes [on, off, Hz] in composition seconds. */
+const sung = (notes: [number, number, number][], end: number): EventTable => {
+  const offOrder = notes.map((_, i) => i).sort((a, b) => notes[a][1] - notes[b][1]);
+  return {
+    ...table([], end),
+    melody: {
+      on: Float64Array.from(notes, (n) => n[0]),
+      hz: Float64Array.from(notes, (n) => n[2]),
+      offT: Float64Array.from(offOrder, (i) => notes[i][1]),
+      offIdx: Int32Array.from(offOrder),
+    },
+  };
+};
+const play = { type: 'segment', gen: 1, t0: 0, p0: 0, rate: 1, loopFrom: 0, loopTo: 0, damp: false } as const;
+const rms = (x: Float32Array, from: number, to: number) => {
+  let s = 0;
+  for (let i = Math.round(from * SR); i < Math.round(to * SR); i++) s += x[i] * x[i];
+  return Math.sqrt(s / (Math.round(to * SR) - Math.round(from * SR)));
+};
+const peak = (x: Float32Array) => x.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+/** Zero crossings per second upwards in [from, to) → a rough pitch. */
+const crossingsHz = (x: Float32Array, from: number, to: number) => {
+  let n = 0;
+  for (let i = Math.round(from * SR) + 1; i < Math.round(to * SR); i++) if (x[i - 1] < 0 && x[i] >= 0) n++;
+  return n / (to - from);
+};
 const firstSound = (x: Float32Array) => x.findIndex((v) => v !== 0);
 
 describe('worklet processor (built source in a fake scope)', () => {
@@ -157,5 +190,108 @@ describe('worklet processor (built source in a fake scope)', () => {
       const after = Math.max(...out.subarray(at, at + 200).map(Math.abs));
       expect(after).toBeGreaterThan(before * 2);
     }
+  });
+
+  it('voice: starts on the exact sample and holds for its duration (sustained, not a pluck)', () => {
+    const w = bootWorklet();
+    w.send({ type: 'load', hz, table: sung([[0.1, 0.6, 440]], 2), beatPeriod: 0 });
+    w.send({ ...play, t0: 0.05 });
+    const out = w.render(1);
+    expect(firstSound(out)).toBe(Math.round(0.15 * SR));
+    const held = rms(out, 0.3, 0.4);
+    expect(rms(out, 0.6, 0.65)).toBeGreaterThan(held * 0.85); // still there right before tOff (0.65 s)
+    expect(rms(out, 0.78, 0.8)).toBeLessThan(held * 0.01); // released ≈ 100 ms after
+  });
+
+  it('voice: tempo scales the note length, not the pitch', () => {
+    const lengths = [1, 0.5].map((rate) => {
+      const w = bootWorklet();
+      w.send({ type: 'load', hz, table: sung([[0, 0.4, 440]], 2), beatPeriod: 0 });
+      w.send({ ...play, rate });
+      const out = w.render(1.2);
+      expect(crossingsHz(out, 0.1, 0.35)).toBeCloseTo(440, -1);
+      const held = rms(out, 0.1, 0.2);
+      let t = 0.1;
+      while (t < 1.2 && rms(out, t, t + 0.01) > held * 0.5) t += 0.005;
+      return t;
+    });
+    expect(lengths[0]).toBeCloseTo(0.4, 1);
+    expect(lengths[1]).toBeCloseTo(0.8, 1);
+  });
+
+  it('voice off: silence; switched off mid-note fades within ~30 ms; on again waits for the next onset', () => {
+    const notes: [number, number, number][] = [
+      [0, 0.5, 440],
+      [0.6, 1.2, 494],
+    ];
+    const off = bootWorklet();
+    off.send({ type: 'load', hz, table: sung(notes, 2), beatPeriod: 0 });
+    off.send({ type: 'voice', on: false });
+    off.send(play);
+    expect(peak(off.render(1.5))).toBe(0);
+
+    const w = bootWorklet();
+    w.send({ type: 'load', hz, table: sung(notes, 2), beatPeriod: 0 });
+    w.send(play);
+    const a = w.render(0.2);
+    const held = rms(a, 0.1, 0.2);
+    w.send({ type: 'voice', on: false });
+    const b = w.render(0.2); // 0.2–0.4
+    expect(rms(b, 0.03, 0.05)).toBeLessThan(held * 0.01);
+    w.send({ type: 'voice', on: true });
+    const c = w.render(0.6); // 0.4–1.0: note 1 is not restarted; note 2 at 0.6
+    expect(peak(c.subarray(0, Math.round(0.19 * SR)))).toBe(0);
+    expect(rms(c, 0.3, 0.4)).toBeGreaterThan(held * 0.8);
+  });
+
+  it('voice: a seek (damping segment) releases the sounding note; a loop replays the voice note each lap', () => {
+    const w = bootWorklet();
+    w.send({ type: 'load', hz, table: sung([[0.1, 1.5, 440]], 3), beatPeriod: 0 });
+    w.send(play);
+    const a = w.render(0.4);
+    const held = rms(a, 0.25, 0.35);
+    w.send({ type: 'segment', gen: 2, t0: 0.4, p0: 2, rate: 1, loopFrom: 0, loopTo: 0, damp: true });
+    const b = w.render(0.3);
+    expect(rms(b, 0.15, 0.2)).toBeLessThan(held * 0.01);
+
+    const loop = bootWorklet();
+    loop.send({ type: 'load', hz, table: sung([[0.2, 0.4, 440]], 3), beatPeriod: 0 });
+    loop.send({ ...play, loopFrom: 0, loopTo: 0.6 });
+    const out = loop.render(1.9);
+    for (const lap of [0, 0.6, 1.2]) {
+      expect(rms(out, lap + 0.3, lap + 0.4)).toBeGreaterThan(held * 0.8);
+      expect(rms(out, lap + 0.54, lap + 0.6)).toBeLessThan(held * 0.02);
+    }
+  });
+
+  it('voice level: clear but under the bandura; dense chords + voice stay far from clipping', () => {
+    const pluck = bootWorklet();
+    pluck.send({ type: 'load', hz, table: table([0], 2), beatPeriod: 0 }); // string 7, 244 Hz
+    pluck.send(play);
+    const p = pluck.render(1);
+    const voice = bootWorklet();
+    voice.send({ type: 'load', hz, table: sung([[0, 1, 244]], 2), beatPeriod: 0 });
+    voice.send(play);
+    const v = voice.render(1);
+    const ratio = rms(v, 0.1, 1) / rms(p, 0, 0.3);
+    expect(ratio).toBeGreaterThan(0.6); // as loud as one fresh pluck, give or take
+    expect(ratio).toBeLessThan(1.2);
+
+    const both = bootWorklet();
+    const chord = [0, 1, 2, 3, 4, 5, 6];
+    both.send({
+      type: 'load',
+      hz,
+      table: {
+        ...sung([[0, 1.5, 488], [0.25, 1.5, 435]], 2),
+        on: Float64Array.from(chord, () => 0),
+        string: Int32Array.from(chord),
+        offT: Float64Array.from(chord, () => 1),
+        offIdx: Int32Array.from(chord),
+      },
+      beatPeriod: 0,
+    });
+    both.send(play);
+    expect(peak(both.render(1.5))).toBeLessThan(0.6);
   });
 });

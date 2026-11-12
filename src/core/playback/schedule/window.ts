@@ -1,6 +1,6 @@
 /**
- * What happens inside one audio block: which strings to pluck or damp, which metronome beats click, where the
- * loop wraps and whether the piece ends — each with its exact offset inside the block.
+ * What happens inside one audio block: which strings to pluck or damp, which voice notes start or stop, which
+ * metronome beats click, where the loop wraps and whether the piece ends — each with its exact offset inside the block.
  *
  * `createWindower` runs inside the worklet, so it MUST stay self-contained: no outer identifiers, no classes, no
  * imports (it is stringified by worklet/source.ts). Types are fine; they are erased.
@@ -19,6 +19,8 @@ export interface EventTable {
   offIdx: Int32Array;
   /** Timeline duration (s at 100 %). */
   end: number;
+  /** Timeline.melody, same layout: on ascending, Hz (voiceHz), off times ascending + their event. */
+  melody: { on: Float64Array; hz: Float64Array; offT: Float64Array; offIdx: Int32Array };
 }
 
 /** Playback rule for one block: start position, tempo factor, loop. */
@@ -33,6 +35,9 @@ export interface BlockRule {
 export interface BlockSink {
   pluck(event: number, u: number): void;
   damp(event: number, u: number): void;
+  /** Melody event starts / stops (index into EventTable.melody). */
+  voiceOn(event: number, u: number): void;
+  voiceOff(event: number, u: number): void;
   click(u: number): void;
   wrap(u: number): void;
   end(u: number): void;
@@ -42,13 +47,37 @@ export function buildEventTable(timeline: Timeline, instrument: Instrument): Eve
   const index = new Map(instrument.strings.map((s, i) => [s.id, i]));
   const kept = timeline.events.filter((e) => index.has(e.stringId)).sort((a, b) => a.tOn - b.tOn);
   const offOrder = kept.map((_, i) => i).sort((a, b) => kept[a].tOff - kept[b].tOff);
+  const sung = [...timeline.melody].sort((a, b) => a.tOn - b.tOn);
+  const sungOff = sung.map((_, i) => i).sort((a, b) => sung[a].tOff - sung[b].tOff);
   return {
     on: Float64Array.from(kept, (e) => e.tOn),
     string: Int32Array.from(kept, (e) => index.get(e.stringId)!),
     offT: Float64Array.from(offOrder, (i) => kept[i].tOff),
     offIdx: Int32Array.from(offOrder),
     end: timeline.duration,
+    melody: {
+      on: Float64Array.from(sung, (e) => e.tOn),
+      hz: Float64Array.from(sung, (e) => voiceHz(e.pitchMidi, instrument)),
+      offT: Float64Array.from(sungOff, (i) => sung[i].tOff),
+      offIdx: Int32Array.from(sungOff),
+    },
   };
+}
+
+/**
+ * Hz of a written voice pitch IN THE INSTRUMENT'S TUNING: the nearest string by written MIDI, moved by the
+ * remaining semitones. The strings sound at measured Hz (my bandura ≈ 3 semitones under concert pitch), so a
+ * voice at concert A = 440 would clash with them; this way written D4 sings with string «ре» (244 Hz).
+ * No instrument strings → equal temperament, A4 = 440.
+ */
+export function voiceHz(pitchMidi: number, instrument: Instrument): number {
+  let ref: { writtenMidi: number; hz: number } = { writtenMidi: 69, hz: 440 };
+  let best = Infinity;
+  for (const s of instrument.strings) {
+    const d = Math.abs(s.writtenMidi - pitchMidi);
+    if (d < best) [best, ref] = [d, s];
+  }
+  return ref.hz * Math.pow(2, (pitchMidi - ref.writtenMidi) / 12);
 }
 
 /**
@@ -93,6 +122,11 @@ export function createWindower(): WindowBlock {
       sink.pluck(i, u0 + ev.on[i] - a);
     for (let j = lowerBound(ev.offT, a); j < ev.offT.length && ev.offT[j] < b; j++) {
       sink.damp(ev.offIdx[j], u0 + ev.offT[j] - a);
+    }
+    const m = ev.melody;
+    for (let i = lowerBound(m.on, a); i < m.on.length && m.on[i] < b; i++) sink.voiceOn(i, u0 + m.on[i] - a);
+    for (let j = lowerBound(m.offT, a); j < m.offT.length && m.offT[j] < b; j++) {
+      sink.voiceOff(m.offIdx[j], u0 + m.offT[j] - a);
     }
     if (beatPeriod > 0) {
       let k = Math.ceil(a / beatPeriod);

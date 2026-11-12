@@ -1,9 +1,10 @@
 /**
  * Messages between Transport (main thread) and the worklet. Types only — the worklet side cannot import values.
  *
- *   main → worklet  load       strings' Hz + the EventTable + beat period        (on Transport.load)
+ *   main → worklet  load       strings' Hz + the EventTable (+ melody) + beat period  (on Transport.load)
  *                   segment    "from context time t0: position p0, rate, loop"  (play/pause/seek/tempo/loop)
  *                   metronome  on/off
+ *                   voice      voice part (sopilka) on/off — off fades sounding notes, on waits for the next onset
  *   worklet → main  ended      the piece reached its end (no loop) under segment `gen`
  */
 import type { EventTable } from '../schedule/window';
@@ -28,7 +29,7 @@ export interface SegmentMessage {
   rate: number;
   loopFrom: number;
   loopTo: number;
-  /** Damp all ringing strings when the segment starts (pause, seek, load). */
+  /** Damp all ringing strings and release voice notes when the segment starts (pause, seek, load). */
   damp: boolean;
 }
 
@@ -37,7 +38,12 @@ export interface MetronomeMessage {
   on: boolean;
 }
 
-export type ToWorklet = LoadMessage | SegmentMessage | MetronomeMessage;
+export interface VoiceMessage {
+  type: 'voice';
+  on: boolean;
+}
+
+export type ToWorklet = LoadMessage | SegmentMessage | MetronomeMessage | VoiceMessage;
 
 export interface EndedMessage {
   type: 'ended';

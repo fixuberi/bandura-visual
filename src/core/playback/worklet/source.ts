@@ -14,6 +14,7 @@
  */
 import { createWindower } from '../schedule/window';
 import { createClick } from '../synth/click';
+import { createSopilka } from '../synth/sopilka';
 import { createString } from '../synth/string';
 import { createEngine, installProcessor } from './processor';
 
@@ -24,6 +25,7 @@ export function workletSource(): string {
     createWindower: (${createWindower}),
     createString: (${createString}),
     createClick: (${createClick}),
+    createSopilka: (${createSopilka}),
   },
   {
     registerProcessor: (name, ctor) => registerProcessor(name, ctor),

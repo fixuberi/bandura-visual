@@ -1,11 +1,14 @@
 /**
- * Вихід Audiveris (MusicXML, як є) -> один partwise-документ лише з бандурою: нижні два стани кожної сторінки,
- * зведені в одну партію на 2 стани (верхній = staff 1, нижній = staff 2), сторінки одна за одною.
- * Працює на рівні DOM, тож усе інше (системи, руки з <words>, ліги, форшлаги, тріолі) читає звичайний importMusicXml.
+ * Вихід Audiveris (MusicXML, як є) -> один partwise-документ із двома партіями, сторінки одна за одною:
+ *   P1 «Бандура» - два НИЖНІ стани кожної сторінки (верхній = staff 1, нижній = staff 2), без <lyric>;
+ *   P2 «Голос»   - стан ПРЯМО НАД ними, якщо на сторінці їх ≥ 3 (з текстом пісні). Вище - відкидається.
+ * Обидві партії мають такти один до одного (порожній такт голосу, де голосу немає) і ті самі <print>-розриви,
+ * тож системи спільні. Працює на рівні DOM, тож усе інше (системи, руки з <words>, ліги, форшлаги, тріолі)
+ * читає звичайний importMusicXml. Роль партій ставить scoreFromScan за id, не за наявністю тексту.
  *
  * Стан-джерело = (партія, номер стану в партії): Audiveris віддає або по партії на стан, або одну партію з <staves>2.
  * Нота чужого стану стає <forward> (щоб не зсунути курсор), чуже <direction> відкидається; після верхнього стану
- * <backup> на початок такту і йде нижній.
+ * бандури <backup> на початок такту і йде нижній.
  */
 
 export interface PageXml {
@@ -13,13 +16,16 @@ export interface PageXml {
   readonly parts: readonly string[];
 }
 
+export const BANDURA_PART_ID = 'P1';
+export const VOICE_PART_ID = 'P2';
+
 export interface MergeResult {
   readonly xml: string;
-  /** Стани, що лишилися, у сумі за сторінки. */
-  readonly keptStaves: number;
-  /** Верхні стани (голос тощо), що відкинуто. */
+  /** Частин сторінок (mvt), де знайшовся стан голосу. */
+  readonly voiceStaves: number;
+  /** Стани над голосом, що відкинуто. */
   readonly droppedStaves: number;
-  /** Чи є темп у лишеній частині. */
+  /** Чи є темп у лишених станах. */
   readonly hasTempo: boolean;
 }
 
@@ -28,6 +34,9 @@ interface StaffSource {
   readonly staffNo: number;
 }
 
+/** Куди йде стан: голос (своя партія, staff 1) або верхній / нижній стан бандури. */
+type Target = 'voice' | 'treble' | 'bass';
+
 const kids = (el: Element, tag?: string) => Array.from(el.children).filter((c) => !tag || c.tagName === tag);
 const kid = (el: Element | undefined | null, tag: string) => (el ? kids(el, tag)[0] : undefined);
 const numOf = (el: Element | undefined | null, tag: string) => {
@@ -35,15 +44,18 @@ const numOf = (el: Element | undefined | null, tag: string) => {
   return t ? Number(t) : undefined;
 };
 
-export function mergeBanduraStaves(pages: readonly PageXml[], title: string): MergeResult {
+export function mergeScanStaves(pages: readonly PageXml[], title: string): MergeResult {
   const out = new DOMParser().parseFromString(
-    '<score-partwise version="4.0"><movement-title/><part-list><score-part id="P1"><part-name>Бандура</part-name></score-part></part-list><part id="P1"/></score-partwise>',
+    `<score-partwise version="4.0"><movement-title/><part-list>` +
+      `<score-part id="${BANDURA_PART_ID}"><part-name>Бандура</part-name></score-part>` +
+      `<score-part id="${VOICE_PART_ID}"><part-name>Голос</part-name></score-part>` +
+      `</part-list><part id="${BANDURA_PART_ID}"/><part id="${VOICE_PART_ID}"/></score-partwise>`,
     'application/xml',
   );
   out.getElementsByTagName('movement-title')[0].textContent = title;
-  const outPart = out.getElementsByTagName('part')[0];
+  const [banduraPart, voicePart] = Array.from(out.getElementsByTagName('part'));
 
-  let kept = 0;
+  let voiceStaves = 0;
   let dropped = 0;
   let hasTempo = false;
   let measureNo = 0;
@@ -60,36 +72,45 @@ export function mergeBanduraStaves(pages: readonly PageXml[], title: string): Me
         return Array.from({ length: n }, (_, i) => ({ part, staffNo: i + 1 }));
       });
       if (!all.length) throw new Error('Audiveris: у файлі немає нот');
-      const picked = all.slice(-2);
-      kept += picked.length;
-      dropped += all.length - picked.length;
+      const bandura = all.slice(-2);
+      const voice = all.length >= 3 ? all[all.length - 3] : null;
+      if (voice) voiceStaves++;
+      dropped += Math.max(0, all.length - 3);
+      const picked = voice ? [...bandura, voice] : bandura;
       hasTempo ||= picked.some((s) => !!s.part.querySelector('sound[tempo], metronome'));
 
-      const readers = picked.map((s) => new StaffReader(s));
+      const readers = bandura.map((s, k) => new StaffReader(s, k === 0 ? 'treble' : 'bass'));
+      const voiceReader = voice ? new StaffReader(voice, 'voice') : null;
       const count = Math.max(...picked.map((s) => kids(s.part, 'measure').length));
       for (let i = 0; i < count; i++) {
-        const m = out.createElement('measure');
-        m.setAttribute('number', String(++measureNo));
+        const mb = out.createElement('measure');
+        const mv = out.createElement('measure');
+        mb.setAttribute('number', String(++measureNo));
+        mv.setAttribute('number', String(measureNo));
         const brk = i > 0 ? sourceBreak(picked, i) : chunkIdx > 0 ? 'new-system' : pageIdx > 0 ? 'new-page' : null;
         if (brk) {
-          const p = out.createElement('print');
-          p.setAttribute(brk, 'yes');
-          m.appendChild(p);
+          for (const m of [mb, mv]) {
+            const p = out.createElement('print');
+            p.setAttribute(brk, 'yes');
+            m.appendChild(p);
+          }
         }
         readers.forEach((r, k) => {
-          const nodes = r.measure(out, i, k === 0 ? 1 : 2);
-          if (k > 0 && readers[0].endCursor > 0) m.appendChild(shift(out, 'backup', readers[0].endCursor)); // на початок такту
-          nodes.forEach((n) => m.appendChild(n));
+          const nodes = r.measure(out, i);
+          if (k > 0 && readers[0].endCursor > 0) mb.appendChild(shift(out, 'backup', readers[0].endCursor)); // на початок такту
+          nodes.forEach((n) => mb.appendChild(n));
         });
-        outPart.appendChild(m);
+        voiceReader?.measure(out, i).forEach((n) => mv.appendChild(n));
+        banduraPart.appendChild(mb);
+        voicePart.appendChild(mv);
       }
     });
   });
 
-  return { xml: new XMLSerializer().serializeToString(out), keptStaves: kept, droppedStaves: dropped, hasTempo };
+  return { xml: new XMLSerializer().serializeToString(out), voiceStaves, droppedStaves: dropped, hasTempo };
 }
 
-/** Розрив системи всередині сторінки: за будь-яким із лишених станів. */
+/** Розрив системи всередині сторінки: за будь-яким із лишених станів (голос теж). */
 function sourceBreak(picked: StaffSource[], i: number): 'new-system' | null {
   for (const s of picked) {
     const p = kid(kids(s.part, 'measure')[i], 'print');
@@ -106,18 +127,22 @@ function shift(doc: Document, tag: 'backup' | 'forward', value: number): Element
   return el;
 }
 
-/** Читає один стан партії такт за тактом, ведучи divisions і курсор. */
+/** Читає один стан партії такт за тактом у стан `target`, ведучи divisions і курсор. */
 class StaffReader {
   private divisions = 1;
   /** Курсор наприкінці останнього прочитаного такту, у його divisions. */
   endCursor = 0;
   private readonly measures: Element[];
 
-  constructor(private readonly src: StaffSource) {
+  constructor(
+    private readonly src: StaffSource,
+    private readonly target: Target,
+  ) {
     this.measures = kids(src.part, 'measure');
   }
 
-  measure(doc: Document, index: number, target: 1 | 2): Element[] {
+  measure(doc: Document, index: number): Element[] {
+    const target = this.target === 'bass' ? 2 : 1;
     const src = this.measures[index];
     const nodes: Element[] = [];
     this.endCursor = 0;
@@ -137,7 +162,8 @@ class StaffReader {
         c.appendChild(st);
       }
       st.textContent = String(target);
-      kids(c, 'lyric').forEach((l) => c.removeChild(l)); // підписи під нотами - не вокал, інакше партія стала б «голосом»
+      // Текст під нотами бандури - не вокал, а випадкові підписи Audiveris; у голосу це слова пісні.
+      if (this.target !== 'voice') kids(c, 'lyric').forEach((l) => c.removeChild(l));
       return c;
     };
     const copy = (el: Element) => doc.importNode(el, true) as Element;
@@ -147,7 +173,7 @@ class StaffReader {
         case 'attributes': {
           this.divisions = numOf(el, 'divisions') ?? this.divisions;
           const c = attributes(doc, this.divisions);
-          if (target === 1) {
+          if (this.target !== 'bass') {
             for (const tag of ['key', 'time']) kids(el, tag).forEach((x) => c.appendChild(copy(x)));
           }
           for (const clef of kids(el, 'clef')) {

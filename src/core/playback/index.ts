@@ -6,9 +6,11 @@
  *
  *   Transport (this file, main thread)                       AudioWorklet (worklet/processor.ts)
  *   load(timeline)  ── load {hz, EventTable, beat} ───────►  one Karplus-Strong voice per string
+ *                                                             + one sopilka pool for Timeline.melody (F16)
  *   play/pause/seek/tempo/loop                                every 128-frame block:
- *     new Segment {t0 = now + 30 ms, p0, rate, loop}            windowBlock → plucks/damps/clicks/wrap/end
- *     ├─ TimeMap.push (for now())                                 at exact frame offsets → render voices
+ *     new Segment {t0 = now + 30 ms, p0, rate, loop}            windowBlock → plucks/damps/voice on-off/
+ *     ├─ TimeMap.push (for now())                                 clicks/wrap/end at exact frame offsets → render
+ *   setVoiceEnabled ── voice {on} ───────────────────────►    off: ignore onsets, fade sounding notes
  *     └─ ── segment {gen, …} ───────────────────────────────►  activates the segment on frame round(t0·sr)
  *   state → stopped  ◄──────────────────── ended {gen, t} ──  position reached the end (no loop)
  *
@@ -23,9 +25,12 @@
  * Where things are:
  *   clock/segment.ts    — Segment, positionAt, TimeMap: audio time → composition position.
  *   schedule/window.ts  — EventTable (Timeline as typed arrays), windowBlock: actions inside one block.
- *   synth/string.ts     — Karplus-Strong string at real Hz; synth/click.ts — metronome click.
+ *   synth/string.ts     — Karplus-Strong string at real Hz; synth/sopilka.ts — the voice part (sustained flute
+ *                         tone + breath + vibrato, small polyphonic pool); synth/click.ts — metronome click.
  *   worklet/            — protocol.ts (messages), processor.ts (Engine + AudioWorkletProcessor),
  *                         source.ts (worklet module as a Blob URL built from the functions above; why: there).
+ * Voice Hz = written pitch in the instrument tuning (schedule/window.ts voiceHz), so it sings with the strings.
+ * Tempo scales the voice like the strings: note lengths change, pitch does not (Hz are fixed, times are windowed).
  * Everything except this file and worklet/source.ts's Blob call runs without Web Audio (unit-tested in Vitest).
  */
 import type { Instrument } from '../instrument';
@@ -67,6 +72,7 @@ export function createTransport(): Transport {
     tempoFactor: 1,
     loop: null,
     metronome: false,
+    voice: true,
     latencyCalibrationMs: 0,
   };
   const listeners = new Set<(s: PlaybackState) => void>();
@@ -138,6 +144,7 @@ export function createTransport(): Transport {
       node.connect(c.destination);
       if (load) post({ type: 'load', ...load });
       post({ type: 'metronome', on: state.metronome });
+      post({ type: 'voice', on: state.voice });
       rest(state.position, false);
     });
     return ready;
@@ -209,6 +216,11 @@ export function createTransport(): Transport {
     setMetronome(on: boolean) {
       post({ type: 'metronome', on });
       setState({ metronome: on });
+    },
+
+    setVoiceEnabled(on: boolean) {
+      post({ type: 'voice', on });
+      setState({ voice: on });
     },
 
     setLatencyCalibration(ms: number) {
