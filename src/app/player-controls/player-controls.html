@@ -2,6 +2,13 @@
   <button type="button" (click)="fileInput.click()">Відкрити файл…</button>
   <input #fileInput type="file" hidden accept=".musicxml,.xml,.mid,.midi" (change)="openFile(fileInput)" />
   <button type="button" (click)="session.openDemo()">Відкрити демо</button>
+  @if (scan.available) {
+    <button type="button" [disabled]="scan.busy()" (click)="scan.open()">Відкрити скан…</button>
+    @if (scan.busy()) {
+      <span class="dim">{{ scan.progressText() }}</span>
+      <button type="button" (click)="scan.cancel()">Скасувати</button>
+    }
+  }
   <span class="name">{{ session.piece()?.name ?? 'Нічого не відкрито' }}</span>
 </div>
 

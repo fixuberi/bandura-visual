@@ -17,10 +17,14 @@
  *  - Microphone (F15): only `media` permission, audio only, only for the app/dev origin (installPermissions());
  *    everything else is denied. The capture AudioWorklet is a Blob URL too (script-src/worker-src blob:).
  *    Recordings are saved through ipc `recordings:save` / `recordings:show-folder` (electron/recordings.ts).
+ *  - Scan recognition (M1.5): ipc `recognize:scan` / `recognize:cancel`, event `recognize:progress`
+ *    (electron/recognition/: file dialog, one Audiveris child process per page; the renderer builds the Score).
  *  - Navigation away from the app origin and window.open are blocked; http(s) links open in the system browser.
  *  - Smoke mode: `BANDURA_SMOKE=1` — load, log renderer console / load failures, run sanity
  *    checks (secure context, AudioWorklet from blob:, fetch of demo/chords.musicxml), print
  *    `SMOKE {json}` and exit 0 (ok) / 1 (problems). Works with or without `--dev`.
+ *    With `BANDURA_SMOKE_SCAN="<img1>;<img2>"` it also clicks «Відкрити скан…» (the dialog is bypassed with those files),
+ *    waits for the real pipeline (Audiveris -> scoreFromScan -> player) and reports the loaded piece / error.
  *
  * Build: `tsc -p tsconfig.electron.json` -> dist-electron/electron/*.js (package.json "main").
  */
@@ -28,6 +32,7 @@ import { app, BrowserWindow, ipcMain, Menu, net, protocol, session, shell } from
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { cancelRecognize, pickScanFiles, recognizeFiles, smokeScanPaths } from './recognition';
 import { saveRecording, showRecordingsFolder } from './recordings';
 
 const isDev = process.argv.includes('--dev');
@@ -120,6 +125,18 @@ function installIpc(): void {
   ipcMain.handle('recordings:show-folder', (e) => {
     trusted(e);
     return showRecordingsFolder();
+  });
+  ipcMain.handle('recognize:scan', async (e) => {
+    trusted(e);
+    const files = await pickScanFiles(BrowserWindow.fromWebContents(e.sender));
+    if (!files) return null;
+    return recognizeFiles(files, (p) => {
+      if (!e.sender.isDestroyed()) e.sender.send('recognize:progress', p);
+    });
+  });
+  ipcMain.handle('recognize:cancel', (e) => {
+    trusted(e);
+    cancelRecognize();
   });
 }
 
@@ -236,6 +253,26 @@ async function runSmoke(win: BrowserWindow): Promise<void> {
   if (!checks['banduraDesktop']) problems.push('preload API missing');
   if (checks['videoDenied'] !== true) problems.push('video capture was not denied');
   // getUserMedia may legitimately fail (no microphone on this machine): reported in `checks`, not a problem.
+
+  if (smokeScanPaths()) {
+    const t0 = Date.now();
+    const scan = (await wc.executeJavaScript(`(async () => {
+      const btn = [...document.querySelectorAll('button')].find((b) => b.textContent.includes('скан'));
+      if (!btn) return { error: 'no scan button' };
+      btn.click();
+      const deadline = Date.now() + 15 * 60 * 1000;
+      while (Date.now() < deadline) {
+        await new Promise((r) => setTimeout(r, 500));
+        const err = document.querySelector('.error');
+        if (err) return { error: err.textContent };
+        const name = document.querySelector('.name')?.textContent;
+        if (name && name !== 'Нічого не відкрито') return { name };
+      }
+      return { error: 'timeout' };
+    })()`)) as { name?: string; error?: string };
+    checks['scan'] = { ...scan, totalSeconds: Math.round((Date.now() - t0) / 100) / 10 };
+    if (scan.error) problems.push('scan: ' + scan.error);
+  }
 
   console.log('SMOKE ' + JSON.stringify({ ok: problems.length === 0, problems, checks }));
   app.exit(problems.length ? 1 : 0);

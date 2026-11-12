@@ -1,0 +1,80 @@
+INFO  []                      Main 259  | Running in batch mode
+INFO  []                 Languages 138  | Installed OCR languages: eng,ukr
+INFO  []             AliasPatterns 146  | Alias patterns: [(IMSLP[0-9]*)-.*]
+INFO  []                      Main 194  | Submitting 1 task(s) in sequence:
+    Input "C:\dev\bandura-visual\spikes\omr-compare\inputs\unmasked\p2.png"
+INFO  [p2]                      Book 560  | 1 sheet in C:\dev\bandura-visual\spikes\omr-compare\inputs\unmasked\p2.png
+INFO  []                      Book 2565 | Stored /book.xml
+INFO  []                      Book 2525 | Book stored as C:\dev\bandura-visual\spikes\omr-compare\out\audiveris-unmasked\p2\p2.omr
+INFO  []                      Book 1929 | Book reaching PAGE on sheets:[#1]
+INFO  [p2]            StepMonitoring 98   | LOAD
+INFO  [p2]                 SheetStub 1278 | Loaded image #1 2373x3583 from C:\dev\bandura-visual\spikes\omr-compare\inputs\unmasked\p2.png
+INFO  [p2]            StepMonitoring 98   | BINARY
+INFO  [p2]            StepMonitoring 98   | SCALE
+INFO  [p2]              ScaleBuilder 254  | Beam  guessed height: 11 -- 0.25 of [9..19] range
+INFO  [p2]              ScaleBuilder 271  | Beam measured height: 14 -- 0.50 of [9..19] range at 171% of needed quorum
+INFO  [p2]              ScaleBuilder 401  | Normalized black jitter: 9.52 %
+INFO  [p2]                 ScaleStep 65   | Scale{ interline(20,21,22) line(5,7,7) beam(14)}
+INFO  [p2]            StepMonitoring 98   | GRID
+INFO  [p2]            LinesRetriever 1508 | Global slope: -0.00678
+INFO  [p2]         ClustersRetriever 326  | Retrieved raw line clusters: 12 of sizes [5] with interline(20,21,22)
+INFO  [p2]                 PeakGraph 310  | Systems: #1[1, 2, 3] #2[4, 5, 6] #3[7, 8, 9] #4[10, 11, 12]
+INFO  [p2]             BarsRetriever 1305 | System#1
+INFO  [p2]             BarsRetriever 1308 |    PartGroup{brace number:1 barline:false staves:2-3}
+INFO  [p2]             BarsRetriever 1305 | System#2
+INFO  [p2]             BarsRetriever 1308 |    PartGroup{brace number:1 barline:false staves:5-6}
+INFO  [p2]             BarsRetriever 1305 | System#3
+INFO  [p2]             BarsRetriever 1308 |    PartGroup{brace number:1 barline:false staves:8-9}
+INFO  [p2]             BarsRetriever 1305 | System#4
+INFO  [p2]             BarsRetriever 1308 |    PartGroup{brace number:1 barline:false staves:11-12}
+INFO  [p2]             SystemManager 800  | 3 parts along 4 systems
+INFO  [p2]                      Book 543  | Created scores: [{Score 1}]
+INFO  [p2]            StepMonitoring 98   | HEADERS
+INFO  [p2]            StepMonitoring 98   | STEM_SEEDS
+INFO  [p2]             StemSeedsStep 86   | stem(3 max:5)
+INFO  [p2]            StepMonitoring 98   | BEAMS
+INFO  [p2]            StepMonitoring 98   | LEDGERS
+INFO  [p2]            StepMonitoring 98   | HEADS
+INFO  [p2]             HeadSeedTally 235  | Scale information: HeadSeeds{NOTEHEAD_VOID[L:-0.9,R:-0.2] NOTEHEAD_BLACK[L:-0.6,R:-0.3]}
+INFO  [p2]            StepMonitoring 98   | STEMS
+INFO  [p2]                BeamLinker 1729 | Not linking shorter BeamHookInter#1285{(0.526/0.837) BEAM_HOOK}
+INFO  [p2]                BeamLinker 1729 | Not linking shorter BeamInter#1330{(0.300/0.724) BEAM}
+INFO  [p2]                BeamLinker 1729 | Not linking shorter BeamInter#1333{(0.284/0.709) BEAM}
+INFO  [p2]            StepMonitoring 98   | REDUCTION
+INFO  [p2]             ReductionStep 105  | Stems free length median value: 76 pixels, 3.6 interlines
+INFO  [p2]            StepMonitoring 98   | CUE_BEAMS
+INFO  [p2]              CueBeamsStep 81   | Step CUE_BEAMS is skipped because small heads switch is off
+INFO  [p2]            StepMonitoring 98   | TEXTS
+INFO  [p2]            StepMonitoring 98   | MEASURES
+INFO  [p2]                      Page 307  | 4 raw measures: [1 in system#1, 1 in system#2, 1 in system#3, 1 in system#4]
+INFO  [p2]            StepMonitoring 98   | CHORDS
+INFO  [p2]            StepMonitoring 98   | CURVES
+INFO  [p2]              SlursBuilder 240  | Slurs: 18
+INFO  [p2]           SegmentsBuilder 155  | Segments: 17
+INFO  [p2]            StepMonitoring 98   | SYMBOLS
+INFO  [p2]            StepMonitoring 98   | LINKS
+INFO  [p2]             SymbolsLinker 258  | No chord linked to OctaveShiftInter#7164{(0.124) staff:3 QUINDICESIMA ALTA} at java.awt.Point[x=2118,y=900]
+INFO  [p2]             SentenceInter 483  | No chord below ChordNameInter#5922{(0.556) staff:7 TEXT "D" font:BIC-38 root:D ChordKind{MAJOR}}
+INFO  [p2]             SentenceInter 483  | No chord below ChordNameInter#5924{(0.555) staff:7 TEXT "D" font:BISC-41 root:D ChordKind{MAJOR}}
+INFO  [p2]            StepMonitoring 98   | RHYTHMS
+INFO  [p2]             MeasureRhythm 1044 | Measure{#2P1} No timeOffset for RestChordInter#7388{(0.773/0.773) staff:4 slot#4 dur:1/2}
+INFO  [p2]               StackRhythm 224  | S2 MeasureStack#2 no correct rhythm
+INFO  [p2]            StepMonitoring 98   | PAGE
+INFO  [p2]            SheetReduction 154  | Gutter. Different glyphs 1/2 ArticulationInter#7006{(0.774/0.862) STACCATO} vs DynamicsInter#7264{ REMOVED(0.766/0.916) DYNAMICS_MP}
+WARN  [p2]              MeasureFixer 343  | System#1 No target duration for measures local IDs [1], please check time signatures
+WARN  [p2]              MeasureFixer 343  | System#2 No target duration for measures local IDs [2], please check time signatures
+WARN  [p2]              MeasureFixer 343  | System#3 No target duration for measures local IDs [3], please check time signatures
+WARN  [p2]              MeasureFixer 343  | System#4 No target duration for measures local IDs [4], please check time signatures
+INFO  [p2]                      Book 2584 | Book{p2} storing
+INFO  [p2]                      Book 2565 | Stored /book.xml
+INFO  [p2]                DataHolder 348  | Stored /sheet#1/BINARY.png
+INFO  [p2]                     Sheet 1583 | Stored /sheet#1/sheet#1.xml
+INFO  [p2]                      Book 2525 | Book stored as C:\dev\bandura-visual\spikes\omr-compare\out\audiveris-unmasked\p2\p2.omr
+INFO  [p2]                 SheetStub 1655 | Sheet disposed
+INFO  [p2]                      Book 2050 | End of Stub#1
+INFO  [p2]                      Book 2057 | End of Book{p2}
+INFO  [p2]                 SheetStub 1000 | Loaded /sheet#1/sheet#1.xml
+INFO  [p2]           PartwiseBuilder 2707 | Exporting sheet(s): [#1]
+INFO  [p2]             ScoreExporter 164  | Score p2 exported to C:\dev\bandura-visual\spikes\omr-compare\out\audiveris-unmasked\p2\p2.xml
+INFO  [p2]                     Score 181  | Closing {Score 1}
+Estimating resolution as 423

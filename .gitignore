@@ -46,3 +46,6 @@ Thumbs.db
 # Electron
 /dist-electron
 /release
+
+# OMR-рушії (великі бінарники, див. engines/*/README.md)
+engines/*/runtime/

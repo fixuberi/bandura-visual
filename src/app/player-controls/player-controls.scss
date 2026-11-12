@@ -48,6 +48,7 @@ output {
 }
 
 .error {
+  white-space: pre-line;
   margin: 0;
   color: var(--bv-error);
   font-weight: 600;

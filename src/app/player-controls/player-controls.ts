@@ -10,12 +10,13 @@ import {
   viewChild,
 } from '@angular/core';
 import { Recorder } from '../recording/recorder';
+import { ScanImport } from '../scan/scan-import';
 import { PlayerSession } from '../session/player-session';
 import { formatTime } from '../text/format-time';
 import { FrameClock } from '../transport/frame-clock';
 
 /**
- * Toolbar (F6): open file / demo, play-pause, seek bar, tempo, loop, metronome, latency calibration, label toggle.
+ * Toolbar (F6): open file / demo / scan (Electron only), play-pause, seek bar, tempo, loop, metronome, latency calibration, label toggle.
  * Everything calls PlayerSession; only the seek bar and the time readout follow the clock, written per frame (O14).
  */
 @Component({
@@ -29,6 +30,7 @@ export class PlayerControls {
   readonly showLabels = model(true);
 
   protected readonly session = inject(PlayerSession);
+  protected readonly scan = inject(ScanImport);
   protected readonly duration = computed(() => this.session.piece()?.timeline.duration ?? 0);
   protected readonly tempoPercent = computed(() => Math.round(this.session.playback().tempoFactor * 100));
   protected readonly loopText = computed(() => {

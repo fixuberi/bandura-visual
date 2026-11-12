@@ -3,6 +3,24 @@
  * Renderer code imports only this file (types, no Electron). Undefined in a plain browser.
  * electron/preload.ts imports this type, so the two cannot drift.
  */
+export interface RecognizeProgress {
+  /** 1-based сторінка і їх кількість. */
+  readonly page: number;
+  readonly total: number;
+  readonly fileName: string;
+  readonly phase: 'prepare' | 'recognize';
+}
+
+export type RecognizeError =
+  | { readonly kind: 'engine-missing' }
+  | { readonly kind: 'busy' }
+  | { readonly kind: 'cancelled' }
+  | { readonly kind: 'page-failed'; readonly page: number; readonly fileName: string; readonly message: string; readonly log: string };
+
+export type RecognizeResult =
+  | { readonly ok: true; readonly pages: readonly { readonly fileName: string; readonly musicXml: readonly string[] }[] }
+  | { readonly ok: false; readonly error: RecognizeError };
+
 export interface BanduraDesktopApi {
   readonly isDesktop: true;
   readonly versions: { readonly electron: string; readonly chrome: string; readonly node: string };
@@ -10,6 +28,15 @@ export interface BanduraDesktopApi {
   saveRecording(fileName: string, wav: ArrayBuffer): Promise<{ path: string }>;
   /** Opens that folder in the system file manager. */
   showRecordingsFolder(): Promise<void>;
+  /**
+   * Скан -> MusicXML: main сам показує діалог вибору сторінок і запускає Audiveris (шляхів рендерер не знає).
+   * null = користувач закрив діалог. Прогрес — через onRecognizeProgress.
+   */
+  recognizeScan(): Promise<RecognizeResult | null>;
+  /** Зупиняє розпізнавання, що триває (поточний виклик recognizeScan поверне помилку 'cancelled'). */
+  cancelRecognize(): Promise<void>;
+  /** Повертає функцію відписки. */
+  onRecognizeProgress(listener: (p: RecognizeProgress) => void): () => void;
 }
 
 declare global {
