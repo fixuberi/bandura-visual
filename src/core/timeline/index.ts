@@ -14,6 +14,8 @@
  *      playback/schedule/window.ts voiceHz). Voice grace notes use the same rule as
  *      step 4 against the voice's own onsets. Overlaps are kept (the sopilka is polyphonic).
  *   duration = the latest of systems' end, string tOff and melody tOff.
+ *
+ * musical-time.ts — the way back (editing, M3a): playback second ↔ system + exact grid point in quarters, same rule as step 3.
  */
 import { Fraction, type Note, type Score } from '../score';
 import type { Instrument, StringDef } from '../instrument';
@@ -22,6 +24,7 @@ import { graceTimes } from './rules/grace-timing';
 import { resolveSameString } from './rules/same-string';
 
 export type { MelodyEvent, StringEvent, Timeline } from './model';
+export { quartersAt, secondsAt, snapSeconds, systemAtSeconds, type SnapOptions } from './musical-time';
 
 export function buildTimeline(score: Score, instrument: Instrument): Timeline {
   const secPerQuarter = 60 / score.tempoBpm;

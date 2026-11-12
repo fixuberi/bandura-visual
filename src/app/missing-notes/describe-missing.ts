@@ -1,23 +1,43 @@
+import type { Instrument } from '../../core/instrument';
 import { Fraction, type Score } from '../../core/score';
 import type { Timeline } from '../../core/timeline';
 import { formatTime } from '../text/format-time';
 import { notesMissingLabel, pitchName } from '../text/pitch-name';
 
-export interface MissingReport {
-  title: string;
-  items: { id: string; t: number; time: string; pitch: string }[];
+export interface MissingItem {
+  id: string;
+  t: number;
+  time: string;
+  pitch: string;
+  /** Manual string (stringOverride) id, '' = none. */
+  stringId: string;
 }
 
-/** Q5: notes with no string are only reported — «N нот немає на вашій бандурі» + where and what they are. */
-export function describeMissing(piece: { score: Score; timeline: Timeline } | null): MissingReport | null {
-  const missing = piece?.timeline.missing ?? [];
-  if (!piece || !missing.length) return null;
+export interface MissingReport {
+  /** Null when every note has a string (only manual choices are left to show). */
+  title: string | null;
+  /** Notes with no string (Timeline.missing). */
+  items: MissingItem[];
+  /** Bandura notes whose pitch has no string but that got one by hand — listed so the choice can be undone. */
+  chosen: MissingItem[];
+}
+
+/**
+ * Q5: notes with no string are reported — «N нот немає на вашій бандурі» + where and what they are; M3a: each can get
+ * a string by hand (stringOverride), and those choices stay listed (clear → back to missing).
+ */
+export function describeMissing(piece: { score: Score; timeline: Timeline } | null, instrument: Instrument): MissingReport | null {
+  if (!piece) return null;
   const secPerQuarter = 60 / piece.score.tempoBpm;
-  return {
-    title: notesMissingLabel(missing.length),
-    items: missing.map((n) => {
-      const t = Fraction.toNumber(n.start) * secPerQuarter;
-      return { id: n.id, t, time: formatTime(t), pitch: pitchName(n.spelling) };
-    }),
+  const bandura = new Set(piece.score.parts.filter((p) => p.role === 'bandura').map((p) => p.id));
+  const item = (n: Score['notes'][number]): MissingItem => {
+    const t = Fraction.toNumber(n.start) * secPerQuarter;
+    return { id: n.id, t, time: formatTime(t), pitch: pitchName(n.spelling), stringId: n.stringOverride ?? '' };
   };
+  const items = piece.timeline.missing.map(item);
+  const chosen = piece.score.notes
+    .filter((n) => bandura.has(n.partId) && n.stringOverride && !instrument.mapPitch(n.pitchMidi))
+    .map(item);
+  if (!items.length && !chosen.length) return null;
+  return { title: items.length ? notesMissingLabel(items.length) : null, items, chosen };
 }

@@ -1,3 +1,22 @@
+<div class="edit-bar">
+  <label>
+    <input #editing type="checkbox" [checked]="edit.editing()" [disabled]="!session.piece()" (change)="edit.setEditing(editing.checked)" />
+    Редагувати
+  </label>
+  @if (edit.editing()) {
+    <label>
+      Сітка
+      <select #grid (change)="setGrid(grid.value)">
+        @for (g of grids; track g.id) {
+          <option [value]="g.id" [selected]="g.id === edit.grid().id">{{ g.label }}</option>
+        }
+      </select>
+    </label>
+    <span class="dim">виділено: {{ edit.selection().size }}</span>
+  }
+  <button type="button" title="Ctrl+Z" [disabled]="!edit.canUndo()" (click)="edit.undo()">Скасувати</button>
+  <button type="button" title="Ctrl+Shift+Z або Ctrl+Y" [disabled]="!edit.canRedo()" (click)="edit.redo()">Повторити</button>
+</div>
 <div class="frame" [style.height.px]="frameHeight()">
   <canvas
     #canvas
@@ -6,10 +25,19 @@
     (pointermove)="pointerMove($event)"
     (pointerup)="pointerUp($event)"
     (pointercancel)="pointerCancel()"
+    (dblclick)="doubleClick($event)"
     (wheel)="wheel($event)"
   ></canvas>
   @if (!session.piece()) {
     <p class="empty">Відкрийте файл або демо — тут з’являться ноти по струнах.</p>
   }
 </div>
-<p class="hint">Клік — перейти до місця · протягнути — виділити фрагмент для циклу · коліщатко — масштаб</p>
+@if (edit.editing()) {
+  <p class="hint">
+    Клік — виділити ноту (Ctrl/Shift — додати) · протягнути по порожньому — рамка · тягнути ноту — зсунути (час за сіткою,
+    вгору/вниз — струна) · правий край — тривалість · подвійний клік — нова нота · Delete — видалити · L / R / 0 — рука ·
+    G — форшлаг · Esc — зняти виділення · лінійка — цикл
+  </p>
+} @else {
+  <p class="hint">Клік — перейти до місця · протягнути — виділити фрагмент для циклу · коліщатко — масштаб</p>
+}

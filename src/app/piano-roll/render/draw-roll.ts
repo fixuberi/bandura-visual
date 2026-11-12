@@ -1,7 +1,9 @@
 import type { LoopRange } from '../../../core/playback/contract';
 import { formatTime } from '../../text/format-time';
 import type { RollModel, RollNote } from '../model/roll-model';
+import { noteBox, type RollLayout } from '../view/layout';
 import { firstVisible, tickStep, timeOf, xOf, type TimeWindow } from '../view/time-window';
+import { drawEditOverlay, type EditOverlay } from './draw-edit';
 import type { RollColors } from './roll-colors';
 import { drawVoiceLane } from './draw-voice';
 
@@ -22,6 +24,8 @@ export interface RollFrame {
   colors: RollColors;
   /** Voice part audible (lane is dimmed when off). */
   voiceOn: boolean;
+  /** «Редагувати» (M3a): grid, selection, drag previews; null outside edit mode. */
+  edit: EditOverlay | null;
   width: number;
   height: number;
 }
@@ -35,11 +39,16 @@ export function rowHeight(model: RollModel, height: number): number {
   return (height - RULER_H - laneHeight(model)) / model.rows.length;
 }
 
+/** Rows of a frame: what notes are drawn in and what the editor hits. */
+export function rollLayout(model: RollModel, win: TimeWindow, height: number): RollLayout {
+  return { win, rowsTop: RULER_H + laneHeight(model), rowH: rowHeight(model, height), rowCount: model.rows.length };
+}
+
 /** One full repaint. Cheap: only notes inside the window are visited. */
 export function drawRoll(ctx: CanvasRenderingContext2D, f: RollFrame): void {
   const { model, win, colors: c, width, height } = f;
-  const rowH = rowHeight(model, height);
-  const rowsTop = RULER_H + laneHeight(model);
+  const layout = rollLayout(model, win, height);
+  const { rowH, rowsTop } = layout;
 
   ctx.globalAlpha = 1;
   ctx.setLineDash([]);
@@ -75,7 +84,9 @@ export function drawRoll(ctx: CanvasRenderingContext2D, f: RollFrame): void {
     if (t > 0) line(ctx, c.ink, 0.25, xOf(win, t), RULER_H, xOf(win, t), height, [4, 4]);
   }
   drawLoop(ctx, f);
-  drawNotes(ctx, f, rowH, rowsTop);
+  if (f.edit) drawEditOverlay(ctx, f, f.edit, layout, 'under');
+  drawNotes(ctx, f, layout);
+  if (f.edit) drawEditOverlay(ctx, f, f.edit, layout, 'over');
   drawVoiceLane(ctx, f, RULER_H, VOICE_LANE_H);
 
   const x = xOf(win, f.now);
@@ -113,16 +124,13 @@ function drawLoop(ctx: CanvasRenderingContext2D, { win, loop, loopOn, draft, col
   line(ctx, c.loop, on ? 0.9 : 0.5, x1, 0, x1, height, dash);
 }
 
-function drawNotes(ctx: CanvasRenderingContext2D, { model, win, now, colors: c }: RollFrame, rowH: number, rowsTop: number): void {
+function drawNotes(ctx: CanvasRenderingContext2D, { model, win, now, colors: c }: RollFrame, layout: RollLayout): void {
   const end = timeOf(win, win.left + win.width);
   for (let i = firstVisible(model.notes, model.longest, win.start); i < model.notes.length; i++) {
     const n = model.notes[i];
     if (n.t0 > end) break;
     if (n.t1 < win.start) continue;
-    const h = n.grace ? rowH * 0.42 : rowH * 0.78;
-    const y = rowsTop + n.row * rowH + (rowH - h) / 2;
-    const x = xOf(win, n.t0);
-    const w = Math.max(n.grace ? 3 : 4, xOf(win, n.t1) - x - 1);
+    const { x, y, w, h } = noteBox(n, layout);
     const active = n.t0 <= now && now < n.t1;
     ctx.globalAlpha = active ? 1 : 0.8;
     ctx.fillStyle = noteColor(n, c);
@@ -144,14 +152,14 @@ function noteColor(n: RollNote, c: RollColors): string {
   return c.note;
 }
 
-function fillAlpha(ctx: CanvasRenderingContext2D, color: string, alpha: number, x: number, y: number, w: number, h: number): void {
+export function fillAlpha(ctx: CanvasRenderingContext2D, color: string, alpha: number, x: number, y: number, w: number, h: number): void {
   ctx.globalAlpha = alpha;
   ctx.fillStyle = color;
   ctx.fillRect(x, y, w, h);
   ctx.globalAlpha = 1;
 }
 
-function line(
+export function line(
   ctx: CanvasRenderingContext2D,
   color: string,
   alpha: number,

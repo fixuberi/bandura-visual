@@ -11,6 +11,8 @@ export interface RollRow {
 }
 
 export interface RollNote {
+  /** Score note id (a merged same-string duplicate shows the first one: timeline rules/same-string.ts). */
+  id: string;
   row: number;
   /** Composition seconds at 100 % tempo. */
   t0: number;
@@ -50,6 +52,7 @@ export function buildRollModel(instrument: Instrument, piece: { score: Score; ti
   const notes: RollNote[] = [
     ...timeline.events.map(
       (e): RollNote => ({
+        id: e.noteId,
         row: rowOf.get(e.stringId) ?? missingRow,
         t0: e.tOn,
         t1: e.tOff,
@@ -60,7 +63,7 @@ export function buildRollModel(instrument: Instrument, piece: { score: Score; ti
     ),
     ...timeline.missing.map((n): RollNote => {
       const t0 = Fraction.toNumber(n.start) * secPerQuarter;
-      return { row: missingRow, t0, t1: t0 + Fraction.toNumber(n.duration) * secPerQuarter, grace: !!n.grace, missing: true };
+      return { id: n.id, row: missingRow, t0, t1: t0 + Fraction.toNumber(n.duration) * secPerQuarter, grace: !!n.grace, missing: true };
     }),
   ].sort((a, b) => a.t0 - b.t0);
 

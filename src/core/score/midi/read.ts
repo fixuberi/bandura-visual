@@ -1,6 +1,7 @@
 import { Midi } from '@tonejs/midi';
 import { Fraction } from '../model/fraction';
-import { DEFAULT_TEMPO, newId, type Note, type Part, type Score, type Spelling, type Step, type TimeSig } from '../model/score';
+import { DEFAULT_TEMPO, newId, type Note, type Part, type Score, type TimeSig } from '../model/score';
+import { spell } from '../model/spelling';
 
 /**
  * Denominators (of a quarter) that notation software writes: plain, triplet, quintuplet, nested triplet (9ths).
@@ -23,17 +24,6 @@ export function quantize(ticks: number, ppq: number): Fraction {
     (a, b) => Math.abs(Fraction.toNumber(a) - q) - Math.abs(Fraction.toNumber(b) - q),
   );
   return best;
-}
-
-const SPELL: [Step, number][] = [
-  ['C', 0], ['C', 1], ['D', 0], ['E', -1], ['E', 0], ['F', 0],
-  ['F', 1], ['G', 0], ['G', 1], ['A', 0], ['B', -1], ['B', 0],
-];
-
-/** MIDI has no spelling; pick the D-minor-friendly one (B♭, E♭, F♯, C♯, G♯). */
-export function spell(midi: number): Spelling {
-  const [step, alter] = SPELL[((midi % 12) + 12) % 12];
-  return { step, alter, octave: Math.floor(midi / 12) - 1 };
 }
 
 /** Standard MIDI file → Score. Every non-drum track with notes becomes a bandura part, one system. */

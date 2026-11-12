@@ -31,3 +31,16 @@ canvas {
   font-size: 12px;
   opacity: 0.6;
 }
+
+.edit-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 4px 8px;
+  font-size: 13px;
+}
+
+.edit-bar .dim {
+  opacity: 0.6;
+}

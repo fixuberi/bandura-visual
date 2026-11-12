@@ -17,8 +17,9 @@
  *   Score ─ midi/write.ts ─► MIDI bytes
  *   Score ⇄ json/score-json.ts ⇄ plain JSON { schemaVersion: 1, … }, fractions as "n/d" (storage: core/library)
  *
- * Folders: model/ — the data (Score, Note, Fraction); musicxml/ and midi/ — one reader + one writer per format;
- * linearize/ — written notation → played order; json/ — the stored form.
+ * Folders: model/ — the data (Score, Note, Fraction, spelling of a MIDI number); musicxml/ and midi/ — one reader +
+ * one writer per format; linearize/ — written notation → played order; json/ — the stored form;
+ * edit/ — the user's fixes as pure Score → Score functions (M3a, own entry: core/score/edit).
  */
 import { Fraction } from './model/fraction';
 import type { Score } from './model/score';

@@ -3,6 +3,7 @@ import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { openLibrary, type Library } from '../../core/library';
 import { fixture } from '../../core/fixtures/load';
 import { importMusicXml } from '../../core/score';
+import { EditSession } from '../editing/edit-session';
 import { PlayerSession } from '../session/player-session';
 import { SilentTransport } from '../transport/silent-transport';
 import { TRANSPORT } from '../transport/transport.token';
@@ -98,6 +99,27 @@ describe('LibrarySession', () => {
     expect(session.piece()?.score.tempoBpm).toBe(original.tempoBpm);
     expect(lib.currentId()).toBe(id);
     expect((await lib.history(id)).length).toBe(2);
+  });
+
+  it('edits of a library entry: «before-edit» version first, then the edited Score is saved; «Зберегти версію» includes pending edits', async () => {
+    setup();
+    await lib.openFile(xmlFile());
+    const id = lib.currentId()!;
+    await library.save(id, { ...session.piece()!.score, tempoBpm: 99 }); // stored doc ≠ newest version
+    const edit = TestBed.inject(EditSession);
+    const target = session.piece()!.score.notes.find((n) => n.partId === 'P2')!.id;
+    edit.apply({ kind: 'delete', ids: [target] });
+    await lib.flushEdits();
+    const stored = await library.get(id);
+    expect(stored!.score.notes.some((n) => n.id === target)).toBe(false);
+    expect((await lib.history(id)).map((v) => v.reason)).toEqual(['before-edit', 'create']);
+
+    edit.apply({ kind: 'hand', ids: stored!.score.notes.map((n) => n.id), hand: 'R' });
+    await lib.saveVersion();
+    const [manual] = await lib.history(id);
+    expect(manual.reason).toBe('manual');
+    expect((await library.get(id))!.score.notes.every((n) => n.hand === 'R')).toBe(true);
+    expect(session.piece()?.compositionId).toBe(id);
   });
 
   it('without IndexedDB the file still opens, nothing is saved', async () => {

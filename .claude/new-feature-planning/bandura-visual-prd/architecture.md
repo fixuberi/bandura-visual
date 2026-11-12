@@ -1,6 +1,6 @@
-# Архітектура — Bandura Visual (v0.5)
+# Архітектура — Bandura Visual (v0.6)
 
-Статус: **approved** (v0.3 — десктоп на Electron, Q1) · v0.4 — запис гри → ноти (F15): рішення Q13 approved, деталі реалізації **proposed** до S3 · 2026-11-09 · v0.5 — доріжка голосу (F16, Q14): **proposed** · 2026-11-12 · Основа: [prd.md](prd.md) (approved) · Враховано: [critic-objections.md](critic-objections.md) через [objections-plan.md](objections-plan.md)
+Статус: **approved** (v0.3 — десктоп на Electron, Q1) · v0.4 — запис гри → ноти (F15): рішення Q13 approved, деталі реалізації **proposed** до S3 · 2026-11-09 · v0.5 — доріжка голосу (F16, Q14): **proposed** · 2026-11-12 · v0.6 — редагування на piano-roll (M3a, D16/D18): **proposed** · 2026-11-12 · Основа: [prd.md](prd.md) (approved) · Враховано: [critic-objections.md](critic-objections.md) через [objections-plan.md](objections-plan.md)
 
 ## 1. Перевірка PRD на здійсненність
 
@@ -29,8 +29,8 @@
 | Модуль | Питання | Публічна поверхня |
 |---|---|---|
 | `core/instrument/` | Які струни є і яка струна грає цю ноту / частоту? | `Instrument`, `mapPitch(midi)`, `mapFrequency(hz)` |
-| `core/score/` | Що таке композиція і звідки вона береться? | `Score`, `importMusicXml`, `importMidi`, `exportMusicXml`, `exportMidi` |
-| `core/timeline/` | Коли і яку струну защипнути? | `buildTimeline(score, instrument) → Timeline` (струни бандури + `melody` — ноти голосу без струн) |
+| `core/score/` | Що таке композиція і звідки вона береться? | `Score`, `importMusicXml`, `importMidi`, `exportMusicXml`, `exportMidi`; правки — `core/score/edit`: `applyEdit(score, edit, instrument) → Score` |
+| `core/timeline/` | Коли і яку струну защипнути? | `buildTimeline(score, instrument) → Timeline` (струни бандури + `melody` — ноти голосу без струн); назад для редактора — `snapSeconds` (секунда → точка сітки системи) |
 | `core/playback/` | Як звучить і як іде час? | `Transport` (play/pause/seek/tempo/loop, `now()`); синтез і планування — в AudioWorklet; F16: голос сопілкою, `setVoiceEnabled(on)`; F15: доріжка запису поруч із синтезом (`setReference(audio)`, мікс запис / синтез / разом) |
 | `core/recognition/` | Як отримати ноти зі скану / аудіо? | `recognizeScan(pages) → {musicXml, noteBoxes}[]` — клієнт до preload-API; `transcribeRecording(pcm, instrument) → Score` (F15, метод за S3); `transcribeAudio` — v1 |
 | `core/recording/` | Як записати гру? | `startRecording(device) → {level, stop(): Recording}`; Recording = PCM + sampleRate → WAV у локальну теку (через preload) |
@@ -136,6 +136,7 @@ classDiagram
 - **Рука — властивість ноти** (O5). Імпорт: ноти під дужкою «[» з позначкою отримують її руку; текстові позначки з MusicXML (`<words>пр.р.</words>`) — до наступної позначки на стані. Немає даних → без кольору руки. Експорт — як `<words>`.
 - **Ліги** зливаються при імпорті в одну ноту (O9). **Повтори й вольти** розгортаються при імпорті — Score лінійний (O15).
 - **Форшлаги** (O10): k-й із n у групі звучить за (n−k)·Δ до основної ноти, Δ = min(60 мс, проміжок до попередньої / n); основна — на долі.
+- **Правки (M3a, D16/D18):** чисті функції Score → Score; час — дроби на сітці системи (від її початку); зсув — у межах своєї системи; подовження ноти за край системи подовжує систему й зсуває наступні (система = найдовший стан); нова струна → її записана висота, `stringOverride` знімається; undo — стек цілих Score у app. *(proposed)*
 - **Дублікати:** `buildTimeline` зливає однакові (струна, tOn) і обрізає tOff попередньої події на тій самій струні (O9).
 - **Голос** (`role: voice`, F16) іде в `Timeline.melody`: без струн, без `missing`, ті самі секунди й системи. Звучить сопілкою (синтез у тому ж AudioWorklet) у строї бандури (D14: записана нота → найближча струна + решта півтонів); вимикається без перебудови Timeline. Скан: верхній стан системи з трьох — голос, два нижні — бандура. *(proposed)*
 - **Запис гри (F15) — у вільному часі** (Q13b): `source: recording`, темп 60 (1 чверть = 1 с), старти — секунди з точністю до мс, без тактів і систем. Темп 25–150% і луп працюють; метроном вимкнено. *(proposed)*

@@ -64,6 +64,25 @@ export class PlayerSession {
     this.error.set(null);
   }
 
+  /**
+   * An edited version of the loaded piece (M3a): new Timeline into the Transport, same name and library entry.
+   * Position, loop (and the kept selection), tempo and play/pause survive — the Transport resets them on load, so
+   * they are put back; a playing piece resumes from where it was heard.
+   */
+  replaceScore(score: Score): void {
+    const piece = this.piece();
+    if (!piece) return;
+    const timeline = buildTimeline(score, this.instrument);
+    const state = this.transport.state();
+    const playing = state.status === 'playing';
+    const position = playing ? this.transport.now() : state.position;
+    this.transport.load(timeline, this.instrument, score.tempoBpm);
+    this.transport.seek(Math.max(0, Math.min(position, timeline.duration)));
+    if (state.loop) this.transport.setLoop(state.loop);
+    this.piece.set({ ...piece, score, timeline });
+    if (playing) this.transport.play().catch((e) => this.error.set(`Не вдалося продовжити відтворення: ${message(e)}`));
+  }
+
   /** Marks the loaded piece as a library entry (after it was saved). No-op if another piece was loaded meanwhile. */
   attachComposition(score: Score, compositionId: string, name: string): void {
     this.piece.update((p) => (p && p.score === score ? { ...p, compositionId, name } : p));

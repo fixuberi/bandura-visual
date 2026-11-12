@@ -2,6 +2,7 @@ import { Injectable, InjectionToken, computed, inject, signal } from '@angular/c
 import { openLibrary, type CompositionInfo, type Library, type ScanPageInput, type SnapshotResult, type VersionInfo } from '../../core/library';
 import type { Score } from '../../core/score';
 import { PlayerSession } from '../session/player-session';
+import { Autosave } from './autosave';
 
 /** The app's library; null where IndexedDB is missing (unit tests in jsdom) — then nothing is saved. */
 export const LIBRARY = new InjectionToken<Library | null>('LIBRARY', {
@@ -16,6 +17,9 @@ const LAST_KEY = 'bandura.lastComposition';
  * player first (nothing waits for storage), then saved (core/library dedups same content) and the piece is marked
  * with its composition id. The demo is never saved. The last opened entry's id lives in localStorage; on start
  * (main.ts) it is reopened, otherwise the demo.
+ * Edits (M3a, app/editing) arrive through `edited`: a library entry gets a 'before-edit' version and a debounced save
+ * (autosave.ts); the demo and pieces not (yet) saved are edited in memory only. Pending edits are written before
+ * opening another entry, restoring a version, «Зберегти версію» and when the page hides.
  * Errors go to PlayerSession.error, like every other error of the toolbar.
  */
 @Injectable({ providedIn: 'root' })
@@ -27,6 +31,24 @@ export class LibrarySession {
   readonly items = signal<CompositionInfo[]>([]);
   readonly trash = signal<CompositionInfo[]>([]);
   readonly currentId = computed(() => this.session.piece()?.compositionId ?? null);
+  private readonly autosave = this.library
+    ? new Autosave(this.library, (what, e) => this.session.error.set(`Бібліотека: не вдалося ${what}: ${e instanceof Error ? e.message : String(e)}`))
+    : null;
+
+  constructor() {
+    if (this.autosave && typeof window !== 'undefined') window.addEventListener('pagehide', () => void this.autosave!.flush());
+  }
+
+  /** The loaded piece was edited (`firstSinceOpen`: the first edit since it was opened). No-op for the demo. */
+  edited(score: Score, firstSinceOpen: boolean): void {
+    const id = this.currentId();
+    if (id && this.autosave) this.autosave.edited(id, score, firstSinceOpen);
+  }
+
+  /** Writes pending edits now. */
+  flushEdits(): Promise<void> {
+    return this.autosave?.flush() ?? Promise.resolve();
+  }
 
   async refresh(): Promise<void> {
     if (!this.library) return;
@@ -58,6 +80,7 @@ export class LibrarySession {
     if (!this.library) return false;
     return (
       (await this.guard('відкрити з бібліотеки', async () => {
+        await this.flushEdits();
         const c = await this.library!.get(id);
         if (!c) return false;
         this.session.load(c.title, c.score, c.id);
@@ -113,6 +136,7 @@ export class LibrarySession {
   /** The restored state replaces the current one in the library; if it is playing, the player reloads it. */
   async restoreVersion(id: string, versionId: string): Promise<void> {
     await this.guard('відновити версію', async () => {
+      await this.flushEdits();
       const c = await this.library!.restoreVersion(id, versionId);
       if (this.currentId() === id) this.session.load(c.title, c.score, c.id);
       await this.refresh();
@@ -123,7 +147,12 @@ export class LibrarySession {
   async saveVersion(): Promise<SnapshotResult | null> {
     const id = this.currentId();
     if (!id) return null;
-    return (await this.guard('зберегти версію', () => this.library!.snapshot(id, 'manual'))) ?? null;
+    return (
+      (await this.guard('зберегти версію', async () => {
+        await this.flushEdits();
+        return this.library!.snapshot(id, 'manual');
+      })) ?? null
+    );
   }
 
   private async guard<T>(what: string, work: () => Promise<T>): Promise<T | undefined> {
