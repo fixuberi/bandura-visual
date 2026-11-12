@@ -114,6 +114,7 @@ export function assembleScore(raw: RawScore): Score {
     ...(n.tuplet ? { tuplet: n.tuplet } : {}),
     ...(n.hand ? { hand: n.hand } : {}),
     ...(n.lyric ? { lyric: n.lyric } : {}),
+    ...(n.scanBox ? { scanBox: n.scanBox } : {}),
   }));
 
   return {

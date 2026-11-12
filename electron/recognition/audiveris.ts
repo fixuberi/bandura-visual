@@ -9,6 +9,7 @@ import { app } from 'electron';
 import { spawn, type ChildProcess } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { readOmrSheetXml } from './omr-project';
 
 const EXE = process.platform === 'win32' ? 'Audiveris.exe' : 'bin/Audiveris';
 const LOG_TAIL_BYTES = 6000;
@@ -46,6 +47,8 @@ async function prepareEnv(engineHome: string): Promise<NodeJS.ProcessEnv> {
 export interface AudiverisRun {
   /** MusicXML кожної частини (mvt1, mvt2... за порядком). */
   readonly musicXml: string[];
+  /** Аркуш проєкту Audiveris (.omr -> sheet#1.xml): межі голівок для рамок нот (M3b); null - проєкту немає. */
+  readonly omrSheet: string | null;
 }
 
 export class AudiverisFailure extends Error {
@@ -96,7 +99,10 @@ export async function runAudiveris(
   const files = await findXml(outDir);
   if (code !== 0 && !files.length) throw new AudiverisFailure(`Audiveris завершився з кодом ${code}`, tail);
   if (!files.length) throw new AudiverisFailure('Audiveris не створив MusicXML (нічого не розпізнано)', tail);
-  return { musicXml: await Promise.all(files.map((f) => fs.promises.readFile(f, 'utf8'))) };
+  return {
+    musicXml: await Promise.all(files.map((f) => fs.promises.readFile(f, 'utf8'))),
+    omrSheet: await readOmrSheetXml(outDir),
+  };
 }
 
 /** <out>/<name>/<name>.xml або <name>.mvt1.xml, .mvt2.xml... - за порядком частин. */

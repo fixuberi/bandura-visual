@@ -1,4 +1,8 @@
 <div class="edit-bar">
+  <label title="Панель зі сторінками скану: клік по ноті тут показує її на скані, клік на скані — тут">
+    <input #scan type="checkbox" [checked]="scanLink.open()" [disabled]="!session.piece()" (change)="scanLink.open.set(scan.checked)" />
+    Скан
+  </label>
   <label>
     <input #editing type="checkbox" [checked]="edit.editing()" [disabled]="!session.piece()" (change)="edit.setEditing(editing.checked)" />
     Редагувати
@@ -13,6 +17,30 @@
       </select>
     </label>
     <span class="dim">виділено: {{ edit.selection().size }}</span>
+    <span class="group" title="Виділена нота й усе далі на її стані в системі — на крок сітки назад / вперед; попередня нота забирає різницю ( [ / ] )">
+      Зсунути далі
+      <button type="button" [disabled]="!edit.selection().size" (click)="edit.shiftRest(-1)">←</button>
+      <button type="button" [disabled]="!edit.selection().size" (click)="edit.shiftRest(1)">→</button>
+    </span>
+    <span class="group">
+      <button
+        type="button"
+        title="Ноти, надруковані одна над одною, звучатимуть разом: інший стан системи виділених нот переставляється за опорою (A)"
+        [disabled]="!edit.selection().size"
+        (click)="edit.align()"
+      >
+        Вирівняти з іншим станом
+      </button>
+      <label title="Який стан лишається як є. Авто — той, що заповнює систему до кінця">
+        опора
+        <select #reference (change)="setReference(reference.value)">
+          @for (r of references; track r.id) {
+            <option [value]="r.id" [selected]="r.id === edit.alignReference()">{{ r.label }}</option>
+          }
+        </select>
+      </label>
+      <button type="button" title="Вирівняти стани в усіх системах твору" (click)="edit.align(true)">усі системи</button>
+    </span>
   }
   <button type="button" title="Ctrl+Z" [disabled]="!edit.canUndo()" (click)="edit.undo()">Скасувати</button>
   <button type="button" title="Ctrl+Shift+Z або Ctrl+Y" [disabled]="!edit.canRedo()" (click)="edit.redo()">Повторити</button>
@@ -36,7 +64,7 @@
   <p class="hint">
     Клік — виділити ноту (Ctrl/Shift — додати) · протягнути по порожньому — рамка · тягнути ноту — зсунути (час за сіткою,
     вгору/вниз — струна) · правий край — тривалість · подвійний клік — нова нота · Delete — видалити · L / R / 0 — рука ·
-    G — форшлаг · Esc — зняти виділення · лінійка — цикл
+    G — форшлаг · [ / ] — зсунути далі · A — вирівняти з іншим станом · Esc — зняти виділення · лінійка — цикл
   </p>
 } @else {
   <p class="hint">Клік — перейти до місця · протягнути — виділити фрагмент для циклу · коліщатко — масштаб</p>

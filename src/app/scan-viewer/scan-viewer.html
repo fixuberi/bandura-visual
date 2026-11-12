@@ -1,0 +1,49 @@
+<header class="bar">
+  <strong>Скан</strong>
+  <button type="button" title="Зменшити (Ctrl + коліщатко)" [disabled]="!pages().length" (click)="zoomOut()">−</button>
+  <button type="button" title="Сторінка на всю ширину панелі" [disabled]="!pages().length" (click)="fit()">По ширині</button>
+  <button type="button" title="Збільшити (Ctrl + коліщатко)" [disabled]="!pages().length" (click)="zoomIn()">+</button>
+  <label title="Під час гри підсвічувати ноти, що звучать, і гортати за ними">
+    <input #follow type="checkbox" [checked]="link.followPlayback()" (change)="setFollow(follow.checked)" />
+    За грою
+  </label>
+  <button type="button" class="close" title="Закрити панель" (click)="link.open.set(false)">×</button>
+</header>
+<div class="scroller" #scroller (wheel)="wheel($event)">
+  @if (loading()) {
+    <p class="empty">Завантажую сторінки…</p>
+  } @else if (!pages().length) {
+    <p class="empty">
+      @if (session.piece()?.compositionId) {
+        У цього твору немає сторінок скану.
+      } @else {
+        Сторінки скану є лише у творів із бібліотеки, відкритих як скан.
+      }
+    </p>
+  } @else {
+    @if (!link.index().size) {
+      <p class="note">Ноти ще не зв’язані зі сканом (скан відкрито до цієї версії). Відкрийте скан ще раз — з’являться рамки нот.</p>
+    } @else {
+      <p class="note">Клік по ноті — вибрати її й перейти до неї; клік по ноті на стрічці — показати її тут.</p>
+    }
+    @for (page of pages(); track page.page) {
+      <div class="page" [attr.data-page]="page.page" [style.width.px]="pageWidth()" [style.height.px]="(pageWidth() * page.height) / page.width">
+        <img [src]="page.url" [alt]="'Сторінка ' + page.page" draggable="false" />
+        <svg [attr.viewBox]="'0 0 ' + page.width + ' ' + page.height" preserveAspectRatio="none" (click)="click($event, page)">
+          @for (b of boxes(page); track b.id) {
+            <rect
+              [attr.x]="b.x - pad"
+              [attr.y]="b.y - pad"
+              [attr.width]="b.w + 2 * pad"
+              [attr.height]="b.h + 2 * pad"
+              [attr.data-id]="b.id"
+              [class.voice]="!b.editable"
+              [class.selected]="selection().has(b.id)"
+              [class.focus]="focusId() === b.id"
+            />
+          }
+        </svg>
+      </div>
+    }
+  }
+</div>

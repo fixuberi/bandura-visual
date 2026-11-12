@@ -1,5 +1,5 @@
 import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
-import { openLibrary, type CompositionInfo, type Library, type ScanPageInput, type SnapshotResult, type VersionInfo } from '../../core/library';
+import { openLibrary, type CompositionInfo, type Library, type ScanPage, type ScanPageInput, type SnapshotResult, type VersionInfo } from '../../core/library';
 import type { Score } from '../../core/score';
 import { PlayerSession } from '../session/player-session';
 import { Autosave } from './autosave';
@@ -127,6 +127,12 @@ export class LibrarySession {
       await this.library!.purge(id);
       await this.refresh();
     });
+  }
+
+  /** Stored scan pages of an entry (PNG Blobs, as Audiveris saw them); [] for files and without a library. */
+  async pages(id: string): Promise<ScanPage[]> {
+    if (!this.library) return [];
+    return (await this.guard('прочитати сторінки скану', () => this.library!.pages(id))) ?? [];
   }
 
   async history(id: string): Promise<VersionInfo[]> {

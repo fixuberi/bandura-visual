@@ -10,9 +10,11 @@ import {
   viewChild,
 } from '@angular/core';
 import type { LoopRange } from '../../core/playback/contract';
+import type { AlignReference } from '../../core/score/edit';
 import { EditSession } from '../editing/edit-session';
 import { GRIDS } from '../editing/grid';
 import { keyAction } from '../editing/keyboard';
+import { ScanLink } from '../scan-viewer/scan-link';
 import { PlayerSession } from '../session/player-session';
 import { FrameClock } from '../transport/frame-clock';
 import { RollGesture, type GestureDrag, type GestureOutcome, type RollPointer } from './edit/gesture';
@@ -36,6 +38,12 @@ const MIN_LOOP_S = 0.05;
 /** Grid lines closer than this (px) are not drawn. */
 const MIN_GRID_PX = 6;
 
+const REFERENCES: readonly { id: AlignReference; label: string }[] = [
+  { id: 'auto', label: 'авто' },
+  { id: 'treble', label: 'верхній стан' },
+  { id: 'bass', label: 'нижній стан' },
+];
+
 /**
  * Piano roll under the bandura (F8): one row per string + «поза строєм», playhead following `now()`.
  * Click → seek; drag → loop range (O1: no bars); wheel → zoom.
@@ -52,6 +60,8 @@ const MIN_GRID_PX = 6;
  * - render/draw-roll.ts — paints one frame on the canvas; render/draw-voice.ts — the lane's notes;
  *   render/draw-edit.ts — grid, selection, drag previews.
  * - edit/ — hit-test.ts (what is under the pointer), gesture.ts (pointer state machine), plan.ts (→ ScoreEdit).
+ * Scan (M3b, app/scan-viewer ScanLink): a click on a note (seek or select) reveals it on the scan panel; the edit bar
+ * holds the «Скан» toggle and, in «Редагувати», the rhythm repairs («Зсунути далі», «Вирівняти з іншим станом»).
  * This component wires them: repaints from the FrameClock only when time or data changed (O14).
  */
 @Component({
@@ -64,7 +74,9 @@ const MIN_GRID_PX = 6;
 export class PianoRoll {
   protected readonly session = inject(PlayerSession);
   protected readonly edit = inject(EditSession);
+  protected readonly scanLink = inject(ScanLink);
   protected readonly grids = GRIDS;
+  protected readonly references = REFERENCES;
   private readonly canvasRef = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   private readonly model = computed(() => buildRollModel(this.session.instrument, this.session.piece()));
   protected readonly frameHeight = computed(() => FRAME_H + (this.model().voice ? VOICE_LANE_H : 0));
@@ -160,7 +172,10 @@ export class PianoRoll {
     if (!drag) return;
     const t = this.timeAt(e.offsetX);
     if (drag.moved && Math.abs(t - drag.t) >= MIN_LOOP_S) this.session.selectLoop({ from: drag.t, to: t });
-    else if (!drag.moved) this.session.seek(t);
+    else if (!drag.moved) {
+      this.session.seek(t);
+      if (layout && rowAt(layout, e.offsetY) >= 0) this.scanLink.reveal(noteAt(this.model(), layout, e.offsetX, e.offsetY)?.id);
+    }
     this.pointerCancel();
   }
 
@@ -195,6 +210,11 @@ export class PianoRoll {
     if (action && this.edit.key(action)) e.preventDefault();
   }
 
+  protected setReference(id: string): void {
+    const r = REFERENCES.find((x) => x.id === id);
+    if (r) this.edit.alignReference.set(r.id);
+  }
+
   protected setGrid(id: string): void {
     const grid = GRIDS.find((g) => g.id === id);
     if (grid) this.edit.grid.set(grid);
@@ -207,10 +227,14 @@ export class PianoRoll {
     switch (o.kind) {
       case 'select':
         this.edit.select(o.ids, o.mode);
+        this.scanLink.reveal(o.ids[0]);
         break;
-      case 'marquee':
-        this.edit.select(notesIn(this.model(), layout, o.box), o.additive ? 'add' : 'replace');
+      case 'marquee': {
+        const ids = notesIn(this.model(), layout, o.box);
+        this.edit.select(ids, o.additive ? 'add' : 'replace');
+        this.scanLink.reveal(ids[0]);
         break;
+      }
       case 'move':
         this.edit.apply(planMove(score, this.session.instrument, [...this.edit.selection()], o.anchorId, o.dt, o.dRows, step).edit);
         break;

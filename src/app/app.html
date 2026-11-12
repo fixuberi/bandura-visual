@@ -19,4 +19,8 @@
   </aside>
 </main>
 
-<app-piano-roll />
+<app-piano-roll class="roll" />
+
+@if (scan.open()) {
+  <app-scan-viewer class="scan" />
+}

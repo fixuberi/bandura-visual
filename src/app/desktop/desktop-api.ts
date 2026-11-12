@@ -29,6 +29,8 @@ export interface ScanPageImage {
 export interface RecognizedPage {
   readonly fileName: string;
   readonly musicXml: readonly string[];
+  /** Аркуш проєкту Audiveris (sheet#1.xml з .omr): межі голівок -> рамки нот (M3b). null - проєкту немає. */
+  readonly omrSheet: string | null;
   /** null - формат, який main не декодує (tif/bmp іде в Audiveris як є). */
   readonly image: ScanPageImage | null;
 }

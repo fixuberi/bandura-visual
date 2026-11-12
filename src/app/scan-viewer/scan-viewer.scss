@@ -1,0 +1,84 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-left: 1px solid color-mix(in srgb, var(--bv-ink) 30%, transparent);
+  background: var(--bv-paper);
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 6px 8px;
+  font-size: 13px;
+  border-bottom: 1px solid color-mix(in srgb, var(--bv-ink) 20%, transparent);
+
+  strong {
+    margin-right: 4px;
+  }
+
+  .close {
+    margin-left: auto;
+  }
+}
+
+.scroller {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 8px 8px;
+}
+
+.empty,
+.note {
+  margin: 8px 0;
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+.page {
+  position: relative;
+  margin: 0 0 8px;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--bv-ink) 20%, transparent);
+
+  img,
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  img {
+    user-select: none;
+  }
+}
+
+// Boxes: invisible until hovered / chosen; strokes in screen px whatever the zoom.
+rect {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+
+  &:hover {
+    stroke: color-mix(in srgb, var(--bv-ink) 55%, transparent);
+  }
+
+  &.selected {
+    stroke: var(--bv-ink);
+  }
+
+  &.focus {
+    fill: color-mix(in srgb, var(--bv-next) 40%, transparent);
+    stroke: var(--bv-next);
+  }
+
+  &.sounding {
+    fill: color-mix(in srgb, var(--bv-now) 45%, transparent);
+    stroke: var(--bv-now);
+  }
+}

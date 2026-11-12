@@ -1,10 +1,26 @@
 :host {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'bar bar'
+    'stage scan'
+    'roll scan';
   height: 100vh;
 }
 
+.roll {
+  grid-area: roll;
+  min-width: 0;
+}
+
+.scan {
+  grid-area: scan;
+  width: clamp(320px, 36vw, 760px);
+}
+
 .toolbar {
+  grid-area: bar;
   display: flex;
   align-items: flex-start;
   gap: 20px;
@@ -20,6 +36,7 @@ h1 {
 }
 
 .stage {
+  grid-area: stage;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 280px;
   gap: 12px;

@@ -21,6 +21,13 @@
  *     grace     toggle: all selected are graces → normal notes of `duration` in place; else the non-graces become
  *               graces of their next main note (rules/grace-groups.ts makeGraces)
  *     string    `stringOverride` set (manual string for a note without one) / cleared (null)
+ *   repairs of Audiveris rhythm (M3b, repair/), each system by itself, growing it when needed (rules/system-bounds.ts
+ *   retimeInSystem) — they return their Score directly:
+ *     shift-rest  «Зсунути далі»: from the earliest selected note of each staff on, that staff moves by `by`; the note
+ *                 ending there absorbs it (repair/shift-rest.ts)
+ *     align       «Вирівняти з іншим станом»: the target staff re-timed to the reference staff by notehead x (scanBox);
+ *                 the systems of the selected notes or 'all'; reference 'auto' = the staff that fills the system
+ *                 (repair/align-staves.ts)
  *   then: systems grow to fit edited notes that now end past them, later notes shift (rules/system-bounds.ts
  *   growSystems: a system is as long as its longest staff); notes re-sorted in Score order.
  *
@@ -32,10 +39,13 @@ import type { Hand, Note, Part, Score } from '../model/score';
 import { spell } from '../model/spelling';
 import { groupIds, makeGraces, renumberGroups } from './rules/grace-groups';
 import { nextNoteId, staffFor, tupletFor, voiceFor } from './rules/note-values';
-import { clampShift, growSystems } from './rules/system-bounds';
+import { clampShift, growSystems, systemAt } from './rules/system-bounds';
+import { alignStaves, type AlignReference } from './repair/align-staves';
+import { shiftRest } from './repair/shift-rest';
 
 export { nextNoteId } from './rules/note-values';
 export { systemAt } from './rules/system-bounds';
+export { ALIGN_TOLERANCE, referenceStaff, type AlignReference } from './repair/align-staves';
 
 export type ScoreEdit =
   | { kind: 'add'; stringId: string; start: Fraction; duration: Fraction; hand?: Hand; /** default: next free */ id?: string }
@@ -44,7 +54,9 @@ export type ScoreEdit =
   | { kind: 'duration'; ids: readonly string[]; duration: Fraction }
   | { kind: 'hand'; ids: readonly string[]; hand: Hand | null }
   | { kind: 'grace'; ids: readonly string[]; /** length of graces turned back into notes */ duration: Fraction }
-  | { kind: 'string'; ids: readonly string[]; stringId: string | null };
+  | { kind: 'string'; ids: readonly string[]; stringId: string | null }
+  | { kind: 'shift-rest'; ids: readonly string[]; by: Fraction }
+  | { kind: 'align'; ids: readonly string[] | 'all'; reference: AlignReference };
 
 /** The edit as it will actually apply: the move's shift and string steps after clamping (for previews). */
 export function clampMove(score: Score, instrument: Instrument, ids: readonly string[], by: Fraction, strings: number) {
@@ -189,11 +201,38 @@ export function applyEdit(score: Score, edit: ScoreEdit, instrument: Instrument)
       });
       break;
     }
+
+    case 'shift-rest':
+      return sorted(shiftRest(score, edit.ids, edit.by), score);
+
+    case 'align': {
+      let out = score;
+      for (const [part, system] of alignTargets(score, edit.ids)) out = alignStaves(out, system, part, edit.reference) ?? out;
+      return sorted(out === score ? null : out, score);
+    }
   }
 
   if (notes.length === score.notes.length && notes.every((n, i) => n === score.notes[i])) return score;
   const grown = growSystems(before, { ...score, parts, notes }, touched);
   return { ...grown, notes: sortNotes(grown.notes, grown.parts) };
+}
+
+/** (bandura part, system index) pairs to align, later systems first (growing one shifts those after it). */
+function alignTargets(score: Score, ids: readonly string[] | 'all'): [string, number][] {
+  const bandura = new Set(score.parts.filter((p) => p.role === 'bandura').map((p) => p.id));
+  const pairs = new Map<string, [string, number]>();
+  const add = (part: string, system: number) => bandura.has(part) && pairs.set(`${part}|${system}`, [part, system]);
+  if (ids === 'all') for (const p of bandura) score.systems.forEach((_, i) => add(p, i));
+  else {
+    const set = new Set(ids);
+    for (const n of score.notes) if (set.has(n.id)) add(n.partId, score.systems.indexOf(systemAt(score.systems, n.start)));
+  }
+  return [...pairs.values()].sort((a, b) => b[1] - a[1]);
+}
+
+/** A repair's result in Score order; null = nothing changed (the same Score comes back). */
+function sorted(out: Score | null, score: Score): Score {
+  return out ? { ...out, notes: sortNotes(out.notes, out.parts) } : score;
 }
 
 /** The note on another string: that string's written pitch and spelling; a manual string no longer applies. */

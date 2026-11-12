@@ -20,6 +20,8 @@ export interface RawNote {
   tieStop: boolean;
   tuplet?: { actual: number; normal: number };
   lyric?: string;
+  /** Notehead on the scan (from SCAN_BOX_ATTR, OMR input only). */
+  scanBox?: { page: number; bbox: [number, number, number, number] };
 }
 
 export interface RawHandMark {
@@ -56,6 +58,12 @@ export interface RawScore {
   tempoBpm?: number;
   parts: RawPart[];
 }
+
+/**
+ * Not MusicXML: core/recognition marks a recognized note with its notehead on the scan,
+ * `<note bv-scan-box="page x y w h">` (page 1-based, pixels of the stored page image). Other readers ignore it.
+ */
+export const SCAN_BOX_ATTR = 'bv-scan-box';
 
 const STEP_SEMITONES: Record<Step, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 
@@ -253,6 +261,8 @@ function readPart(partEl: Element, onTempo: (bpm: number) => void) {
             tuplet: actual && normal && actual !== normal ? { actual, normal } : undefined,
             lyric: text(kid(el, 'lyric'), 'text') || undefined,
           };
+          const box = readScanBox(el.getAttribute(SCAN_BOX_ATTR));
+          if (box) note.scanBox = box;
 
           if (isGrace) {
             const list = pending.get(key) ?? [];
@@ -288,6 +298,12 @@ function noteDuration(el: Element, divisions: number): Fraction {
   if (!byDiv) return byType;
   const err = Math.abs(Fraction.toNumber(Fraction.sub(byType, byDiv)));
   return err <= 1 / divisions ? byType : byDiv;
+}
+
+function readScanBox(v: string | null): RawNote['scanBox'] {
+  const n = (v ?? '').trim().split(/\s+/).map(Number);
+  if (n.length !== 5 || n.some((x) => !Number.isFinite(x)) || n[3] <= 0 || n[4] <= 0) return undefined;
+  return { page: n[0], bbox: [n[1], n[2], n[3], n[4]] };
 }
 
 function readTempo(sound: Element | undefined, direction: Element | undefined, onTempo: (bpm: number) => void) {

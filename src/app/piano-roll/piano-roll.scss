@@ -44,3 +44,11 @@ canvas {
 .edit-bar .dim {
   opacity: 0.6;
 }
+
+.edit-bar .group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 10px;
+  border-left: 1px solid color-mix(in srgb, var(--bv-ink) 20%, transparent);
+}

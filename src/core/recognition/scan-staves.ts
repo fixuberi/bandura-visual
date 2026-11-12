@@ -9,11 +9,17 @@
  * Стан-джерело = (партія, номер стану в партії): Audiveris віддає або по партії на стан, або одну партію з <staves>2.
  * Нота чужого стану стає <forward> (щоб не зсунути курсор), чуже <direction> відкидається; після верхнього стану
  * бандури <backup> на початок такту і йде нижній.
+ * Рамки голівок на скані (M3b): note-boxes/ позначає ноти джерела атрибутом SCAN_BOX_ATTR до копіювання.
  */
+import { markNoteBoxes, readOmrSheet } from './note-boxes';
 
 export interface PageXml {
   /** Один документ на частину (Audiveris може розбити на mvt1, mvt2...); усі частини - та сама сторінка. */
   readonly parts: readonly string[];
+  /** Аркуш проєкту Audiveris (.omr → sheet#1.xml) цієї сторінки: звідти рамки голівок (note-boxes). */
+  readonly omrSheet?: string | null;
+  /** Розмір збереженого PNG сторінки (рамки масштабуються до нього, якщо Audiveris бачив інший). */
+  readonly image?: { readonly width: number; readonly height: number } | null;
 }
 
 export const BANDURA_PART_ID = 'P1';
@@ -27,6 +33,9 @@ export interface MergeResult {
   readonly droppedStaves: number;
   /** Чи є темп у лишених станах. */
   readonly hasTempo: boolean;
+  /** Нот із позицією в MusicXML / з них отримали рамку голівки (note-boxes). */
+  readonly placedNotes: number;
+  readonly boxedNotes: number;
 }
 
 interface StaffSource {
@@ -60,12 +69,21 @@ export function mergeScanStaves(pages: readonly PageXml[], title: string): Merge
   let hasTempo = false;
   let measureNo = 0;
 
+  let placedNotes = 0;
+  let boxedNotes = 0;
   pages.forEach((page, pageIdx) => {
+    const sheet = page.omrSheet ? readOmrSheet(page.omrSheet) : null;
+    let systemOffset = 0;
     page.parts.forEach((xml, chunkIdx) => {
       const doc = new DOMParser().parseFromString(xml, 'application/xml');
       if (doc.getElementsByTagName('parsererror').length) throw new Error('Audiveris повернув некоректний MusicXML');
       const root = doc.documentElement;
       if (root.tagName !== 'score-partwise') throw new Error(`Audiveris: несподіваний корінь <${root.tagName}>`);
+      // Рамки голівок - атрибутом на <note> джерела; StaffReader копіює ноти разом із ним.
+      const boxes = markNoteBoxes(doc, sheet, { page: pageIdx + 1, systemOffset, image: page.image ?? undefined });
+      systemOffset += boxes.systems;
+      placedNotes += boxes.notes;
+      boxedNotes += boxes.boxed;
 
       const all: StaffSource[] = kids(root, 'part').flatMap((part) => {
         const n = Math.max(1, numOf(kid(kids(part, 'measure')[0], 'attributes'), 'staves') ?? 1);
@@ -107,7 +125,7 @@ export function mergeScanStaves(pages: readonly PageXml[], title: string): Merge
     });
   });
 
-  return { xml: new XMLSerializer().serializeToString(out), voiceStaves, droppedStaves: dropped, hasTempo };
+  return { xml: new XMLSerializer().serializeToString(out), voiceStaves, droppedStaves: dropped, hasTempo, placedNotes, boxedNotes };
 }
 
 /** Розрив системи всередині сторінки: за будь-яким із лишених станів (голос теж). */

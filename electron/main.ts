@@ -278,11 +278,18 @@ async function runSmoke(win: BrowserWindow): Promise<void> {
         else if (started) {
           await new Promise((r) => setTimeout(r, 1500)); // library save after load
           const late = document.querySelector('.error');
-          return late ? { error: late.textContent } : { name: document.querySelector('.name')?.textContent };
+          if (late) return { error: late.textContent };
+          // M3b: open the «Скан» panel and count its pages and note boxes (data check, not a UI check).
+          const toggle = [...document.querySelectorAll('label')].find((l) => l.textContent.trim() === 'Скан')?.querySelector('input');
+          if (toggle && !toggle.checked) toggle.click();
+          await new Promise((r) => setTimeout(r, 2000));
+          const viewer = document.querySelector('app-scan-viewer');
+          const panel = viewer ? { pages: viewer.querySelectorAll('img').length, boxes: viewer.querySelectorAll('rect').length } : null;
+          return { name: document.querySelector('.name')?.textContent, panel };
         }
       }
       return { error: 'timeout' };
-    })()`)) as { name?: string; error?: string };
+    })()`)) as { name?: string; error?: string; panel?: unknown };
     checks['scan'] = { ...scan, totalSeconds: Math.round((Date.now() - t0) / 100) / 10 };
     if (scan.error) problems.push('scan: ' + scan.error);
   }

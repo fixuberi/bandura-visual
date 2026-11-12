@@ -69,3 +69,34 @@ export function growSystems(before: ReadonlyMap<string, Note>, score: Score, tou
   const timeSigs = score.timeSigs?.map((t) => ({ ...t, start: Fraction.add(t.start, shiftAt(t.start)) }));
   return { ...score, systems, notes, ...(timeSigs ? { timeSigs } : {}) };
 }
+
+/** New start / duration for some notes of one system (repair/: «зсунути далі», «вирівняти стани»). */
+export type Retime = ReadonlyMap<string, { start: Fraction; duration: Fraction }>;
+
+/**
+ * Applies `retime` to notes of system `index` and keeps every note in its own system: the system grows by what the
+ * retimed notes now stick out past its end (D18: a system is as long as its longest staff, never shrinks), and all
+ * later systems and notes (start at or past the old end) shift by that growth. Tuplet marks follow new durations.
+ */
+export function retimeInSystem(score: Score, index: number, retime: Retime, tuplet: (d: Fraction, cur: Note['tuplet']) => Note['tuplet']): Score {
+  const sys = score.systems[index];
+  let growth = Fraction.ZERO;
+  for (const r of retime.values()) growth = Fraction.max(growth, Fraction.sub(Fraction.add(r.start, r.duration), sys.end));
+  const later = (t: Fraction) => Fraction.cmp(t, sys.end) >= 0;
+  const notes = score.notes.map((n) => {
+    const r = retime.get(n.id);
+    if (r) {
+      if (Fraction.eq(r.start, n.start) && Fraction.eq(r.duration, n.duration)) return n;
+      const { tuplet: old, ...rest } = n;
+      const t = n.grace ? old : tuplet(r.duration, old);
+      return { ...rest, start: r.start, duration: r.duration, ...(t ? { tuplet: t } : {}) };
+    }
+    return growth.n > 0 && later(n.start) ? { ...n, start: Fraction.add(n.start, growth) } : n;
+  });
+  if (growth.n <= 0) return { ...score, notes };
+  const systems = score.systems.map((s, i) =>
+    i < index ? s : i === index ? { ...s, end: Fraction.add(s.end, growth) } : { ...s, start: Fraction.add(s.start, growth), end: Fraction.add(s.end, growth) },
+  );
+  const timeSigs = score.timeSigs?.map((t) => (later(t.start) ? { ...t, start: Fraction.add(t.start, growth) } : t));
+  return { ...score, systems, notes, ...(timeSigs ? { timeSigs } : {}) };
+}

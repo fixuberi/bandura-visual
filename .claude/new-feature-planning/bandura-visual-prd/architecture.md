@@ -1,6 +1,6 @@
-# Архітектура — Bandura Visual (v0.6)
+# Архітектура — Bandura Visual (v0.7)
 
-Статус: **approved** (v0.3 — десктоп на Electron, Q1) · v0.4 — запис гри → ноти (F15): рішення Q13 approved, деталі реалізації **proposed** до S3 · 2026-11-09 · v0.5 — доріжка голосу (F16, Q14): **proposed** · 2026-11-12 · v0.6 — редагування на piano-roll (M3a, D16/D18): **proposed** · 2026-11-12 · Основа: [prd.md](prd.md) (approved) · Враховано: [critic-objections.md](critic-objections.md) через [objections-plan.md](objections-plan.md)
+Статус: **approved** (v0.3 — десктоп на Electron, Q1) · v0.4 — запис гри → ноти (F15): рішення Q13 approved, деталі реалізації **proposed** до S3 · 2026-11-09 · v0.5 — доріжка голосу (F16, Q14): **proposed** · 2026-11-12 · v0.6 — редагування на piano-roll (M3a, D16/D18): **proposed** · 2026-11-12 · v0.7 — зв'язок зі сканом і ремонт ритму (M3b, D19/D20): **proposed** · 2026-11-12 · Основа: [prd.md](prd.md) (approved) · Враховано: [critic-objections.md](critic-objections.md) через [objections-plan.md](objections-plan.md)
 
 ## 1. Перевірка PRD на здійсненність
 
@@ -22,20 +22,20 @@
 
 - **renderer** — Angular (`src/app/`) + ядро на чистому TypeScript (`src/core/`). Web Audio і підсвітка працюють тут.
 - **main** (`electron/`) — вікно, файли, запуск рушіїв розпізнавання як дочірніх процесів. Renderer говорить із main лише через вузький API у preload (`contextIsolation`, без Node у renderer).
-- **рушії** (`engines/`) — Python (homr / oemer, згодом Demucs + Basic Pitch) і Java (Audiveris). Вхід — файли сторінок, вихід — MusicXML + координати нот (JSON).
+- **рушії** (`engines/`) — Python (homr / oemer, згодом Demucs + Basic Pitch) і Java (Audiveris). Вхід — файли сторінок, вихід — MusicXML + проєкт Audiveris `.omr` (межі голівок, D19).
 
 Кожен модуль — глибокий: мала поверхня, багато поведінки всередині.
 
 | Модуль | Питання | Публічна поверхня |
 |---|---|---|
 | `core/instrument/` | Які струни є і яка струна грає цю ноту / частоту? | `Instrument`, `mapPitch(midi)`, `mapFrequency(hz)` |
-| `core/score/` | Що таке композиція і звідки вона береться? | `Score`, `importMusicXml`, `importMidi`, `exportMusicXml`, `exportMidi`; правки — `core/score/edit`: `applyEdit(score, edit, instrument) → Score` |
+| `core/score/` | Що таке композиція і звідки вона береться? | `Score`, `importMusicXml`, `importMidi`, `exportMusicXml`, `exportMidi`; правки — `core/score/edit`: `applyEdit(score, edit, instrument) → Score` (і ремонт ритму OMR: `shift-rest`, `align`, M3b) |
 | `core/timeline/` | Коли і яку струну защипнути? | `buildTimeline(score, instrument) → Timeline` (струни бандури + `melody` — ноти голосу без струн); назад для редактора — `snapSeconds` (секунда → точка сітки системи) |
 | `core/playback/` | Як звучить і як іде час? | `Transport` (play/pause/seek/tempo/loop, `now()`); синтез і планування — в AudioWorklet; F16: голос сопілкою, `setVoiceEnabled(on)`; F15: доріжка запису поруч із синтезом (`setReference(audio)`, мікс запис / синтез / разом) |
-| `core/recognition/` | Як отримати ноти зі скану / аудіо? | `recognizeScan(pages) → {musicXml, noteBoxes}[]` — клієнт до preload-API; `transcribeRecording(pcm, instrument) → Score` (F15, метод за S3); `transcribeAudio` — v1 |
+| `core/recognition/` | Як отримати ноти зі скану / аудіо? | `scoreFromScan(pages: {musicXml, omrSheet, image}[]) → Score` з `Note.scanBox` (note-boxes/; сам Audiveris — у main, preload `recognizeScan`); `transcribeRecording(pcm, instrument) → Score` (F15, метод за S3); `transcribeAudio` — v1 |
 | `core/recording/` | Як записати гру? | `startRecording(device) → {level, stop(): Recording}`; Recording = PCM + sampleRate → WAV у локальну теку (через preload) |
 | `electron/` | Як застосунок живе на комп'ютері? | main-процес: вікно, preload-API (`recognizeScan`, діалоги файлів), запуск рушіїв, прогрес |
-| `engines/` | Який рушій розпізнає і як його запустити? | CLI кожного рушія: `pages → musicxml + boxes.json`; вибір рушія — за S1 |
+| `engines/` | Який рушій розпізнає і як його запустити? | Audiveris CLI: сторінка → MusicXML + `.omr` (main дістає `sheet#1.xml`); вибір рушія — за S1 / M0.3 |
 | `core/library/` | Де лежать композиції і як вони не губляться? | `openLibrary() → Library`: list / get / create / save / snapshot / history / restoreVersion / rename / кошик / purge / pages; локально на Dexie (M2b-L), синхронізація (M2b) — всередині поверх тих самих полів |
 | `app/` (Angular) | Що бачить користувач? | `BanduraView`, `PianoRoll` (перегляд і редагування), `ScanViewer`, екрани імпорту |
 
@@ -137,6 +137,8 @@ classDiagram
 - **Ліги** зливаються при імпорті в одну ноту (O9). **Повтори й вольти** розгортаються при імпорті — Score лінійний (O15).
 - **Форшлаги** (O10): k-й із n у групі звучить за (n−k)·Δ до основної ноти, Δ = min(60 мс, проміжок до попередньої / n); основна — на долі.
 - **Правки (M3a, D16/D18):** чисті функції Score → Score; час — дроби на сітці системи (від її початку); зсув — у межах своєї системи; подовження ноти за край системи подовжує систему й зсуває наступні (система = найдовший стан); нова струна → її записана висота, `stringOverride` знімається; undo — стек цілих Score у app. *(proposed)*
+- **Рамки нот (M3b, D19):** `scanBox` = сторінка + межі голівки в пікселях збереженого PNG. Звідки: голівки й межі — з `.omr` Audiveris; яка голівка чия — стан (система → партія → стан), позиція на стані (висота + ключ) і x із MusicXML (default-x). Ліга — рамка першої голівки. *(proposed)*
+- **Ремонт ритму OMR (M3b, D20):** «Зсунути далі» — стан від ноти на крок сітки, попередня нота забирає різницю; «Вирівняти з іншим станом» — голівки одна над одною → той самий старт, між ними тривалості зберігаються. Обидва — правки `applyEdit` у межах системи (росте за D18). Після імпорту скану вирівнюються всі системи (правка з undo). *(proposed)*
 - **Дублікати:** `buildTimeline` зливає однакові (струна, tOn) і обрізає tOff попередньої події на тій самій струні (O9).
 - **Голос** (`role: voice`, F16) іде в `Timeline.melody`: без струн, без `missing`, ті самі секунди й системи. Звучить сопілкою (синтез у тому ж AudioWorklet) у строї бандури (D14: записана нота → найближча струна + решта півтонів); вимикається без перебудови Timeline. Скан: верхній стан системи з трьох — голос, два нижні — бандура. *(proposed)*
 - **Запис гри (F15) — у вільному часі** (Q13b): `source: recording`, темп 60 (1 чверть = 1 с), старти — секунди з точністю до мс, без тактів і систем. Темп 25–150% і луп працюють; метроном вимкнено. *(proposed)*
@@ -178,10 +180,10 @@ sequenceDiagram
   UI->>U: обрізка 4 кутами, порядок сторінок
   UI->>U: попередження, якщо між лініями < ~15 px
   UI->>U: мініатюри систем — підтвердити ролі станів (пара під дужкою = бандура)
-  UI->>R: сторінки з замаскованим станом голосу
-  R-->>UI: MusicXML + noteBoxes (нота → page, bbox) на сторінку
+  UI->>R: сторінки (зменшені до ≈ 8,5 Мпікс; голос не маскується, D13)
+  R-->>UI: MusicXML + аркуш .omr (межі голівок) + PNG на сторінку
   UI->>P: злиття по системах → Score, темп від користувача
-  P->>P: вирівнювання станів у системі (x-координати голівок)
+  P->>P: рамки нот (scanBox) → вирівнювання станів у системі за x голівок (D20, правка з undo)
   UI->>E: Score + скани
   U->>E: правка (клік по ноті ↔ підсвітка на скані), руки, форшлаги
   opt складний ритм

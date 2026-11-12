@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import type { Hand, Score } from '../../core/score';
-import { applyEdit, type ScoreEdit } from '../../core/score/edit';
+import { Fraction, type Hand, type Score } from '../../core/score';
+import { applyEdit, type AlignReference, type ScoreEdit } from '../../core/score/edit';
 import { LibrarySession } from '../library/library-session';
 import { PlayerSession } from '../session/player-session';
 import { DEFAULT_GRID, type GridOption } from './grid';
@@ -25,6 +25,9 @@ const NONE: ReadonlySet<string> = new Set();
  * Who calls it: the piano-roll (pointer gestures → piano-roll/edit/, keys → keyboard.ts) and the «поза строєм»
  * panel (manual string). «Редагувати» (`editing`) only changes what pointer and plain keys do; undo works always.
  * Only bandura notes are offered for editing; the voice part is not editable in M3a.
+ * Rhythm repairs (M3b, core/score/edit/repair): «Зсунути далі» (`shiftRest`, ± one grid step from the selection on)
+ * and «Вирівняти з іншим станом» (`align` by notehead x on the scan; the selection's systems or all; reference staff
+ * `alignReference`). The scan panel (app/scan-viewer) selects notes here too.
  */
 @Injectable({ providedIn: 'root' })
 export class EditSession {
@@ -34,6 +37,8 @@ export class EditSession {
 
   readonly editing = signal(false);
   readonly grid = signal<GridOption>(DEFAULT_GRID);
+  /** Which staff keeps its rhythm in «Вирівняти з іншим станом». */
+  readonly alignReference = signal<AlignReference>('auto');
 
   /** The Score history and selection belong to. */
   private readonly own = signal<Score | null>(null);
@@ -119,6 +124,19 @@ export class EditSession {
     return ids.length > 0 && this.apply({ kind: 'grace', ids, duration: this.grid().step });
   }
 
+  /** «Зсунути далі»: the selection's staves from their earliest selected note on, one grid step later (+1) / earlier (−1). */
+  shiftRest(direction: 1 | -1): boolean {
+    const ids = [...this.selection()];
+    const by = Fraction.mul(this.grid().step, Fraction.of(direction));
+    return ids.length > 0 && this.apply({ kind: 'shift-rest', ids, by });
+  }
+
+  /** «Вирівняти з іншим станом»: the systems of the selection, or every system (`all`). */
+  align(all = false): boolean {
+    const ids = all ? 'all' : [...this.selection()];
+    return (all || ids.length > 0) && this.apply({ kind: 'align', ids, reference: this.alignReference() });
+  }
+
   /** Manual string for a note without one (null = back to «поза строєм»). */
   setString(noteId: string, stringId: string | null): boolean {
     return this.apply({ kind: 'string', ids: [noteId], stringId });
@@ -141,6 +159,12 @@ export class EditSession {
         return this.setHand(null);
       case 'grace':
         return this.toggleGrace();
+      case 'shift-earlier':
+        return this.shiftRest(-1);
+      case 'shift-later':
+        return this.shiftRest(1);
+      case 'align':
+        return this.align();
       case 'clear-selection': {
         const had = this.selection().size > 0;
         this.clearSelection();
