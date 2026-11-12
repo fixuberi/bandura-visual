@@ -1,7 +1,7 @@
-<div class="frame">
+<div class="frame" [style.height.px]="frameHeight()">
   <canvas
     #canvas
-    aria-label="Нотна стрічка по струнах"
+    aria-label="Нотна стрічка по струнах і доріжка голосу"
     (pointerdown)="pointerDown($event)"
     (pointermove)="pointerMove($event)"
     (pointerup)="pointerUp($event)"

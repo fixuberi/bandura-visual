@@ -82,6 +82,14 @@ export class PlayerSession {
     this.transport.setMetronome(on);
   }
 
+  setVoice(on: boolean): void {
+    this.transport.setVoiceEnabled(on);
+  }
+
+  setVoiceVolume(v: number): void {
+    this.transport.setVoiceVolume(v);
+  }
+
   setLatencyCalibration(ms: number): void {
     this.transport.setLatencyCalibration(ms);
   }

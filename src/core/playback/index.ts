@@ -11,6 +11,7 @@
  *     new Segment {t0 = now + 30 ms, p0, rate, loop}            windowBlock → plucks/damps/voice on-off/
  *     ├─ TimeMap.push (for now())                                 clicks/wrap/end at exact frame offsets → render
  *   setVoiceEnabled ── voice {on} ───────────────────────►    off: ignore onsets, fade sounding notes
+ *   setVoiceVolume  ── voiceVolume {v} ──────────────────►    sopilka gain 0–1.5, smoothed ~10 ms
  *     └─ ── segment {gen, …} ───────────────────────────────►  activates the segment on frame round(t0·sr)
  *   state → stopped  ◄──────────────────── ended {gen, t} ──  position reached the end (no loop)
  *
@@ -73,6 +74,7 @@ export function createTransport(): Transport {
     loop: null,
     metronome: false,
     voice: true,
+    voiceVolume: 1,
     latencyCalibrationMs: 0,
   };
   const listeners = new Set<(s: PlaybackState) => void>();
@@ -145,6 +147,7 @@ export function createTransport(): Transport {
       if (load) post({ type: 'load', ...load });
       post({ type: 'metronome', on: state.metronome });
       post({ type: 'voice', on: state.voice });
+      post({ type: 'voiceVolume', volume: state.voiceVolume });
       rest(state.position, false);
     });
     return ready;
@@ -221,6 +224,12 @@ export function createTransport(): Transport {
     setVoiceEnabled(on: boolean) {
       post({ type: 'voice', on });
       setState({ voice: on });
+    },
+
+    setVoiceVolume(v: number) {
+      const volume = Number.isFinite(v) ? Math.min(1.5, Math.max(0, v)) : 1;
+      post({ type: 'voiceVolume', volume });
+      setState({ voiceVolume: volume });
     },
 
     setLatencyCalibration(ms: number) {

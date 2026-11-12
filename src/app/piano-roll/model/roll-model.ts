@@ -1,6 +1,7 @@
 import type { Instrument, StringGroup } from '../../../core/instrument';
 import { Fraction, type Hand, type Score } from '../../../core/score';
 import type { Timeline } from '../../../core/timeline';
+import { buildVoiceLane, type VoiceLane } from './voice-lane';
 
 export const MISSING_ROW_LABEL = 'поза строєм';
 
@@ -29,6 +30,8 @@ export interface RollModel {
   longest: number;
   duration: number;
   systemTimes: number[];
+  /** Voice part (F16) for the lane above the rows; null when the score has none. */
+  voice: VoiceLane | null;
 }
 
 export function buildRollModel(instrument: Instrument, piece: { score: Score; timeline: Timeline } | null): RollModel {
@@ -37,7 +40,7 @@ export function buildRollModel(instrument: Instrument, piece: { score: Score; ti
     ...strings.map((s): RollRow => ({ label: `${s.order} ${s.name}`, kind: s.group })),
     { label: MISSING_ROW_LABEL, kind: 'missing' },
   ];
-  if (!piece) return { rows, notes: [], longest: 0, duration: 0, systemTimes: [] };
+  if (!piece) return { rows, notes: [], longest: 0, duration: 0, systemTimes: [], voice: null };
 
   const { score, timeline } = piece;
   const rowOf = new Map(strings.map((s, i) => [s.id, i]));
@@ -61,11 +64,13 @@ export function buildRollModel(instrument: Instrument, piece: { score: Score; ti
     }),
   ].sort((a, b) => a.t0 - b.t0);
 
+  const voice = buildVoiceLane(timeline.melody);
   return {
     rows,
     notes,
     longest: notes.reduce((m, n) => Math.max(m, n.t1 - n.t0), 0),
-    duration: notes.reduce((d, n) => Math.max(d, n.t1), timeline.duration),
+    duration: Math.max(notes.reduce((d, n) => Math.max(d, n.t1), timeline.duration), voice?.duration ?? 0),
     systemTimes: timeline.systemTimes,
+    voice,
   };
 }

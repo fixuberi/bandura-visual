@@ -3,7 +3,8 @@ import { fixture } from '../../core/fixtures/load';
 import { importMusicXml } from '../../core/score';
 import { buildTimeline } from '../../core/timeline';
 import { MISSING_ROW_LABEL, buildRollModel } from './model/roll-model';
-import { followWindow, tickStep, timeOf, xOf } from './view/time-window';
+import { buildVoiceLane, pitchY } from './model/voice-lane';
+import { followWindow, firstVisible, tickStep, timeOf, xOf } from './view/time-window';
 
 describe('roll model', () => {
   it('has a row per string, treble on top, and «поза строєм» last', () => {
@@ -52,5 +53,40 @@ describe('time window', () => {
   it('keeps ruler ticks at least 60 px apart', () => {
     expect(tickStep(100)).toBe(1);
     expect(tickStep(20)).toBe(5);
+  });
+});
+
+describe('voice lane', () => {
+  const ev = (tOn: number, tOff: number, pitchMidi: number) => ({ noteId: `n${tOn}`, pitchMidi, tOn, tOff });
+
+  it('is absent without a melody (chords demo)', () => {
+    const score = importMusicXml(fixture('musicxml/grace-and-tuplets.musicxml'));
+    const timeline = buildTimeline(score, myBandura);
+    expect(timeline.melody.length).toBe(0);
+    expect(buildRollModel(myBandura, { score, timeline }).voice).toBeNull();
+    expect(buildVoiceLane([])).toBeNull();
+  });
+
+  it('axis spans the melody range ± 1 semitone, at least a fifth wide', () => {
+    const lane = buildVoiceLane([ev(0, 1, 60), ev(1, 2, 72)])!;
+    expect([lane.lowMidi, lane.highMidi]).toEqual([59, 73]);
+    const narrow = buildVoiceLane([ev(0, 1, 60)])!;
+    expect(narrow.highMidi - narrow.lowMidi).toBeGreaterThanOrEqual(7);
+    expect(pitchY(lane, 73, 10, 56)).toBeLessThan(pitchY(lane, 59, 10, 56));
+  });
+
+  it('is built from the demo score, sorted, and extends the roll duration', () => {
+    const score = importMusicXml(fixture('musicxml/voice-and-bandura.musicxml'));
+    const timeline = buildTimeline(score, myBandura);
+    const model = buildRollModel(myBandura, { score, timeline });
+    expect(model.voice!.notes.length).toBe(timeline.melody.length);
+    expect(model.duration).toBeGreaterThanOrEqual(model.voice!.duration);
+  });
+
+  it('shares the visible-window search with the rows', () => {
+    const items = [{ t0: 0 }, { t0: 5 }, { t0: 9 }];
+    expect(firstVisible(items, 1, 6)).toBe(1);
+    expect(firstVisible(items, 4, 6)).toBe(1);
+    expect(firstVisible(items, 0, 100)).toBe(3);
   });
 });

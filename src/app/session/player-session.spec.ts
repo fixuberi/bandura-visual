@@ -38,6 +38,26 @@ describe('PlayerSession', () => {
     expect(session.playing()).toBe(false);
   });
 
+  it('wires the voice toggle to the Transport', () => {
+    loadDemo();
+    expect(session.playback().voice).toBe(true);
+    session.setVoice(false);
+    expect(session.playback().voice).toBe(false);
+    session.setVoice(true);
+    expect(transport.state().voice).toBe(true);
+  });
+
+  it('wires the voice volume to the Transport (clamped, independent of the toggle)', () => {
+    loadDemo();
+    expect(session.playback().voiceVolume).toBe(1);
+    session.setVoiceVolume(0.5);
+    expect(transport.state().voiceVolume).toBe(0.5);
+    session.setVoice(false);
+    expect(session.playback().voiceVolume).toBe(0.5);
+    session.setVoiceVolume(9);
+    expect(session.playback().voiceVolume).toBe(1.5);
+  });
+
   it('selects, toggles and clears the loop', () => {
     loadDemo();
     session.selectLoop({ from: 2, to: 1 });

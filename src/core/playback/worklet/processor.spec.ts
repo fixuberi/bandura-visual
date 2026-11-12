@@ -264,6 +264,50 @@ describe('worklet processor (built source in a fake scope)', () => {
     }
   });
 
+  it('voice volume: scales the sopilka proportionally (0 silent, 0.5 half), clamps, survives off/on', () => {
+    const run = (volume: number | null, toggle = false) => {
+      const w = bootWorklet();
+      w.send({ type: 'load', hz, table: sung([[0, 1.9, 440]], 2), beatPeriod: 0 });
+      if (volume !== null) w.send({ type: 'voiceVolume', volume });
+      w.send(play);
+      if (!toggle) return w.render(1);
+      const a = w.render(0.5);
+      w.send({ type: 'voice', on: false });
+      w.send({ type: 'voice', on: true });
+      w.send({ type: 'segment', gen: 2, t0: 0.5, p0: 0, rate: 1, loopFrom: 0, loopTo: 0, damp: true });
+      const b = w.render(0.5);
+      const out = new Float32Array(a.length + b.length);
+      out.set(a);
+      out.set(b, a.length);
+      return out;
+    };
+    const full = rms(run(null), 0.5, 1);
+    expect(peak(run(0))).toBe(0);
+    expect(rms(run(0.5), 0.5, 1) / full).toBeGreaterThan(0.49);
+    expect(rms(run(0.5), 0.5, 1) / full).toBeLessThan(0.51);
+    expect(rms(run(1.5), 0.5, 1) / full).toBeGreaterThan(1.49);
+    expect(rms(run(1.5), 0.5, 1) / full).toBeLessThan(1.51);
+    expect(rms(run(9), 0.5, 1) / full).toBeLessThan(1.51); // clamped
+    expect(peak(run(-3))).toBe(0);
+    expect(rms(run(0.5, true), 0.7, 1) / full).toBeGreaterThan(0.45); // chosen volume restored after off/on + seek
+  });
+
+  it('voice volume: a change mid-note is smoothed (no click)', () => {
+    const w = bootWorklet();
+    w.send({ type: 'load', hz, table: sung([[0, 1.9, 440]], 2), beatPeriod: 0 });
+    w.send(play);
+    const a = w.render(0.5);
+    w.send({ type: 'voiceVolume', volume: 0 });
+    const b = w.render(0.5);
+    const step = (x: Float32Array, from: number, to: number) => {
+      let m = 0;
+      for (let i = Math.round(from * SR) + 1; i < Math.round(to * SR); i++) m = Math.max(m, Math.abs(x[i] - x[i - 1]));
+      return m;
+    };
+    expect(step(b, 0, 0.5)).toBeLessThan(step(a, 0.3, 0.5) * 1.2); // no jump beyond the tone's own slope
+    expect(rms(b, 0.2, 0.5)).toBeLessThan(rms(a, 0.3, 0.5) * 0.01); // settles to silence
+  });
+
   it('voice level: clear but under the bandura; dense chords + voice stay far from clipping', () => {
     const pluck = bootWorklet();
     pluck.send({ type: 'load', hz, table: table([0], 2), beatPeriod: 0 }); // string 7, 244 Hz
@@ -293,5 +337,22 @@ describe('worklet processor (built source in a fake scope)', () => {
     });
     both.send(play);
     expect(peak(both.render(1.5))).toBeLessThan(0.6);
+
+    const loud = bootWorklet(); // the same chord with the voice at 150%
+    loud.send({
+      type: 'load',
+      hz,
+      table: {
+        ...sung([[0, 1.5, 488], [0.25, 1.5, 435]], 2),
+        on: Float64Array.from(chord, () => 0),
+        string: Int32Array.from(chord),
+        offT: Float64Array.from(chord, () => 1),
+        offIdx: Int32Array.from(chord),
+      },
+      beatPeriod: 0,
+    });
+    loud.send({ type: 'voiceVolume', volume: 1.5 });
+    loud.send(play);
+    expect(peak(loud.render(1.5))).toBeLessThan(0.6);
   });
 });

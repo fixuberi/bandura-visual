@@ -30,3 +30,16 @@ export function timeOf(w: TimeWindow, x: number): number {
 export function tickStep(pxPerSec: number): number {
   return [0.25, 0.5, 1, 2, 5, 10, 15, 30, 60, 120].find((s) => s * pxPerSec >= 60) ?? 300;
 }
+
+/** Index of the first item that can still be visible from `start`; items sorted by t0, `longest` = longest t1 - t0. */
+export function firstVisible(items: readonly { t0: number }[], longest: number, start: number): number {
+  const t = start - longest;
+  let lo = 0;
+  let hi = items.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (items[mid].t0 < t) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}

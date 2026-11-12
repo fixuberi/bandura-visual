@@ -13,10 +13,12 @@ import type { LoopRange } from '../../core/playback/contract';
 import { PlayerSession } from '../session/player-session';
 import { FrameClock } from '../transport/frame-clock';
 import { buildRollModel } from './model/roll-model';
-import { GUTTER_W, drawRoll } from './render/draw-roll';
+import { GUTTER_W, VOICE_LANE_H, drawRoll } from './render/draw-roll';
 import { readRollColors, type RollColors } from './render/roll-colors';
 import { followWindow, timeOf, type TimeWindow } from './view/time-window';
 
+/** Frame height without the voice lane: the rows never shrink when the lane appears. */
+const FRAME_H = 320;
 const DEFAULT_PX_PER_SEC = 90;
 const ZOOM_LIMITS = [15, 600] as const;
 /** Pointer travel (px) that turns a click into a loop drag. */
@@ -27,10 +29,14 @@ const MIN_LOOP_S = 0.05;
 /**
  * Piano roll under the bandura (F8): one row per string + «поза строєм», playhead following `now()`.
  * Click → seek; drag → loop range (O1: no bars); wheel → zoom.
+ * Voice lane (F16): when the score has a melody, a narrow strip between ruler and rows with its own pitch axis,
+ * drawn in the SAME canvas with the same TimeWindow — so scroll, zoom, playhead, loop and pointer drag are identical
+ * to the rows by construction (a drag on the lane selects a loop just like on the rows). Dimmed when voice is off.
  *
  * - model/roll-model.ts — Timeline + missing notes → rows and notes in seconds (pure).
  * - view/time-window.ts — which seconds are visible, x ↔ time (pure).
- * - render/draw-roll.ts — paints one frame on the canvas.
+ * - model/voice-lane.ts — melody → lane notes + pitch axis (pure).
+ * - render/draw-roll.ts — paints one frame on the canvas; render/draw-voice.ts — the lane's notes.
  * This component wires them: repaints from the FrameClock only when time or data changed (O14).
  */
 @Component({
@@ -43,6 +49,7 @@ export class PianoRoll {
   protected readonly session = inject(PlayerSession);
   private readonly canvasRef = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   private readonly model = computed(() => buildRollModel(this.session.instrument, this.session.piece()));
+  protected readonly frameHeight = computed(() => FRAME_H + (this.model().voice ? VOICE_LANE_H : 0));
 
   private pxPerSec = DEFAULT_PX_PER_SEC;
   private size = { width: 0, height: 0 };
@@ -59,6 +66,7 @@ export class PianoRoll {
       this.model();
       this.session.loopRange();
       this.session.loopOn();
+      this.session.playback().voice;
       this.dirty = true;
     });
 
@@ -144,6 +152,7 @@ export class PianoRoll {
       loop: this.session.loopRange(),
       loopOn: this.session.loopOn(),
       draft: this.draft,
+      voiceOn: this.session.playback().voice,
       colors: this.colors,
       width,
       height,

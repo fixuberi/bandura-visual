@@ -1,12 +1,14 @@
 import type { LoopRange } from '../../../core/playback/contract';
 import { formatTime } from '../../text/format-time';
 import type { RollModel, RollNote } from '../model/roll-model';
-import { tickStep, timeOf, xOf, type TimeWindow } from '../view/time-window';
+import { firstVisible, tickStep, timeOf, xOf, type TimeWindow } from '../view/time-window';
 import type { RollColors } from './roll-colors';
+import { drawVoiceLane } from './draw-voice';
 
 /** Layout constants, CSS px. */
 export const RULER_H = 18;
 export const GUTTER_W = 76;
+export const VOICE_LANE_H = 56;
 const FONT = '11px "Segoe UI", system-ui, sans-serif';
 
 export interface RollFrame {
@@ -18,18 +20,26 @@ export interface RollFrame {
   /** Loop being dragged right now. */
   draft: LoopRange | null;
   colors: RollColors;
+  /** Voice part audible (lane is dimmed when off). */
+  voiceOn: boolean;
   width: number;
   height: number;
 }
 
+/** Height of the voice lane between the ruler and the rows; 0 when the score has no melody. */
+export function laneHeight(model: RollModel): number {
+  return model.voice ? VOICE_LANE_H : 0;
+}
+
 export function rowHeight(model: RollModel, height: number): number {
-  return (height - RULER_H) / model.rows.length;
+  return (height - RULER_H - laneHeight(model)) / model.rows.length;
 }
 
 /** One full repaint. Cheap: only notes inside the window are visited. */
 export function drawRoll(ctx: CanvasRenderingContext2D, f: RollFrame): void {
   const { model, win, colors: c, width, height } = f;
   const rowH = rowHeight(model, height);
+  const rowsTop = RULER_H + laneHeight(model);
 
   ctx.globalAlpha = 1;
   ctx.setLineDash([]);
@@ -40,7 +50,7 @@ export function drawRoll(ctx: CanvasRenderingContext2D, f: RollFrame): void {
 
   // Row bands: groups alternate a faint shade; the «поза строєм» row is tinted.
   model.rows.forEach((row, i) => {
-    const y = RULER_H + i * rowH;
+    const y = rowsTop + i * rowH;
     if (row.kind === 'missing') fillAlpha(ctx, c.missing, 0.08, 0, y, width, rowH);
     else if (row.kind !== 'prystrunky') fillAlpha(ctx, c.ink, 0.045, 0, y, width, rowH);
     if (i > 0 && row.kind !== model.rows[i - 1].kind) line(ctx, c.ink, 0.35, 0, y, width, y);
@@ -48,6 +58,12 @@ export function drawRoll(ctx: CanvasRenderingContext2D, f: RollFrame): void {
     ctx.fillStyle = row.kind === 'missing' ? c.missing : c.ink;
     ctx.fillText(row.label, 6, y + rowH / 2, GUTTER_W - 10);
   });
+
+  if (model.voice) {
+    ctx.fillStyle = c.voice;
+    ctx.fillText('голос', 6, RULER_H + VOICE_LANE_H / 2, GUTTER_W - 10);
+    ctx.globalAlpha = 1;
+  }
 
   ctx.save();
   ctx.beginPath();
@@ -59,7 +75,8 @@ export function drawRoll(ctx: CanvasRenderingContext2D, f: RollFrame): void {
     if (t > 0) line(ctx, c.ink, 0.25, xOf(win, t), RULER_H, xOf(win, t), height, [4, 4]);
   }
   drawLoop(ctx, f);
-  drawNotes(ctx, f, rowH);
+  drawNotes(ctx, f, rowH, rowsTop);
+  drawVoiceLane(ctx, f, RULER_H, VOICE_LANE_H);
 
   const x = xOf(win, f.now);
   line(ctx, c.now, 1, x, 0, x, height);
@@ -96,14 +113,14 @@ function drawLoop(ctx: CanvasRenderingContext2D, { win, loop, loopOn, draft, col
   line(ctx, c.loop, on ? 0.9 : 0.5, x1, 0, x1, height, dash);
 }
 
-function drawNotes(ctx: CanvasRenderingContext2D, { model, win, now, colors: c }: RollFrame, rowH: number): void {
+function drawNotes(ctx: CanvasRenderingContext2D, { model, win, now, colors: c }: RollFrame, rowH: number, rowsTop: number): void {
   const end = timeOf(win, win.left + win.width);
-  for (let i = firstVisible(model, win.start); i < model.notes.length; i++) {
+  for (let i = firstVisible(model.notes, model.longest, win.start); i < model.notes.length; i++) {
     const n = model.notes[i];
     if (n.t0 > end) break;
     if (n.t1 < win.start) continue;
     const h = n.grace ? rowH * 0.42 : rowH * 0.78;
-    const y = RULER_H + n.row * rowH + (rowH - h) / 2;
+    const y = rowsTop + n.row * rowH + (rowH - h) / 2;
     const x = xOf(win, n.t0);
     const w = Math.max(n.grace ? 3 : 4, xOf(win, n.t1) - x - 1);
     const active = n.t0 <= now && now < n.t1;
@@ -125,18 +142,6 @@ function noteColor(n: RollNote, c: RollColors): string {
   if (n.hand === 'L') return c.handLeft;
   if (n.hand === 'R') return c.handRight;
   return c.note;
-}
-
-function firstVisible(model: RollModel, start: number): number {
-  const t = start - model.longest;
-  let lo = 0;
-  let hi = model.notes.length;
-  while (lo < hi) {
-    const mid = (lo + hi) >> 1;
-    if (model.notes[mid].t0 < t) lo = mid + 1;
-    else hi = mid;
-  }
-  return lo;
 }
 
 function fillAlpha(ctx: CanvasRenderingContext2D, color: string, alpha: number, x: number, y: number, w: number, h: number): void {

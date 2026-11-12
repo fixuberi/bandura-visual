@@ -9,7 +9,8 @@
  *   2. Rendering — actions sorted by offset (stable), voices rendered up to each action, action applied, … so
  *      every pluck and every sopilka note starts on its exact sample.
  *
- * Voice part (F16): one sopilka pool next to the strings. Voice off → new onsets are ignored and sounding notes
+ * Voice part (F16): one sopilka pool next to the strings, rendered into its own buffer and mixed in through a
+ * smoothed gain (voiceVolume, 1 = VOICE_AMP as is; ~10 ms ramp, so dragging the slider does not zipper). Voice off → new onsets are ignored and sounding notes
  * fade fast; on → the next onset sounds (no restart mid-note). Damp-all (pause, seek, wrap, end, load) also
  * releases the sopilka.
  *
@@ -65,7 +66,12 @@ export function createEngine(
   const windowBlock = kit.createWindower();
   const click = kit.createClick(sampleRate);
   const sopilka = kit.createSopilka(sampleRate);
+  const VOLUME_TAU = 0.01; // seconds; one-pole smoothing of the voice gain
+  const volumeCoef = 1 - Math.exp(-1 / (VOLUME_TAU * sampleRate));
   let voiceEnabled = true;
+  let voiceTarget = 1;
+  let voiceGain = 1;
+  let rendering = false; // the first block has run: before it a volume change applies at once
   let voices: StringVoice[] = [];
   let voiceHz: Float64Array = new Float64Array(0);
   let current = new Int32Array(0); // event index ringing on each string, -1 = none
@@ -86,6 +92,7 @@ export function createEngine(
   }[] = [];
 
   let mix = new Float32Array(128);
+  let voiceMix = new Float32Array(128);
   const actOff = new Int32Array(MAX_ACTIONS);
   const actType = new Int32Array(MAX_ACTIONS);
   const actArg = new Int32Array(MAX_ACTIONS);
@@ -150,7 +157,12 @@ export function createEngine(
   const renderAll = (from: number, to: number) => {
     if (to <= from) return;
     for (let v = 0; v < voices.length; v++) voices[v].render(mix, from, to);
-    sopilka.render(mix, from, to);
+    voiceMix.fill(0, from, to);
+    sopilka.render(voiceMix, from, to);
+    for (let i = from; i < to; i++) {
+      voiceGain += (voiceTarget - voiceGain) * volumeCoef;
+      mix[i] += voiceMix[i] * voiceGain;
+    }
     click.render(mix, from, to);
   };
 
@@ -169,6 +181,9 @@ export function createEngine(
         beatPeriod = msg.beatPeriod;
       } else if (msg.type === 'metronome') {
         metronome = msg.on;
+      } else if (msg.type === 'voiceVolume') {
+        voiceTarget = msg.volume < 0 ? 0 : msg.volume > 1.5 ? 1.5 : msg.volume || 0;
+        if (!rendering) voiceGain = voiceTarget;
       } else if (msg.type === 'voice') {
         voiceEnabled = msg.on;
         if (!voiceEnabled) sopilka.releaseAll(true);
@@ -189,7 +204,11 @@ export function createEngine(
 
     process(left, right, frame) {
       const n = left.length;
-      if (mix.length < n) mix = new Float32Array(n);
+      rendering = true;
+      if (mix.length < n) {
+        mix = new Float32Array(n);
+        voiceMix = new Float32Array(n);
+      }
       mix.fill(0, 0, n);
       count = 0;
       blockFrame = frame;

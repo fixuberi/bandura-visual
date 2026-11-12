@@ -173,4 +173,24 @@ describe('Transport', () => {
     expect(states).toEqual([true]);
     expect(t.state().status).toBe('playing'); // no re-anchor, no damping of the strings
   });
+
+  it('voice volume: default 1, clamped to 0–1.5, remembered before the engine, independent of the switch', async () => {
+    const t = createTransport();
+    expect(t.state().voiceVolume).toBe(1);
+    t.setVoiceVolume(0.4);
+    t.load(timeline, myBandura, 80);
+    await t.play();
+    expect(FakeNode.last.sent.filter((m) => m.type === 'voiceVolume')).toEqual([{ type: 'voiceVolume', volume: 0.4 }]);
+    t.setVoiceVolume(7);
+    expect(t.state().voiceVolume).toBe(1.5);
+    expect(FakeNode.last.sent.at(-1)).toEqual({ type: 'voiceVolume', volume: 1.5 });
+    t.setVoiceVolume(-1);
+    expect(t.state().voiceVolume).toBe(0);
+    t.setVoiceVolume(0.7);
+    t.setVoiceEnabled(false);
+    t.setVoiceEnabled(true);
+    t.seek(1);
+    expect(t.state().voiceVolume).toBe(0.7);
+    expect(t.state().status).toBe('playing');
+  });
 });

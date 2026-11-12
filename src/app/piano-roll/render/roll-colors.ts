@@ -8,6 +8,7 @@ export interface RollColors {
   handRight: string;
   missing: string;
   loop: string;
+  voice: string;
 }
 
 export function readRollColors(el: Element): RollColors {
@@ -22,5 +23,6 @@ export function readRollColors(el: Element): RollColors {
     handRight: token('--bv-hand-right'),
     missing: token('--bv-missing'),
     loop: token('--bv-loop'),
+    voice: token('--bv-voice'),
   };
 }

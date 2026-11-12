@@ -18,6 +18,7 @@ export class SilentTransport implements Transport {
   private loop: LoopRange | null = null;
   private metronome = false;
   private voice = true;
+  private voiceVolume = 1;
   private latencyMs = 0;
   private readonly listeners = new Set<(state: PlaybackState) => void>();
 
@@ -74,6 +75,11 @@ export class SilentTransport implements Transport {
     this.emit();
   }
 
+  setVoiceVolume(v: number): void {
+    this.voiceVolume = Number.isFinite(v) ? Math.min(1.5, Math.max(0, v)) : 1;
+    this.emit();
+  }
+
   setLatencyCalibration(ms: number): void {
     this.latencyMs = ms;
     this.emit();
@@ -94,6 +100,7 @@ export class SilentTransport implements Transport {
       loop: this.loop,
       metronome: this.metronome,
       voice: this.voice,
+      voiceVolume: this.voiceVolume,
       latencyCalibrationMs: this.latencyMs,
     };
   }

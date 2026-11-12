@@ -5,6 +5,7 @@
  *                   segment    "from context time t0: position p0, rate, loop"  (play/pause/seek/tempo/loop)
  *                   metronome  on/off
  *                   voice      voice part (sopilka) on/off — off fades sounding notes, on waits for the next onset
+ *                   voiceVolume  sopilka gain 0…1.5 (1 = the reference level), smoothed; independent of on/off
  *   worklet → main  ended      the piece reached its end (no loop) under segment `gen`
  */
 import type { EventTable } from '../schedule/window';
@@ -43,7 +44,13 @@ export interface VoiceMessage {
   on: boolean;
 }
 
-export type ToWorklet = LoadMessage | SegmentMessage | MetronomeMessage | VoiceMessage;
+export interface VoiceVolumeMessage {
+  type: 'voiceVolume';
+  /** 0…1.5; 1 = VOICE_AMP as is. */
+  volume: number;
+}
+
+export type ToWorklet = LoadMessage | SegmentMessage | MetronomeMessage | VoiceMessage | VoiceVolumeMessage;
 
 export interface EndedMessage {
   type: 'ended';
