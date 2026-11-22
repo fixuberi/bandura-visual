@@ -1,0 +1,448 @@
+{
+ "method": "hybrid",
+ "params": {
+  "b": "out/tpl-default",
+  "a": "out/bp-mid",
+  "window": 0.06,
+  "trust_b_up_to": 5
+ },
+ "notes": [
+  {
+   "string": 9,
+   "onset": 4.344,
+   "strength": 0.058
+  },
+  {
+   "string": 1,
+   "onset": 4.3947,
+   "strength": 0.087
+  },
+  {
+   "string": 6,
+   "onset": 4.656,
+   "strength": 0.055
+  },
+  {
+   "string": 9,
+   "onset": 4.776,
+   "strength": 0.071
+  },
+  {
+   "string": 1,
+   "onset": 7.512,
+   "strength": 0.086
+  },
+  {
+   "string": 6,
+   "onset": 7.512,
+   "strength": 0.116
+  },
+  {
+   "string": 9,
+   "onset": 7.512,
+   "strength": 0.074
+  },
+  {
+   "string": 1,
+   "onset": 7.6053,
+   "strength": 0.051
+  },
+  {
+   "string": 4,
+   "onset": 7.6053,
+   "strength": 0.045
+  },
+  {
+   "string": 9,
+   "onset": 7.6747,
+   "strength": 0.167
+  },
+  {
+   "string": 4,
+   "onset": 7.7653,
+   "strength": 0.049
+  },
+  {
+   "string": 11,
+   "onset": 7.7653,
+   "strength": 0.215
+  },
+  {
+   "string": 1,
+   "onset": 13.2027,
+   "strength": 0.041
+  },
+  {
+   "string": 2,
+   "onset": 13.2027,
+   "strength": 0.068
+  },
+  {
+   "string": 7,
+   "onset": 13.224,
+   "strength": 0.239
+  },
+  {
+   "string": 1,
+   "onset": 13.3573,
+   "strength": 0.092
+  },
+  {
+   "string": 2,
+   "onset": 13.3573,
+   "strength": 0.054
+  },
+  {
+   "string": 5,
+   "onset": 13.3573,
+   "strength": 0.244
+  },
+  {
+   "string": 12,
+   "onset": 13.3573,
+   "strength": 0.091
+  },
+  {
+   "string": 1,
+   "onset": 15.4773,
+   "strength": 0.171
+  },
+  {
+   "string": 2,
+   "onset": 15.4773,
+   "strength": 0.081
+  },
+  {
+   "string": 5,
+   "onset": 15.4773,
+   "strength": 0.717
+  },
+  {
+   "string": 10,
+   "onset": 15.5253,
+   "strength": 0.066
+  },
+  {
+   "string": 12,
+   "onset": 15.552,
+   "strength": 0.042
+  },
+  {
+   "string": 5,
+   "onset": 17.4427,
+   "strength": 0.041
+  },
+  {
+   "string": 13,
+   "onset": 19.256,
+   "strength": 0.048
+  },
+  {
+   "string": 3,
+   "onset": 20.5733,
+   "strength": 0.1
+  },
+  {
+   "string": 8,
+   "onset": 20.6,
+   "strength": 0.199
+  },
+  {
+   "string": 13,
+   "onset": 20.8747,
+   "strength": 0.342
+  },
+  {
+   "string": 3,
+   "onset": 22.8587,
+   "strength": 0.063
+  },
+  {
+   "string": 6,
+   "onset": 22.8587,
+   "strength": 0.082
+  },
+  {
+   "string": 8,
+   "onset": 22.8587,
+   "strength": 0.151
+  },
+  {
+   "string": 6,
+   "onset": 23.0027,
+   "strength": 0.128
+  },
+  {
+   "string": 11,
+   "onset": 23.0027,
+   "strength": 0.257
+  },
+  {
+   "string": 3,
+   "onset": 23.1147,
+   "strength": 0.07
+  },
+  {
+   "string": 13,
+   "onset": 23.1147,
+   "strength": 0.362
+  },
+  {
+   "string": 1,
+   "onset": 30.424,
+   "strength": 0.106
+  },
+  {
+   "string": 7,
+   "onset": 30.424,
+   "strength": 0.142
+  },
+  {
+   "string": 9,
+   "onset": 30.424,
+   "strength": 0.083
+  },
+  {
+   "string": 4,
+   "onset": 30.472,
+   "strength": 0.084
+  },
+  {
+   "string": 11,
+   "onset": 30.6347,
+   "strength": 0.081
+  },
+  {
+   "string": 18,
+   "onset": 30.6347,
+   "strength": 0.053
+  },
+  {
+   "string": 1,
+   "onset": 32.256,
+   "strength": 0.092
+  },
+  {
+   "string": 7,
+   "onset": 32.256,
+   "strength": 0.053
+  },
+  {
+   "string": 9,
+   "onset": 32.256,
+   "strength": 0.078
+  },
+  {
+   "string": 7,
+   "onset": 32.392,
+   "strength": 0.322
+  },
+  {
+   "string": 11,
+   "onset": 32.392,
+   "strength": 0.171
+  },
+  {
+   "string": 14,
+   "onset": 32.392,
+   "strength": 0.38
+  },
+  {
+   "string": 18,
+   "onset": 32.392,
+   "strength": 0.093
+  },
+  {
+   "string": 9,
+   "onset": 33.7413,
+   "strength": 0.08
+  },
+  {
+   "string": 4,
+   "onset": 33.768,
+   "strength": 0.083
+  },
+  {
+   "string": 1,
+   "onset": 33.8347,
+   "strength": 0.106
+  },
+  {
+   "string": 7,
+   "onset": 33.8347,
+   "strength": 0.485
+  },
+  {
+   "string": 14,
+   "onset": 33.8347,
+   "strength": 0.245
+  },
+  {
+   "string": 4,
+   "onset": 33.92,
+   "strength": 0.115
+  },
+  {
+   "string": 9,
+   "onset": 33.92,
+   "strength": 0.046
+  },
+  {
+   "string": 11,
+   "onset": 33.92,
+   "strength": 0.22
+  },
+  {
+   "string": 18,
+   "onset": 34.048,
+   "strength": 0.058
+  },
+  {
+   "string": 9,
+   "onset": 37.912,
+   "strength": 0.045
+  },
+  {
+   "string": 1,
+   "onset": 37.9733,
+   "strength": 0.048
+  },
+  {
+   "string": 4,
+   "onset": 38.0533,
+   "strength": 0.059
+  },
+  {
+   "string": 5,
+   "onset": 38.1093,
+   "strength": 0.042
+  },
+  {
+   "string": 9,
+   "onset": 38.1093,
+   "strength": 0.055
+  },
+  {
+   "string": 11,
+   "onset": 38.1893,
+   "strength": 0.082
+  },
+  {
+   "string": 2,
+   "onset": 41.9733,
+   "strength": 0.102
+  },
+  {
+   "string": 1,
+   "onset": 42.016,
+   "strength": 0.059
+  },
+  {
+   "string": 5,
+   "onset": 42.112,
+   "strength": 0.155
+  },
+  {
+   "string": 12,
+   "onset": 42.2053,
+   "strength": 0.044
+  },
+  {
+   "string": 3,
+   "onset": 45.856,
+   "strength": 0.102
+  },
+  {
+   "string": 8,
+   "onset": 45.96,
+   "strength": 0.264
+  },
+  {
+   "string": 11,
+   "onset": 46.064,
+   "strength": 0.047
+  },
+  {
+   "string": 13,
+   "onset": 46.184,
+   "strength": 0.605
+  },
+  {
+   "string": 3,
+   "onset": 46.8987,
+   "strength": 0.061
+  },
+  {
+   "string": 1,
+   "onset": 52.1813,
+   "strength": 0.059
+  },
+  {
+   "string": 2,
+   "onset": 52.1813,
+   "strength": 0.272
+  },
+  {
+   "string": 9,
+   "onset": 52.1813,
+   "strength": 0.205
+  },
+  {
+   "string": 5,
+   "onset": 52.1947,
+   "strength": 0.317
+  },
+  {
+   "string": 7,
+   "onset": 52.2667,
+   "strength": 0.346
+  },
+  {
+   "string": 11,
+   "onset": 52.4267,
+   "strength": 0.054
+  },
+  {
+   "string": 11,
+   "onset": 53.5413,
+   "strength": 0.043
+  },
+  {
+   "string": 2,
+   "onset": 53.5787,
+   "strength": 0.06
+  },
+  {
+   "string": 9,
+   "onset": 53.5787,
+   "strength": 0.231
+  },
+  {
+   "string": 4,
+   "onset": 53.5947,
+   "strength": 0.113
+  },
+  {
+   "string": 16,
+   "onset": 53.5947,
+   "strength": 0.131
+  },
+  {
+   "string": 7,
+   "onset": 53.6747,
+   "strength": 0.197
+  },
+  {
+   "string": 11,
+   "onset": 53.6747,
+   "strength": 0.06
+  },
+  {
+   "string": 1,
+   "onset": 54.96,
+   "strength": 0.059
+  }
+ ],
+ "seconds": 1.556,
+ "audio_seconds": 56.14
+}

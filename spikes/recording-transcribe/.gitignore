@@ -1,0 +1,11 @@
+# venv, generated binaries and pictures - do not commit (notes / scores / calibration JSON stay)
+.venv*/
+node_modules/
+__pycache__/
+out/plots/
+out/bench/
+out/**/*.npy
+out/**/*.npz
+*.png
+*.mid
+*.onnx

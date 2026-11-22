@@ -1,0 +1,198 @@
+{
+ "method": "hybrid",
+ "params": {
+  "b": "out/tpl-default",
+  "a": "out/bp-mid",
+  "window": 0.06,
+  "trust_b_up_to": 5
+ },
+ "notes": [
+  {
+   "string": 2,
+   "onset": 1.2107,
+   "strength": 0.059
+  },
+  {
+   "string": 1,
+   "onset": 1.248,
+   "strength": 0.276
+  },
+  {
+   "string": 5,
+   "onset": 4.2133,
+   "strength": 0.172
+  },
+  {
+   "string": 2,
+   "onset": 4.232,
+   "strength": 0.479
+  },
+  {
+   "string": 1,
+   "onset": 7.1253,
+   "strength": 0.046
+  },
+  {
+   "string": 5,
+   "onset": 7.1253,
+   "strength": 0.043
+  },
+  {
+   "string": 3,
+   "onset": 7.1493,
+   "strength": 0.258
+  },
+  {
+   "string": 5,
+   "onset": 10.1733,
+   "strength": 0.047
+  },
+  {
+   "string": 4,
+   "onset": 10.2187,
+   "strength": 0.364
+  },
+  {
+   "string": 1,
+   "onset": 11.0987,
+   "strength": 0.041
+  },
+  {
+   "string": 5,
+   "onset": 13.3573,
+   "strength": 0.697
+  },
+  {
+   "string": 5,
+   "onset": 15.808,
+   "strength": 0.154
+  },
+  {
+   "string": 5,
+   "onset": 16.3253,
+   "strength": 0.053
+  },
+  {
+   "string": 6,
+   "onset": 16.3253,
+   "strength": 0.468
+  },
+  {
+   "string": 1,
+   "onset": 19.184,
+   "strength": 0.096
+  },
+  {
+   "string": 7,
+   "onset": 19.2133,
+   "strength": 0.882
+  },
+  {
+   "string": 1,
+   "onset": 20.1787,
+   "strength": 0.042
+  },
+  {
+   "string": 1,
+   "onset": 22.392,
+   "strength": 0.079
+  },
+  {
+   "string": 8,
+   "onset": 22.448,
+   "strength": 1.034
+  },
+  {
+   "string": 1,
+   "onset": 25.3093,
+   "strength": 0.087
+  },
+  {
+   "string": 5,
+   "onset": 25.3093,
+   "strength": 0.113
+  },
+  {
+   "string": 9,
+   "onset": 25.3093,
+   "strength": 0.532
+  },
+  {
+   "string": 10,
+   "onset": 28.512,
+   "strength": 1.586
+  },
+  {
+   "string": 11,
+   "onset": 31.6613,
+   "strength": 0.647
+  },
+  {
+   "string": 1,
+   "onset": 34.632,
+   "strength": 0.062
+  },
+  {
+   "string": 5,
+   "onset": 34.632,
+   "strength": 0.091
+  },
+  {
+   "string": 12,
+   "onset": 34.632,
+   "strength": 0.637
+  },
+  {
+   "string": 13,
+   "onset": 38.472,
+   "strength": 1.241
+  },
+  {
+   "string": 14,
+   "onset": 41.9147,
+   "strength": 1.423
+  },
+  {
+   "string": 15,
+   "onset": 45.984,
+   "strength": 0.703
+  },
+  {
+   "string": 2,
+   "onset": 50.1973,
+   "strength": 0.049
+  },
+  {
+   "string": 16,
+   "onset": 50.1973,
+   "strength": 0.461
+  },
+  {
+   "string": 17,
+   "onset": 54.0213,
+   "strength": 0.708
+  },
+  {
+   "string": 18,
+   "onset": 58.2827,
+   "strength": 0.487
+  },
+  {
+   "string": 19,
+   "onset": 62.4,
+   "strength": 0.52
+  },
+  {
+   "string": 20,
+   "onset": 66.7173,
+   "strength": 0.294
+  },
+  {
+   "string": 21,
+   "onset": 70.152,
+   "strength": 0.885
+  }
+ ],
+ "seconds": 1.858,
+ "audio_seconds": 72.52
+}

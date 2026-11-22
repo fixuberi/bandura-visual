@@ -1,0 +1,40 @@
+{
+ "strict": {
+  "found": 53,
+  "total": 65,
+  "found_pct": 81.5,
+  "extra": 56,
+  "err_median_ms": 0.0,
+  "err_p90_ms": 35.2,
+  "bias_ms": 0.0
+ },
+ "bass-treble": {
+  "found": 43,
+  "total": 65,
+  "found_pct": 66.2,
+  "extra": 66,
+  "err_median_ms": 0.0,
+  "err_p90_ms": 40.0,
+  "bias_ms": 0.0
+ },
+ "nnls-order": {
+  "found": 55,
+  "total": 65,
+  "found_pct": 84.6,
+  "extra": 54,
+  "err_median_ms": 0.0,
+  "err_p90_ms": 26.7,
+  "bias_ms": 0.0
+ },
+ "cluster": {
+  "found": 60,
+  "total": 65,
+  "found_pct": 92.3,
+  "extra": 49,
+  "err_median_ms": 0.0,
+  "err_p90_ms": 61.3,
+  "bias_ms": 0.0
+ },
+ "seconds": 0.896,
+ "audio_seconds": 56.14
+}
