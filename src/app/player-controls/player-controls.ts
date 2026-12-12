@@ -13,17 +13,20 @@ import { LibrarySession } from '../library/library-session';
 import { LibraryPanel } from '../library/panel/library-panel';
 import { Recorder } from '../recording/recorder';
 import { ScanImport } from '../scan/scan-import';
+import { CalibrationPanel } from '../transcription/calibration-panel/calibration-panel';
+import { RecordingRecognizer } from '../transcription/recording-recognizer';
 import { PlayerSession } from '../session/player-session';
 import { formatTime } from '../text/format-time';
 import { FrameClock } from '../transport/frame-clock';
 
 /**
- * Toolbar (F6): «Бібліотека», open file (saved to the library) / demo / scan (Electron only), play-pause, seek bar, tempo, loop, metronome, voice + its volume (when the score has a melody), latency calibration, label toggle.
+ * Toolbar (F6): «Бібліотека», open file (saved to the library) / demo / scan (Electron only) / recording → notes
+ * («Відкрити запис…», «Калібрування», F15), play-pause, seek bar, tempo, loop, metronome, voice + its volume (when the score has a melody), latency calibration, label toggle.
  * Everything calls PlayerSession; only the seek bar and the time readout follow the clock, written per frame (O14).
  */
 @Component({
   selector: 'app-player-controls',
-  imports: [Recorder, LibraryPanel],
+  imports: [Recorder, LibraryPanel, CalibrationPanel],
   templateUrl: './player-controls.html',
   styleUrl: './player-controls.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -33,6 +36,7 @@ export class PlayerControls {
 
   protected readonly session = inject(PlayerSession);
   protected readonly scan = inject(ScanImport);
+  protected readonly recognizer = inject(RecordingRecognizer);
   private readonly library = inject(LibrarySession);
   protected readonly hasMelody = computed(() => (this.session.piece()?.timeline.melody.length ?? 0) > 0);
   protected readonly duration = computed(() => this.session.piece()?.timeline.duration ?? 0);

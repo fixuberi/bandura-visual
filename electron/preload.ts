@@ -12,6 +12,7 @@ const api: BanduraDesktopApi = {
   },
   saveRecording: (fileName, wav) => ipcRenderer.invoke('recordings:save', fileName, wav),
   showRecordingsFolder: () => ipcRenderer.invoke('recordings:show-folder'),
+  openAudioFile: (purpose) => ipcRenderer.invoke('audio:open', purpose),
   recognizeScan: () => ipcRenderer.invoke('recognize:scan'),
   cancelRecognize: () => ipcRenderer.invoke('recognize:cancel'),
   onRecognizeProgress: (listener) => {

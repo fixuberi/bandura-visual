@@ -1,0 +1,63 @@
+<button type="button" (click)="show()">Калібрування</button>
+
+<dialog #dialog aria-labelledby="calibration-title" (close)="rec.panelOpen.set(false)">
+  <header class="head">
+    <h2 id="calibration-title">Калібрування струн</h2>
+    <button type="button" class="close" (click)="close()">Закрити</button>
+  </header>
+
+  @if (rec.active(); as a) {
+    <p>Зараз: <strong>{{ a.sourceName }}</strong> · {{ date(a.createdAt) }}</p>
+  } @else {
+    <p>Ще не відкалібровано — без калібрування запис не розпізнається.</p>
+  }
+  <p class="dim">
+    Защипніть струни по черзі від 1 до 21, по одному разу, з паузою ≈ 3 с — рядком «Запис» у панелі (потім «Калібрувати за
+    цим записом») або відкрийте такий запис. Частоти пресета не змінюються: калібрування потрібне лише для розпізнавання.
+  </p>
+
+  <p class="actions">
+    <button type="button" [disabled]="!!rec.busy()" (click)="openFile()">Відкрити запис струн…</button>
+    @if (rec.lastTake(); as t) {
+      <button type="button" [disabled]="!!rec.busy()" (click)="useLastTake()">Узяти останній запис («{{ t.fileName }}»)</button>
+    }
+    @if (rec.busy()) {
+      <span class="dim">{{ rec.progressText() }}</span>
+    }
+  </p>
+
+  @if (rec.pending(); as p) {
+    <h3>Результат: «{{ p.fileName }}»</h3>
+    @if (p.result.problems.length) {
+      <ul class="problems" role="alert">
+        @for (msg of p.result.problems; track $index) {
+          <li>{{ msg }}</li>
+        }
+      </ul>
+    }
+    <table class="strings">
+      <thead>
+        <tr><th>№</th><th>Струна</th><th>Пресет, Гц</th><th>Виміряно, Гц</th><th>Цент</th></tr>
+      </thead>
+      <tbody>
+        @for (s of p.result.strings; track s.stringId) {
+          <tr [class.bad]="!s.ok">
+            <td>{{ s.order }}</td>
+            <td>{{ s.name }}</td>
+            <td>{{ hz(s.presetHz) }}</td>
+            <td>{{ hz(s.hz) }}</td>
+            <td>{{ cents(s) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <p class="actions">
+      <button type="button" class="save" [disabled]="!p.result.calibration" (click)="save()">Зберегти</button>
+      <button type="button" (click)="rec.discardPending()">Відкинути</button>
+    </p>
+  }
+
+  @if (rec.history().length) {
+    <p class="dim">Збережених калібрувань: {{ rec.history().length }} (діє найновіше).</p>
+  }
+</dialog>

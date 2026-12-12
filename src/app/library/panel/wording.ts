@@ -2,7 +2,7 @@ import type { VersionReason } from '../../../core/library';
 import type { ScoreSource } from '../../../core/score';
 
 /** Ukrainian wording of the «Бібліотека» panel. */
-export const SOURCE_LABEL: Record<ScoreSource, string> = { musicxml: 'MusicXML', midi: 'MIDI', omr: 'скан', audio: 'аудіо' };
+export const SOURCE_LABEL: Record<ScoreSource, string> = { musicxml: 'MusicXML', midi: 'MIDI', omr: 'скан', recording: 'запис', audio: 'аудіо' };
 
 export const REASON_LABEL: Record<VersionReason, string> = {
   create: 'перша версія',

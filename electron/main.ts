@@ -17,6 +17,8 @@
  *  - Microphone (F15): only `media` permission, audio only, only for the app/dev origin (installPermissions());
  *    everything else is denied. The capture AudioWorklet is a Blob URL too (script-src/worker-src blob:).
  *    Recordings are saved through ipc `recordings:save` / `recordings:show-folder` (electron/recordings.ts).
+ *  - Recording → notes (F15, MR.3): ipc `audio:open` = dialog for one audio file → bytes + path (electron/audio-files.ts);
+ *    calibration and transcription run in the renderer (a Web Worker from the app bundle: worker-src 'self').
  *  - Scan recognition (M1.5): ipc `recognize:scan` / `recognize:cancel`, event `recognize:progress`
  *    (electron/recognition/: file dialog, one Audiveris child process per page; the renderer builds the Score).
  *  - Navigation away from the app origin and window.open are blocked; http(s) links open in the system browser.
@@ -28,6 +30,8 @@
  *    `BANDURA_SMOKE_IDB=write|read` checks that IndexedDB/localStorage persist under app:// across runs (write in one
  *    run, read in the next) and dumps the library (core/library rows: titles, pages, sizes).
  *    `BANDURA_SMOKE_USERDATA=<dir>` keeps smoke runs out of the real profile (library, Audiveris config).
+ *    `BANDURA_SMOKE_AUDIO="<strings 1-21.wav>;<take.wav>"` (MR.3): «Калібрування» → open the first file → «Зберегти»,
+ *    then «Відкрити запис…» with the second — in the real renderer (worker under CSP); reports rows, notes, timing.
  *  - Library (M2b-L): IndexedDB of the renderer (core/library, Dexie) in <userData>; it works because `app` is a
  *    standard scheme (storage APIs are disabled for non-standard ones) with a stable origin app://bandura.
  *
@@ -37,6 +41,7 @@ import { app, BrowserWindow, ipcMain, Menu, net, protocol, session, shell } from
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { openAudioFile, smokeAudioPaths } from './audio-files';
 import { cancelRecognize, pickScanFiles, recognizeFiles, smokeScanPaths } from './recognition';
 import { saveRecording, showRecordingsFolder } from './recordings';
 
@@ -132,6 +137,10 @@ function installIpc(): void {
   ipcMain.handle('recordings:show-folder', (e) => {
     trusted(e);
     return showRecordingsFolder();
+  });
+  ipcMain.handle('audio:open', (e, purpose: unknown) => {
+    trusted(e);
+    return openAudioFile(BrowserWindow.fromWebContents(e.sender), purpose);
   });
   ipcMain.handle('recognize:scan', async (e) => {
     trusted(e);
@@ -294,6 +303,13 @@ async function runSmoke(win: BrowserWindow): Promise<void> {
     if (scan.error) problems.push('scan: ' + scan.error);
   }
 
+  if (smokeAudioPaths()) {
+    const t0 = Date.now();
+    const audio = (await wc.executeJavaScript(`(${smokeAudio.toString()})()`)) as { error?: string };
+    checks['audio'] = { ...audio, totalSeconds: Math.round((Date.now() - t0) / 100) / 10 };
+    if (audio.error) problems.push('audio: ' + audio.error);
+  }
+
   const idbMode = process.env['BANDURA_SMOKE_IDB'];
   if (idbMode === 'write' || idbMode === 'read') {
     const idb = (await wc.executeJavaScript(`(${smokeStorage.toString()})('${idbMode}')`)) as { marker?: unknown; localStorage?: unknown };
@@ -304,6 +320,65 @@ async function runSmoke(win: BrowserWindow): Promise<void> {
 
   console.log('SMOKE ' + JSON.stringify({ ok: problems.length === 0, problems, checks }));
   app.exit(problems.length ? 1 : 0);
+}
+
+/**
+ * Runs IN THE RENDERER (serialized with toString), MR.3: calibration from the first smoke file, then transcription of the
+ * second, through the real buttons (dialogs bypassed in audio-files.ts). Data checks only: rows, problems, piece, notes.
+ */
+async function smokeAudio(): Promise<Record<string, unknown>> {
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const button = (root: ParentNode, text: string) => [...root.querySelectorAll('button')].find((b) => b.textContent?.trim().startsWith(text));
+  const until = async (ok: () => boolean, ms: number) => {
+    const end = Date.now() + ms;
+    while (Date.now() < end) {
+      if (ok()) return true;
+      await sleep(200);
+    }
+    return false;
+  };
+  const out: Record<string, unknown> = {};
+  const error = () => document.querySelector('app-player-controls > .error')?.textContent ?? null;
+  button(document, 'Калібрування')?.click();
+  await sleep(300);
+  const dialog = document.querySelector('app-calibration-panel dialog');
+  if (!dialog) return { error: 'no calibration dialog' };
+  const t0 = performance.now();
+  button(dialog, 'Відкрити запис струн')?.click();
+  if (!(await until(() => !!dialog.querySelector('table.strings') || !!error(), 120000))) return { error: 'calibration timeout' };
+  out['calibrationMs'] = Math.round(performance.now() - t0);
+  if (error()) return { ...out, error: error() };
+  out['rows'] = dialog.querySelectorAll('table.strings tbody tr').length;
+  out['badRows'] = dialog.querySelectorAll('table.strings tbody tr.bad').length;
+  out['problems'] = [...dialog.querySelectorAll('.problems li')].map((li) => li.textContent);
+  button(dialog, 'Зберегти')?.click();
+  if (!(await until(() => !dialog.querySelector('table.strings'), 10000))) return { ...out, error: 'calibration not saved' };
+  out['active'] = dialog.querySelector('p strong')?.textContent ?? null;
+  button(dialog, 'Закрити')?.click();
+  const t1 = performance.now();
+  const open = button(document, 'Відкрити запис…') as HTMLButtonElement | undefined;
+  if (!open) return { ...out, error: 'no open-recording button' };
+  open.click();
+  let started = false;
+  const done = await until(() => {
+    if (open.disabled) started = true;
+    return (started && !open.disabled) || !!error();
+  }, 300000);
+  out['transcribeMs'] = Math.round(performance.now() - t1);
+  if (!done) return { ...out, error: 'transcription timeout' };
+  await sleep(1500); // library save after load
+  out['name'] = document.querySelector('app-player-controls .name')?.textContent ?? null;
+  out['error'] = error() ?? undefined;
+  const req = <T>(r: IDBRequest<T>) => new Promise<T>((res, rej) => ((r.onsuccess = () => res(r.result)), (r.onerror = () => rej(r.error))));
+  const lib = await req(indexedDB.open('bandura-visual-library'));
+  const all = (store: string) => req(lib.transaction(store).objectStore(store).getAll()) as Promise<Record<string, any>[]>;
+  const recs = (await all('compositions')).filter((c) => c['source'] === 'recording');
+  out['library'] = {
+    recordings: recs.map((c) => ({ title: c['title'], notes: c['doc'].notes.length, recording: c['recording'] })),
+    calibrations: (await all('calibrations')).length,
+  };
+  lib.close();
+  return out;
 }
 
 /** Runs IN THE RENDERER (serialized with toString): raw IndexedDB marker + a dump of the app library. */

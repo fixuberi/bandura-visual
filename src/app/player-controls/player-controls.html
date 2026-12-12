@@ -10,6 +10,11 @@
       <button type="button" (click)="scan.cancel()">Скасувати</button>
     }
   }
+  <button type="button" [disabled]="!!recognizer.busy()" (click)="recognizer.openAndTranscribe()">Відкрити запис…</button>
+  <app-calibration-panel />
+  @if (recognizer.busy()) {
+    <span class="dim">{{ recognizer.progressText() }}</span>
+  }
   <span class="name">{{ session.piece()?.name ?? 'Нічого не відкрито' }}</span>
 </div>
 

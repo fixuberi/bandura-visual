@@ -63,7 +63,7 @@ export class ScanImport {
       const title = score.title || 'Скан';
       this.session.load(title, score);
       console.info(`[scan] без струни: ${this.session.piece()?.timeline.missing.length ?? 0}`);
-      await this.library.keep(score, title, scanPages(result.pages));
+      await this.library.keep(score, title, { pages: scanPages(result.pages) });
       if (ALIGN_ON_IMPORT && report.boxedNotes > 0 && this.session.piece()?.score === score) {
         const aligned = this.edit.apply({ kind: 'align', ids: 'all', reference: 'auto' });
         console.info(`[scan] вирівняно стани за голівками: ${aligned ? 'так' : 'нічого змінювати'}`);

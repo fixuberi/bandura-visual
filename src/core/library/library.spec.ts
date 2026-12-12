@@ -180,6 +180,36 @@ describe('Library (Dexie on fake-indexeddb)', () => {
     await expect(lib.snapshot('missing')).rejects.toThrow(/не знайдено/);
     expect(await lib.get('missing')).toBeNull();
   });
+
+  it('keeps the audio file reference of a transcribed recording (not the audio)', async () => {
+    const recording = { fileName: 'гра.wav', path: 'C:\\Записи\\гра.wav', sampleRate: 48000, duration: 56.1 };
+    const { id } = await lib.create({ ...score(), source: 'recording' }, { recording });
+    expect((await lib.get(id))?.recording).toEqual(recording);
+    expect((await lib.list())[0]).toMatchObject({ source: 'recording', recording });
+    const other = await lib.create(score());
+    expect((await lib.get(other.id))?.recording).toBeUndefined();
+  });
+
+  it('calibrations: append-only per instrument, the newest is active, survive reopening', async () => {
+    expect(await lib.latestCalibration('my-bandura')).toBeNull();
+    const cal = (hz: number) => ({
+      version: 1 as const,
+      instrumentId: 'my-bandura',
+      sampleRate: 48000,
+      grid: { hzStart: 58.59, hzStep: 11.72 },
+      strings: [{ stringId: 's1', order: 1, presetHz: 59.5, hz, cents: 0, onset: 1, template: [0.6, 0.8] }],
+    });
+    const a = await lib.saveCalibration(cal(59.1), 'струни 1.wav');
+    clock += MIN;
+    const b = await lib.saveCalibration(cal(59.3), 'струни 2.wav');
+    await lib.saveCalibration({ ...cal(100), instrumentId: 'other' }, 'інша.wav');
+    lib.close();
+    lib = open();
+    expect((await lib.calibrations('my-bandura')).map((c) => c.id)).toEqual([b.id, a.id]);
+    const active = (await lib.latestCalibration('my-bandura'))!;
+    expect(active).toMatchObject({ id: b.id, sourceName: 'струни 2.wav' });
+    expect(active.calibration.strings[0].hz).toBe(59.3);
+  });
 });
 
 function page(fileName: string, bytes = [137, 80, 78, 71]) {

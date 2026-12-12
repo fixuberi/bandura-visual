@@ -2,6 +2,7 @@
  * What the library stores (IndexedDB rows) and what it hands out. Field names match the future Supabase tables
  * (`compositions`, `score_versions`), so M2b sync is a transport on top, not a migration.
  */
+import type { RecordingCalibration } from '../../recognition/recording';
 import type { Score, ScoreJson, ScoreSource } from '../../score';
 
 /** Why a version was written (D15). */
@@ -30,6 +31,31 @@ export interface CompositionInfo {
   /** Local change counter, +1 on every change of the row (doc, title, trash). Sync base for M2b. */
   readonly rev: number;
   readonly pageCount: number;
+  /** The audio file a transcribed recording came from (F15); the audio itself is not stored (MR.4 reads it from disk). */
+  readonly recording?: RecordingRef;
+}
+
+/** Where the audio of a `source: 'recording'` composition is. */
+export interface RecordingRef {
+  readonly fileName: string;
+  /** Full path when known (Electron: saved take or opened file); absent in the browser. */
+  readonly path?: string;
+  readonly sampleRate: number;
+  /** Seconds. */
+  readonly duration: number;
+}
+
+/** A string calibration of an instrument (F15). The newest one of an instrument is the active one. */
+export interface CalibrationInfo {
+  readonly id: string;
+  readonly instrumentId: string;
+  readonly createdAt: number;
+  /** File name of the calibration take. */
+  readonly sourceName: string;
+}
+
+export interface StoredCalibration extends CalibrationInfo {
+  readonly calibration: RecordingCalibration;
 }
 
 export interface Composition extends CompositionInfo {
@@ -101,6 +127,7 @@ export interface CompositionRow {
   pageCount: number;
   /** createdAt of the newest version — the 5-minute rule reads it without scanning versions. */
   lastVersionAt: number;
+  recording?: RecordingRef;
 }
 
 /** Append-only. */
@@ -123,4 +150,13 @@ export interface ScanPageRow {
   width: number;
   height: number;
   scale: number;
+}
+
+/** Append-only history: a new calibration never replaces an old one. */
+export interface CalibrationRow {
+  id: string;
+  instrumentId: string;
+  createdAt: number;
+  sourceName: string;
+  calibration: RecordingCalibration;
 }

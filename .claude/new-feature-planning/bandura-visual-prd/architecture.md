@@ -1,6 +1,6 @@
-# Архітектура — Bandura Visual (v0.7)
+# Архітектура — Bandura Visual (v0.8)
 
-Статус: **approved** (v0.3 — десктоп на Electron, Q1) · v0.4 — запис гри → ноти (F15): рішення Q13 approved, деталі реалізації **proposed** до S3 · 2026-11-09 · v0.5 — доріжка голосу (F16, Q14): **proposed** · 2026-11-12 · v0.6 — редагування на piano-roll (M3a, D16/D18): **proposed** · 2026-11-12 · v0.7 — зв'язок зі сканом і ремонт ритму (M3b, D19/D20): **proposed** · 2026-11-12 · Основа: [prd.md](prd.md) (approved) · Враховано: [critic-objections.md](critic-objections.md) через [objections-plan.md](objections-plan.md)
+Статус: **approved** (v0.3 — десктоп на Electron, Q1) · v0.4 — запис гри → ноти (F15): рішення Q13 approved, деталі реалізації **proposed** до S3 · 2026-11-09 · v0.5 — доріжка голосу (F16, Q14): **proposed** · 2026-11-12 · v0.6 — редагування на piano-roll (M3a, D16/D18): **proposed** · 2026-11-12 · v0.7 — зв'язок зі сканом і ремонт ритму (M3b, D19/D20): **proposed** · 2026-11-12 · v0.8 — запис → ноти (MR.3, D11/D21): **proposed** · 2026-11-22 · Основа: [prd.md](prd.md) (approved) · Враховано: [critic-objections.md](critic-objections.md) через [objections-plan.md](objections-plan.md)
 
 ## 1. Перевірка PRD на здійсненність
 
@@ -10,7 +10,7 @@
 | MusicXML / MIDI | власний парсер MusicXML (DOMParser), `@tonejs/midi` | ✅ |
 | Збереження | IndexedDB (Dexie) + Supabase Free + версії + нічний дамп | ✅ |
 | **OMR** | нативно в окремому процесі: homr (Python, ≈9 с/стор.), Audiveris (Java 25, власний JRE), oemer (Python) | ✅ усі три запускаються ([спайк M0.0](../../../spikes/omr-browser/REPORT.md)); невідома лише точність на наших нотах → **S1 на еталоні** |
-| Запис моєї гри (MVP, F15) | мікрофон у renderer (getUserMedia + AudioWorklet → WAV); розпізнавання — Basic Pitch або шаблони 21 струни | ✅ стрій відомий, голосу немає; метод — **S3** |
+| Запис моєї гри (MVP, F15) | мікрофон у renderer (getUserMedia + AudioWorklet → WAV); розпізнавання — шаблони 21 струни з калібрування + NNLS (S3, D11), TS у Web Worker | ✅ MR.3: «Акорди» 81,5% strict, ≈ 1,4 с/хв |
 | Аудіо (v1) | Demucs + Basic Pitch нативно (Python) | ✅ складники існують, якість — S2 |
 | Пакування | Electron + electron-builder; Python-середовище і JRE поруч із застосунком, моделі довантажуються | ✅, розмір — див. PRD §8 |
 
@@ -32,11 +32,11 @@
 | `core/score/` | Що таке композиція і звідки вона береться? | `Score`, `importMusicXml`, `importMidi`, `exportMusicXml`, `exportMidi`; правки — `core/score/edit`: `applyEdit(score, edit, instrument) → Score` (і ремонт ритму OMR: `shift-rest`, `align`, M3b) |
 | `core/timeline/` | Коли і яку струну защипнути? | `buildTimeline(score, instrument) → Timeline` (струни бандури + `melody` — ноти голосу без струн); назад для редактора — `snapSeconds` (секунда → точка сітки системи) |
 | `core/playback/` | Як звучить і як іде час? | `Transport` (play/pause/seek/tempo/loop, `now()`); синтез і планування — в AudioWorklet; F16: голос сопілкою, `setVoiceEnabled(on)`; F15: доріжка запису поруч із синтезом (`setReference(audio)`, мікс запис / синтез / разом) |
-| `core/recognition/` | Як отримати ноти зі скану / аудіо? | `scoreFromScan(pages: {musicXml, omrSheet, image}[]) → Score` з `Note.scanBox` (note-boxes/; сам Audiveris — у main, preload `recognizeScan`); `transcribeRecording(pcm, instrument) → Score` (F15, метод за S3); `transcribeAudio` — v1 |
+| `core/recognition/` | Як отримати ноти зі скану / аудіо? | `scoreFromScan(pages: {musicXml, omrSheet, image}[]) → Score` з `Note.scanBox` (note-boxes/; сам Audiveris — у main, preload `recognizeScan`); `core/recognition/recording`: `calibrateStrings(pcm, rate, instrument)` → калібрування (Гц + спектр кожної струни), `transcribeRecording(pcm, rate, calibration) → Score` (F15, метод B S3, D11/D21); `transcribeAudio` — v1 |
 | `core/recording/` | Як записати гру? | `startRecording(device) → {level, stop(): Recording}`; Recording = PCM + sampleRate → WAV у локальну теку (через preload) |
 | `electron/` | Як застосунок живе на комп'ютері? | main-процес: вікно, preload-API (`recognizeScan`, діалоги файлів), запуск рушіїв, прогрес |
 | `engines/` | Який рушій розпізнає і як його запустити? | Audiveris CLI: сторінка → MusicXML + `.omr` (main дістає `sheet#1.xml`); вибір рушія — за S1 / M0.3 |
-| `core/library/` | Де лежать композиції і як вони не губляться? | `openLibrary() → Library`: list / get / create / save / snapshot / history / restoreVersion / rename / кошик / purge / pages; локально на Dexie (M2b-L), синхронізація (M2b) — всередині поверх тих самих полів |
+| `core/library/` | Де лежать композиції і як вони не губляться? | `openLibrary() → Library`: list / get / create / save / snapshot / history / restoreVersion / rename / кошик / purge / pages; калібрування струн (`saveCalibration` / `latestCalibration`, MR.3); локально на Dexie (M2b-L), синхронізація (M2b) — всередині поверх тих самих полів |
 | `app/` (Angular) | Що бачить користувач? | `BanduraView`, `PianoRoll` (перегляд і редагування), `ScanViewer`, екрани імпорту |
 
 Залежності йдуть в один бік: `recognition → score → timeline → playback → app`. `instrument` використовують `timeline` і `app`. Ядро не знає про Electron — `recognition` отримує API через інтерфейс, тож ядро й далі тестується без оболонки.
@@ -68,7 +68,7 @@ classDiagram
     timeSigs?: TimeSig[]  // необов'язково
     systems: System[]
     parts: Part[]
-    source: musicxml|midi|omr|audio
+    source: musicxml|midi|omr|recording|audio
     rev  // серверна версія
   }
   class System {
@@ -141,7 +141,7 @@ classDiagram
 - **Ремонт ритму OMR (M3b, D20):** «Зсунути далі» — стан від ноти на крок сітки, попередня нота забирає різницю; «Вирівняти з іншим станом» — голівки одна над одною → той самий старт, між ними тривалості зберігаються. Обидва — правки `applyEdit` у межах системи (росте за D18). Після імпорту скану вирівнюються всі системи (правка з undo). *(proposed)*
 - **Дублікати:** `buildTimeline` зливає однакові (струна, tOn) і обрізає tOff попередньої події на тій самій струні (O9).
 - **Голос** (`role: voice`, F16) іде в `Timeline.melody`: без струн, без `missing`, ті самі секунди й системи. Звучить сопілкою (синтез у тому ж AudioWorklet) у строї бандури (D14: записана нота → найближча струна + решта півтонів); вимикається без перебудови Timeline. Скан: верхній стан системи з трьох — голос, два нижні — бандура. *(proposed)*
-- **Запис гри (F15) — у вільному часі** (Q13b): `source: recording`, темп 60 (1 чверть = 1 с), старти — секунди з точністю до мс, без тактів і систем. Темп 25–150% і луп працюють; метроном вимкнено. *(proposed)*
+- **Запис гри (F15) — у вільному часі** (Q13b): `source: recording`, темп 60 (1 чверть = 1 с), старти — секунди з точністю до мс, без тактів, одна система на весь запис; нота — до наступного щипка струни, ≤ 2 с. Темп 25–150% і луп працюють; метроном вимикається при завантаженні. Калібрування (Гц + спектри, версіоване) — окремо від пресета, у бібліотеці; посилання на аудіофайл — у рядку композиції (D21). *(proposed)*
 - **Доріжка запису** звучить лише на темпі 100%; на іншому темпі — тільки синтез (без зсуву висоти). *(proposed)*
 
 ## 4. Послідовності
@@ -201,15 +201,22 @@ sequenceDiagram
   actor U as Користувач
   participant RC as core/recording (renderer)
   participant M as main (Electron)
-  participant TR as transcribeRecording (метод за S3)
+  participant TR as Web Worker: core/recognition/recording
+  participant L as Library
   participant T as Transport
   U->>RC: «Записати» (вибір мікрофона, рівень)
   RC->>RC: getUserMedia → AudioWorklet → PCM
   U->>RC: «Стоп»
   RC->>M: WAV → локальна тека (preload)
-  RC->>TR: PCM + Instrument (21 частота)
+  opt один раз: «Калібрування» (струни 1 → 21)
+    RC->>TR: PCM → calibrateStrings
+    TR-->>RC: Гц + спектри (перевірки) → L: saveCalibration
+  end
+  U->>RC: «Розпізнати» / «Відкрити запис…» (main: діалог → байти + шлях)
+  RC->>TR: PCM + активне калібрування
   TR-->>RC: Score (вільний час, source: recording)
-  RC->>T: load(Timeline) + setReference(запис)
+  RC->>L: create(score, {recording: файл})
+  RC->>T: load(Timeline) (MR.4: + setReference(запис))
   U->>T: play: синтез / запис / разом, підсвітка струн
 ```
 

@@ -22,6 +22,11 @@ import { ScanViewer } from './scan-viewer/scan-viewer';
  *                     library (pages kept) → states aligned by notehead x (an undoable edit).
  *   player-controls/  toolbar: files, play, seek, tempo, loop, metronome, voice (+ volume), latency, labels.
  *   recording/        «Запис»: record own playing from a microphone to WAV (core/recording), saved via the Electron preload.
+ *                     The take stays in memory for «Розпізнати» / «Калібрувати за цим записом».
+ *   transcription/    F15 recording → notes: RecordingRecognizer (entry) — «Калібрування» panel (strings 1 → 21 → Hz + spectra,
+ *                     saved in the library, newest active), «Відкрити запис…» / «Розпізнати» → Score (source 'recording') →
+ *                     player → library with the audio file reference; the DSP (core/recognition/recording) runs in a Web
+ *                     Worker (dsp/), audio files are decoded in audio-file.ts.
  *   bandura/          SVG of the bandura; strings from the preset geometry, highlighted per frame.
  *   piano-roll/       canvas roll per string; click = seek, drag = loop; «Редагувати» → edit notes (piano-roll/edit/)
  *                     and repair Audiveris rhythm («Зсунути далі», «Вирівняти з іншим станом»).

@@ -15,6 +15,9 @@
  *   rename / moveToTrash / restoreFromTrash   rev+1 (title lives in the row and in the doc)
  *   purge(id)               the row, its versions and pages — gone
  *   list('active'|'trash'), get(id), history(id), pages(id)   reads
+ *   saveCalibration / latestCalibration / calibrations   string calibrations per instrument (F15), append-only;
+ *                           the newest is the active one. Recordings keep only a reference to their audio file
+ *                           (`create(score, {recording})` → CompositionInfo.recording), not the audio.
  *
  * Score ⇄ stored doc: core/score `scoreToJson` / `scoreFromJson` (schemaVersion 1).
  * Folders: model/ — rows and returned types; store/ — Dexie schema; content/ — what "same content" means;
@@ -22,15 +25,20 @@
  */
 import { scoreFromJson, scoreToJson, type Score } from '../score';
 import { contentHash } from './content/content-hash';
+import type { RecordingCalibration } from '../recognition/recording';
 import type {
+  CalibrationInfo,
+  CalibrationRow,
   Composition,
   CompositionInfo,
   CompositionRow,
   CreateResult,
+  RecordingRef,
   SaveResult,
   ScanPage,
   ScanPageInput,
   SnapshotResult,
+  StoredCalibration,
   VersionInfo,
   VersionReason,
   VersionRow,
@@ -39,13 +47,16 @@ import { openDb, type DbOptions } from './store/database';
 import { needsAutoVersion } from './versions/policy';
 
 export type {
+  CalibrationInfo,
   Composition,
   CompositionInfo,
   CreateResult,
+  RecordingRef,
   SaveResult,
   ScanPage,
   ScanPageInput,
   SnapshotResult,
+  StoredCalibration,
   VersionInfo,
   VersionReason,
 } from './model/records';
@@ -57,7 +68,7 @@ export interface Library {
   list(view?: 'active' | 'trash'): Promise<CompositionInfo[]>;
   get(id: string): Promise<Composition | null>;
   /** Saves a new composition (with its first version and scan pages), or finds the same content already saved. */
-  create(score: Score, opts?: { title?: string; pages?: readonly ScanPageInput[] }): Promise<CreateResult>;
+  create(score: Score, opts?: { title?: string; pages?: readonly ScanPageInput[]; recording?: RecordingRef }): Promise<CreateResult>;
   /** Autosave of the current document. */
   save(id: string, score: Score): Promise<SaveResult>;
   /** Writes the stored document as a version. */
@@ -73,6 +84,12 @@ export interface Library {
   purge(id: string): Promise<void>;
   /** Scan pages in order (empty for files). */
   pages(id: string): Promise<ScanPage[]>;
+  /** Keeps a new calibration; it becomes the instrument's active one. */
+  saveCalibration(calibration: RecordingCalibration, sourceName: string): Promise<CalibrationInfo>;
+  /** The newest calibration of the instrument, or null. */
+  latestCalibration(instrumentId: string): Promise<StoredCalibration | null>;
+  /** Newest first. */
+  calibrations(instrumentId: string): Promise<CalibrationInfo[]>;
   close(): void;
 }
 
@@ -137,6 +154,11 @@ export function openLibrary(opts: LibraryOptions = {}): Library {
     await db.compositions.update(id, { ...change, rev: r.rev + 1, updatedAt: now() });
   }
 
+  async function calibrationRows(instrumentId: string): Promise<CalibrationRow[]> {
+    const rows = await db.calibrations.where('instrumentId').equals(instrumentId).toArray();
+    return rows.sort((a, b) => b.createdAt - a.createdAt);
+  }
+
   return {
     async list(view = 'active') {
       const rows = await db.compositions.toArray();
@@ -179,6 +201,7 @@ export function openLibrary(opts: LibraryOptions = {}): Library {
           contentHash: hash,
           pageCount: pages.length,
           lastVersionAt: t,
+          ...(opts.recording ? { recording: { ...opts.recording } } : {}),
         };
         await db.compositions.add(r);
         await addVersion(r, 'create', t);
@@ -257,6 +280,21 @@ export function openLibrary(opts: LibraryOptions = {}): Library {
       return rows.map(({ png, ...p }) => ({ ...p, png: new Blob([png], { type: 'image/png' }) }));
     },
 
+    async saveCalibration(calibration, sourceName) {
+      const row: CalibrationRow = { id: uuid(), instrumentId: calibration.instrumentId, createdAt: now(), sourceName, calibration };
+      await db.calibrations.add(row);
+      return calibrationInfo(row);
+    },
+
+    async latestCalibration(instrumentId) {
+      const [newest] = await calibrationRows(instrumentId);
+      return newest ? { ...calibrationInfo(newest), calibration: newest.calibration } : null;
+    },
+
+    async calibrations(instrumentId) {
+      return (await calibrationRows(instrumentId)).map(calibrationInfo);
+    },
+
     close() {
       db.dexie.close();
     },
@@ -273,7 +311,12 @@ function info(r: CompositionRow): CompositionInfo {
     deletedAt: r.deletedAt,
     rev: r.rev,
     pageCount: r.pageCount,
+    ...(r.recording ? { recording: r.recording } : {}),
   };
+}
+
+function calibrationInfo(r: CalibrationRow): CalibrationInfo {
+  return { id: r.id, instrumentId: r.instrumentId, createdAt: r.createdAt, sourceName: r.sourceName };
 }
 
 function composition(r: CompositionRow): Composition {

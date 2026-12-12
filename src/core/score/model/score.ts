@@ -5,7 +5,8 @@ export type Hand = 'L' | 'R';
 
 export type PartRole = 'voice' | 'bandura';
 export type Staff = 'treble' | 'bass';
-export type ScoreSource = 'musicxml' | 'midi' | 'omr' | 'audio';
+/** `recording`: the user's own playing transcribed (F15, free time at 60 BPM); `audio`: someone else's recording (v1). */
+export type ScoreSource = 'musicxml' | 'midi' | 'omr' | 'recording' | 'audio';
 export type Step = 'C' | 'D' | 'E' | 'F' | 'G' | 'A' | 'B';
 
 /** How the note is written (D, B♭…). MIDI numbers lose this; export needs it. */

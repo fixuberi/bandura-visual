@@ -15,6 +15,8 @@
  *     -> Score { source: 'omr', title з імені першого файлу, темп 60 якщо в XML немає } + report
  *
  * Нот без струни (missing) тут не рахуємо: це робить buildTimeline у викликача.
+ *
+ * Запис власної гри -> Score (F15, MR.3) - окремий вхід core/recognition/recording (калібрування струн + метод B спайка S3).
  */
 import { importMusicXml, type Score } from '../score';
 import { BANDURA_PART_ID, mergeScanStaves, type PageXml, VOICE_PART_ID } from './scan-staves';

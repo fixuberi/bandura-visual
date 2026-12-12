@@ -39,6 +39,13 @@ export type RecognizeResult =
   | { readonly ok: true; readonly pages: readonly RecognizedPage[] }
   | { readonly ok: false; readonly error: RecognizeError };
 
+/** An audio file the user picked in main's dialog (F15): bytes + where it is (MR.4 plays it from there). */
+export interface AudioFile {
+  readonly fileName: string;
+  readonly path: string;
+  readonly bytes: Uint8Array;
+}
+
 export interface BanduraDesktopApi {
   readonly isDesktop: true;
   readonly versions: { readonly electron: string; readonly chrome: string; readonly node: string };
@@ -46,6 +53,11 @@ export interface BanduraDesktopApi {
   saveRecording(fileName: string, wav: ArrayBuffer): Promise<{ path: string }>;
   /** Opens that folder in the system file manager. */
   showRecordingsFolder(): Promise<void>;
+  /**
+   * Dialog «open an audio file» (WAV, FLAC, MP3, OGG, M4A; starts in the recordings folder) → its bytes and path.
+   * null = closed. `purpose` only changes the dialog title.
+   */
+  openAudioFile(purpose: 'calibration' | 'recording'): Promise<AudioFile | null>;
   /**
    * Скан -> MusicXML: main сам показує діалог вибору сторінок і запускає Audiveris (шляхів рендерер не знає).
    * null = користувач закрив діалог. Прогрес — через onRecognizeProgress.

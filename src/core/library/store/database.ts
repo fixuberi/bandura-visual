@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie';
-import type { CompositionRow, ScanPageRow, VersionRow } from '../model/records';
+import type { CalibrationRow, CompositionRow, ScanPageRow, VersionRow } from '../model/records';
 
 export const DEFAULT_DB_NAME = 'bandura-visual-library';
 
@@ -8,6 +8,7 @@ export interface LibraryDb {
   readonly compositions: Table<CompositionRow, string>;
   readonly versions: Table<VersionRow, string>;
   readonly scanPages: Table<ScanPageRow, [string, number]>;
+  readonly calibrations: Table<CalibrationRow, string>;
 }
 
 export interface DbOptions {
@@ -31,10 +32,13 @@ export function openDb(opts: DbOptions = {}): LibraryDb {
     versions: 'id, compositionId',
     scanPages: '[compositionId+index], compositionId',
   });
+  // 2 (MR.3): string calibrations of the instruments; nothing to migrate.
+  dexie.version(2).stores({ calibrations: 'id, instrumentId, createdAt' });
   return {
     dexie,
     compositions: dexie.table('compositions'),
     versions: dexie.table('versions'),
     scanPages: dexie.table('scanPages'),
+    calibrations: dexie.table('calibrations'),
   };
 }

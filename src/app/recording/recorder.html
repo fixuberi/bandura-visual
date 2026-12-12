@@ -52,6 +52,10 @@
     } @else {
       (завантажено через браузер)
     }
+    @if (recognizer.lastTake()) {
+      <button type="button" [disabled]="!!recognizer.busy()" (click)="recognize()">Розпізнати</button>
+      <button type="button" [disabled]="!!recognizer.busy()" (click)="calibrateFromTake()">Калібрувати за цим записом</button>
+    }
   </p>
 }
 @if (error(); as e) {

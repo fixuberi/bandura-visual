@@ -20,6 +20,7 @@ import {
 import type { BanduraDesktopApi } from '../desktop/desktop-api';
 import { PlayerSession } from '../session/player-session';
 import { formatTime } from '../text/format-time';
+import { RecordingRecognizer } from '../transcription/recording-recognizer';
 import { FrameClock } from '../transport/frame-clock';
 import { defaultRecordingName, startErrorText } from './names';
 
@@ -30,6 +31,7 @@ type State = 'idle' | 'starting' | 'recording' | 'saving';
  * The signal is raw (core/recording). Start pauses playback; stop encodes the take and saves it —
  * through the Electron preload into Documents/Bandura Visual/Записи, or as a browser download.
  * The meter, the clip lamp and the elapsed time are written per frame, outside change detection (O14).
+ * The saved take stays in memory (RecordingRecognizer.lastTake) for «Розпізнати» / «Калібрувати за цим записом» (F15).
  */
 @Component({
   selector: 'app-recorder',
@@ -47,6 +49,7 @@ export class Recorder {
   protected readonly inputInfo = signal('');
   protected readonly desktop: BanduraDesktopApi | undefined = window.banduraDesktop;
 
+  protected readonly recognizer = inject(RecordingRecognizer);
   private readonly player = inject(PlayerSession);
   private readonly clock = inject(FrameClock);
   private readonly barRef = viewChild<ElementRef<HTMLElement>>('bar');
@@ -108,19 +111,35 @@ export class Recorder {
       if (!recording.samples.length) throw new Error('empty');
       const fileName = `${this.name().trim() || this.startedName}.wav`;
       const wav = encodeWav(recording);
+      let path: string | undefined;
+      let savedName = fileName;
       if (this.desktop) {
-        const { path } = await this.desktop.saveRecording(fileName, wav);
-        this.saved.set({ fileName: path.split(/[\\/]/).pop() ?? fileName, inFolder: true });
+        path = (await this.desktop.saveRecording(fileName, wav)).path;
+        savedName = path.split(/[\\/]/).pop() ?? fileName;
+        this.saved.set({ fileName: savedName, inFolder: true });
       } else {
         download(fileName, wav);
         this.saved.set({ fileName, inFolder: false });
       }
+      this.recognizer.lastTake.set({ ...recording, fileName: savedName, ...(path ? { path } : {}) });
     } catch (e) {
       this.error.set(
         (e as Error).message === 'empty' ? 'Запис порожній — нічого зберігати.' : 'Не вдалося зберегти запис.',
       );
     }
     this.state.set('idle');
+  }
+
+  protected recognize(): void {
+    const take = this.recognizer.lastTake();
+    if (take) void this.recognizer.transcribe(take);
+  }
+
+  protected calibrateFromTake(): void {
+    const take = this.recognizer.lastTake();
+    if (!take) return;
+    this.recognizer.openPanel();
+    void this.recognizer.calibrate(take);
   }
 
   protected showFolder(): void {

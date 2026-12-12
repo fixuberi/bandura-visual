@@ -1,5 +1,5 @@
 import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
-import { openLibrary, type CompositionInfo, type Library, type ScanPage, type ScanPageInput, type SnapshotResult, type VersionInfo } from '../../core/library';
+import { openLibrary, type CompositionInfo, type Library, type RecordingRef, type ScanPage, type ScanPageInput, type SnapshotResult, type VersionInfo } from '../../core/library';
 import type { Score } from '../../core/score';
 import { PlayerSession } from '../session/player-session';
 import { Autosave } from './autosave';
@@ -65,11 +65,11 @@ export class LibrarySession {
     if (score) await this.keep(score, file.name.replace(/\.[^.]+$/, '') || file.name);
   }
 
-  /** Saves a just-loaded piece (file or scan) and marks it as the current entry. */
-  async keep(score: Score, title: string, pages?: readonly ScanPageInput[]): Promise<void> {
+  /** Saves a just-loaded piece (file, scan or transcribed recording) and marks it as the current entry. */
+  async keep(score: Score, title: string, extra: { pages?: readonly ScanPageInput[]; recording?: RecordingRef } = {}): Promise<void> {
     if (!this.library) return;
     await this.guard('зберегти в бібліотеку', async () => {
-      const created = await this.library!.create(score, { title, pages });
+      const created = await this.library!.create(score, { title, ...extra });
       this.session.attachComposition(score, created.id, created.title);
       remember(created.id);
       await this.refresh();

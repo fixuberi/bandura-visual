@@ -58,6 +58,7 @@ export class PlayerSession {
     const timeline = buildTimeline(score, this.instrument);
     this.transport.pause();
     this.transport.load(timeline, this.instrument, score.tempoBpm);
+    if (score.source === 'recording') this.transport.setMetronome(false); // free time (Q13b): no beat to click
     this.loopRange.set(null);
     this.transport.setLoop(null);
     this.piece.set({ name, score, timeline, compositionId });

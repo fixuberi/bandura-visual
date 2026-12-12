@@ -26,6 +26,8 @@ import type { Score } from './model/score';
 import { assembleScore } from './linearize/assemble';
 import { readMusicXml } from './musicxml/read';
 export { SCAN_BOX_ATTR } from './musicxml/read';
+export { newId } from './model/score';
+export { spell } from './model/spelling';
 import { writeMusicXml } from './musicxml/write';
 import { readMidi } from './midi/read';
 import { writeMidi } from './midi/write';
