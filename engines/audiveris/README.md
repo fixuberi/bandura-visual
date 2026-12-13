@@ -1,19 +1,19 @@
 # engines/audiveris
 
-OMR-рушій для «Відкрити скан…» (M1.5). Бінарники сюди кладуться вручну й **не в git** (`runtime/` у `.gitignore`: ≈ 165 МБ разом із JRE).
+OMR engine for «Відкрити скан…» (Open scan…) (M1.5). Binaries are put here manually and **not in git** (`runtime/` is in `.gitignore`: ≈ 165 MB together with the JRE).
 
-Очікувана структура:
+Expected structure:
 
 ```
 engines/audiveris/runtime/
-  Audiveris.exe, app/, runtime/   <- розпакований Audiveris 5.11.0 (зі своїм JRE)
+  Audiveris.exe, app/, runtime/   <- unpacked Audiveris 5.11.0 (with its own JRE)
   tessdata/eng.traineddata, ukr.traineddata
 ```
 
-Як отримати:
-- Audiveris 5.11.0: MSI з GitHub releases (Audiveris/audiveris), розпакувати без встановлення:
-  `msiexec /a Audiveris-5.11.0-windows-x86_64.msi /qn TARGETDIR=<тека>`; вміст `<тека>\Audiveris` -> `runtime/`.
-- tessdata: `eng` і `ukr` з github.com/tesseract-ocr/tessdata -> `runtime/tessdata/`.
+How to get it:
+- Audiveris 5.11.0: MSI from GitHub releases (Audiveris/audiveris), unpack without installing:
+  `msiexec /a Audiveris-5.11.0-windows-x86_64.msi /qn TARGETDIR=<folder>`; contents of `<folder>\Audiveris` -> `runtime/`.
+- tessdata: `eng` and `ukr` from github.com/tesseract-ocr/tessdata -> `runtime/tessdata/`.
 
-Де шукає застосунок (electron/recognition/audiveris.ts): `BANDURA_AUDIVERIS_HOME` -> `<resources>/engines/audiveris` (пакування, M5) -> цей `runtime/`.
-Конфіг і мови OCR Audiveris отримує у власному APPDATA (`<userData>/engines/audiveris/`), tessdata копіюється туди при першому запуску.
+Where the app looks (electron/recognition/audiveris.ts): `BANDURA_AUDIVERIS_HOME` -> `<resources>/engines/audiveris` (packaging, M5) -> this `runtime/`.
+Audiveris gets its config and OCR languages in its own APPDATA (`<userData>/engines/audiveris/`); tessdata is copied there on first launch.

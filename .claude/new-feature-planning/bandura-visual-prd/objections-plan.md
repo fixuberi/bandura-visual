@@ -1,26 +1,26 @@
-# План відповіді на заперечення
+# Plan for responding to the objections
 
-Статус: **approved** · 2026-11-09 · Відповіді Q-A…Q-F — у [final-plan.md](final-plan.md) · Заперечення: [critic-objections.md](critic-objections.md) · Архітектура: [architecture.md](architecture.md)
+Status: **approved** · 2026-11-09 · Answers Q-A…Q-F — in [final-plan.md](final-plan.md) · Objections: [critic-objections.md](critic-objections.md) · Architecture: [architecture.md](architecture.md)
 
-Перевірено вручну: скани в [inputs/scans/](inputs/scans/) мають 904×1280 і 842×1280 px (O13 підтверджено); тактових рисок у системах немає (O1); дужки «[» з «л.р.» охоплюють частину акорду (O5).
+Checked manually: the scans in [inputs/scans/](inputs/scans/) are 904×1280 and 842×1280 px (O13 confirmed); there are no barlines in the systems (O1); the "[" brackets with "л.р." (left hand) cover part of a chord (O5).
 
-| # | Позиція | Що змінюємо | Рішення користувача |
+| # | Position | What changes | User decision |
 |---|---|---|---|
-| O1 | ✅ приймаю | `Score.systems[]` (сторінка, рядок, bbox) замість обов'язкових тактів; луп — виділення на piano-roll або система; метроном — лише долі ♩; імпорт терпить відсутній `<time>` | Q-A |
-| O2 | ✅ приймаю | S1 порівнює oemer, homr, Audiveris на еталоні; темп для OMR вводить користувач при імпорті | — |
-| O3 | ✅ приймаю | Поріг go/no-go записуємо до S1; не взяли — одразу Tauri | Q-C |
-| O4 | ✅ приймаю | Новий етап M−1: еталонний MusicXML партії бандури «Про Супруна» (руки — текстом). Еталон S1, фікстура M1, перевірка октав | Q-B |
-| O5 | ✅ приймаю | `Note.hand` на рівні ноти; правило імпорту «ноти під дужкою [ — рука з позначки»; `HandMark` лише як жест редактора. Виправити PRD §3a: «діє до наступної» не покриває дужок | — |
-| O6 | ✅ приймаю | Ролі станів — за розкладкою (пара під фігурною дужкою = бандура), підтвердження на мініатюрі системи; стан голосу маскуємо до OMR; злиття сторінок — на рівні `Score` по системах | — |
-| O7 | ✅ приймаю | Межі систем — точки синхронізації станів; вирівнювання за x-координатами голівок, якщо OMR їх дає; операції редактора «зсунути далі», «вирівняти з іншим станом» | — |
-| O8 | ✅ приймаю | Розпізнавач повертає ще `{noteId → page, bbox}`: клік по ноті ↔ підсвітка на скані; операції під типові помилки OMR; запасний шлях — туди-назад через MuseScore | Q-E |
-| O9 | ✅ приймаю | Ліги зливаються при імпорті; `buildTimeline` дедуплікує (струна, tOn) і обрізає попередню подію на тій самій струні; unit-тести | — |
-| O10 | ✅ приймаю | `graceGroup` + `graceIndex`; k-й із n — за (n−k)·Δ до основної ноти, Δ = min(60 мс, проміжок / n). Замінює D2 | Q-F |
-| O11 | ✅ приймаю | Таблиця `score_versions` (лише додавання рядків) = історія + відновлення; `pg_dump` через session pooler — другий шар; тест відновлення — критерій приймання M2 | Q-D |
-| O12 | ✅ приймаю | Серверний `rev`, `updated_at = now()`, `deleted_at`; RPC `save_score(id, base_rev, doc)` з виявленням конфлікту | — |
-| O13 | ✅ приймаю | S1 — лише на оригінальних фото в повній роздільності; UI міряє відстань між лініями (попередження < ~15 px); порада знімати сторінку плоско | потрібні оригінали фото |
-| O14 | ✅ приймаю | Щипки плануються в AudioWorklet за списком подій; підсвітка малюється поза React; повзунок калібрування затримки; перевірка slow-mo зйомкою — критерій M1 | — |
-| O15 | ✅ приймаю | N струн у пресеті; `mapPitch` за MIDI-номером; `Note.stringOverride?`; повтори розгортаються при імпорті; руки експортуються як `<words>` | — |
-| O16 | ✅ приймаю | Після M1 — тонкий наскрізний зріз «OMR → імпорт → гра» без редактора | — |
+| O1 | ✅ accepted | `Score.systems[]` (page, line, bbox) instead of mandatory measures; loop — selection on the piano-roll or a system; metronome — only ♩ beats; import tolerates a missing `<time>` | Q-A |
+| O2 | ✅ accepted | S1 compares oemer, homr, Audiveris on the reference; the OMR tempo is entered by the user at import | — |
+| O3 | ✅ accepted | We record the go/no-go threshold before S1; not met — straight to Tauri | Q-C |
+| O4 | ✅ accepted | New stage M−1: reference MusicXML of the bandura part of "Pro Supruna" (hands as text). S1 reference, M1 fixture, octave check | Q-B |
+| O5 | ✅ accepted | `Note.hand` at note level; import rule "notes under a bracket [ — the hand from the mark"; `HandMark` only as an editor gesture. Fix PRD §3a: "applies until the next one" does not cover brackets | — |
+| O6 | ✅ accepted | Staff roles by layout (pair under the curly brace = bandura), confirmation on the system thumbnail; the voice staff is masked before OMR; page merging at the `Score` level by systems | — |
+| O7 | ✅ accepted | System boundaries are staff sync points; alignment by notehead x-coordinates if OMR provides them; editor operations "shift further", "align with the other staff" | — |
+| O8 | ✅ accepted | The recognizer also returns `{noteId → page, bbox}`: a click on a note ↔ highlight on the scan; operations for typical OMR errors; fallback — round trip through MuseScore | Q-E |
+| O9 | ✅ accepted | Ties are merged on import; `buildTimeline` deduplicates (string, tOn) and truncates the previous event on the same string; unit tests | — |
+| O10 | ✅ accepted | `graceGroup` + `graceIndex`; the k-th of n — (n−k)·Δ before the main note, Δ = min(60 ms, gap / n). Replaces D2 | Q-F |
+| O11 | ✅ accepted | `score_versions` table (append-only) = history + restore; `pg_dump` via the session pooler — second layer; restore test — an M2 acceptance criterion | Q-D |
+| O12 | ✅ accepted | Server `rev`, `updated_at = now()`, `deleted_at`; RPC `save_score(id, base_rev, doc)` with conflict detection | — |
+| O13 | ✅ accepted | S1 only on original photos at full resolution; the UI measures line spacing (warning < ~15 px); advice to photograph the page flat | original photos needed |
+| O14 | ✅ accepted | Plucks are scheduled in an AudioWorklet from the event list; highlighting is drawn outside React; latency calibration slider; slow-mo capture check — an M1 criterion | — |
+| O15 | ✅ accepted | N strings in the preset; `mapPitch` by MIDI number; `Note.stringOverride?`; repeats unrolled on import; hands exported as `<words>` | — |
+| O16 | ✅ accepted | After M1 — a thin end-to-end slice "OMR → import → play" without the editor | — |
 
-Порядок етапів — у [final-plan.md](final-plan.md).
+Stage order — in [final-plan.md](final-plan.md).

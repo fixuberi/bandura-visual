@@ -1,249 +1,249 @@
-# Беклог v2 — історії для Linear
+# Backlog v2 — stories for Linear
 
-Джерело правди для обсягу робіт і статусів. Рішення й питання — у [plan.md](plan.md).
+Source of truth for scope and statuses. Decisions and questions are in [plan.md](plan.md).
 
-## Як заводити в Linear
+## How to enter into Linear
 
-| Тут | У Linear |
+| Here | In Linear |
 |---|---|
-| Епік `E*` | Project (назва = назва епіка) |
-| Історія `BV-*` | Issue; заголовок = текст після ID; ID лишити в описі як `ref: BV-*` |
-| «Що» + «Готово, коли» | Description (чекліст як є) |
-| Пріоритет | Priority: Urgent / High / Medium / Low |
-| Оцінка | Estimate, бали 1 · 2 · 3 · 5 · 8 |
-| Виконавець | Label: `agent:opus`, `agent:sonnet` або `owner:me` (робиш ти) |
-| Залежить від | Relation «blocked by» |
-| Статус ⬜ / 🔄 / ✅ / ⏸ | Backlog / In Progress / Done / Blocked (чекає входу) |
+| Epic `E*` | Project (name = epic name) |
+| Story `BV-*` | Issue; title = the text after the ID; keep the ID in the description as `ref: BV-*` |
+| "What" + "Done when" | Description (checklist as is) |
+| Priority | Priority: Urgent / High / Medium / Low |
+| Estimate | Estimate, points 1 · 2 · 3 · 5 · 8 |
+| Assignee | Label: `agent:opus`, `agent:sonnet` or `owner:me` (you do it) |
+| Depends on | Relation "blocked by" |
+| Status ⬜ / 🔄 / ✅ / ⏸ | Backlog / In Progress / Done / Blocked (waiting for input) |
 
-Формат кожної історії однаковий: заголовок `### BV-NN Назва`, рядок полів, «Що», «Готово, коли». Перевірку UI робиш ти — це останній пункт чекліста в UI-історіях.
+Every story has the same format: heading `### BV-NN Title`, a fields line, "What", "Done when". You do the UI check — it is the last checklist item in UI stories.
 
 ---
 
-## E0 Перевірки наявного
+## E0 Checks of existing work
 
-### BV-00 Перевірити наявні фічі перед рефакторингом
-- **Статус:** ⬜ · **Пріоритет:** High · **Оцінка:** 2 · **Виконавець:** owner:me · **Залежить від:** —
-- **Що:** пройти UI-перевірки, які ще не зроблено, щоб рефакторинг мав точку відліку.
-- **Готово, коли:**
-  - [ ] MV.3 — скан «Про Супруна»: голос видно й чути, вимикається, гучність регулюється
-  - [ ] M3a′ — правки на скані: зсув, струна, тривалість, форшлаг, undo, автозбереження після перезапуску (руки не перевіряємо, D22)
-  - [ ] M3b′ — панель «Скан»: рамки на голівках, клік стрічка ↔ скан, «За грою», «Зсунути далі», «Вирівняти з іншим станом», undo; на слух стани разом
-  - [ ] MR.3′ — «Калібрування» → `strings-1-21.wav` → «Зберегти»; «Відкрити запис…» → `chords.wav` → ноти, гра; після перезапуску запис у бібліотеці
+### BV-00 Check existing features before refactoring
+- **Status:** ⬜ · **Priority:** High · **Estimate:** 2 · **Assignee:** owner:me · **Depends on:** —
+- **What:** go through the UI checks that are not done yet, so the refactoring has a baseline.
+- **Done when:**
+  - [ ] MV.3 — scan "Pro Supruna": voice visible and audible, can be turned off, volume adjustable
+  - [ ] M3a′ — edits on the scan: shift, string, duration, grace note, undo, autosave after a restart (hands not checked, D22)
+  - [ ] M3b′ — the «Скан» (Scan) panel: boxes on the heads, click strip ↔ scan, «За грою» (Follow playback), «Зсунути далі» (Shift later), «Вирівняти з іншим станом» (Align with other staff), undo; by ear the staves are together
+  - [ ] MR.3′ — «Калібрування» (Calibration) → `strings-1-21.wav` → «Зберегти» (Save); «Відкрити запис…» (Open recording…) → `chords.wav` → notes, play; after a restart the recording is in the library
 
-## E1 Рефакторинг: прибрати руки (D22)
+## E1 Refactoring: remove hands (D22)
 
-Інші історії рефакторингу додає workflow рефакторингових сесій.
+Other refactoring stories are added by the refactoring-sessions workflow.
 
-### BV-01 Прибрати руки з ядра
-- **Статус:** ⬜ · **Пріоритет:** High · **Оцінка:** 2 · **Виконавець:** agent:sonnet · **Залежить від:** BV-00
-- **Що:** прибрати `Note.hand` і все, що його читає або пише, у `src/core/`.
-- **Готово, коли:**
-  - [ ] У моделі Score немає руки
-  - [ ] Імпорт MusicXML не розбирає «пр.р.» / «л.р.» і дужки «[»; експорт не пише руки
-  - [ ] `applyEdit` без правки руки; timeline без руки
-  - [ ] Старі записи бібліотеки з полем `hand` відкриваються без помилок
-  - [ ] Тести, `ng build`, `electron:compile` зелені
+### BV-01 Remove hands from the core
+- **Status:** ⬜ · **Priority:** High · **Estimate:** 2 · **Assignee:** agent:sonnet · **Depends on:** BV-00
+- **What:** remove `Note.hand` and everything that reads or writes it in `src/core/`.
+- **Done when:**
+  - [ ] The Score model has no hand
+  - [ ] MusicXML import does not parse «пр.р.» / «л.р.» (r.h. / l.h.) and the "[" brackets; export does not write hands
+  - [ ] `applyEdit` without a hand edit; timeline without a hand
+  - [ ] Old library records with a `hand` field open without errors
+  - [ ] Tests, `ng build`, `electron:compile` green
 
-### BV-02 Прибрати руки з UI
-- **Статус:** ⬜ · **Пріоритет:** High · **Оцінка:** 1 · **Виконавець:** agent:sonnet · **Залежить від:** BV-01
-- **Що:** кольори руки в підсвітці бандури й piano-roll, пункти легенди, клавіші L / R / 0, токени `--bv-hand-*`.
-- **Готово, коли:**
-  - [ ] Підсвітка — лише «зараз» / «наступна» / «поза строєм» / «цикл»
-  - [ ] У `colors.scss` і коді немає `hand`-токенів
-  - [ ] Ти: перевірка UI
+### BV-02 Remove hands from the UI
+- **Status:** ⬜ · **Priority:** High · **Estimate:** 1 · **Assignee:** agent:sonnet · **Depends on:** BV-01
+- **What:** hand colors in the bandura and piano-roll highlighting, legend items, keys L / R / 0, `--bv-hand-*` tokens.
+- **Done when:**
+  - [ ] Highlighting — only «зараз» (now) / «наступна» (next) / «поза строєм» (out of tuning) / «цикл» (loop)
+  - [ ] No `hand` tokens in `colors.scss` or in the code
+  - [ ] You: UI check
 
-## E2 Сторінки й редизайн (D24, D29, D30)
+## E2 Pages and redesign (D24, D29, D30)
 
-### BV-10 Вайрфрейми сторінок
-- **Статус:** ⬜ · **Пріоритет:** High · **Оцінка:** 2 · **Виконавець:** agent:opus + owner:me · **Залежить від:** —
-- **Що:** HTML-вайрфрейми: «Композиція» — 2 варіанти; «Бібліотека» і «Інструменти» — по одному. Кольори — лише з `colors.scss`.
-- **Готово, коли:**
-  - [ ] «Композиція»: вертикальна панель зліва (кнопки, перемотка, ▶ / ⏸), групи за D29, бандура на всю висоту, пам'ятка «Акорди» біля малюнка, «Звук» біля горизонтального piano-roll
-  - [ ] «Бібліотека»: групи «Скани» з композиціями, «Файли», «Записи»; фільтр «композиції / вправи»; версії під композицією
-  - [ ] «Інструменти»: список бандур, струни, історія калібрувань, тюнер
-  - [ ] Ти: обрав варіант, правки внесено
+### BV-10 Page wireframes
+- **Status:** ⬜ · **Priority:** High · **Estimate:** 2 · **Assignee:** agent:opus + owner:me · **Depends on:** —
+- **What:** HTML wireframes: «Композиція» (Composition) — 2 variants; «Бібліотека» (Library) and «Інструменти» (Instruments) — one each. Colors — only from `colors.scss`.
+- **Done when:**
+  - [ ] «Композиція»: vertical panel on the left (buttons, seek, ▶ / ⏸), groups per D29, the bandura at full height, the «Акорди» (Chords) cheat sheet next to the drawing, «Звук» (Sound) next to the horizontal piano-roll
+  - [ ] «Бібліотека»: groups «Скани» (Scans) with compositions, «Файли» (Files), «Записи» (Recordings); filter «композиції / вправи» (compositions / exercises); versions under the composition
+  - [ ] «Інструменти»: list of banduras, strings, calibration history, tuner
+  - [ ] You: chose a variant, edits made
 
-### BV-11 Роутинг: «Бібліотека», «Композиція», «Інструменти»
-- **Статус:** ⬜ · **Пріоритет:** High · **Оцінка:** 2 · **Виконавець:** agent:sonnet · **Залежить від:** BV-10
-- **Що:** Angular router (зараз його немає) і навігація між трьома сторінками; працює під `app://` і на dev-сервері.
-- **Готово, коли:**
-  - [ ] Старт — «Бібліотека» (D30, D37)
-  - [ ] Відкриття композиції веде на «Композицію»; повернення до бібліотеки не вивантажує композицію
-  - [ ] Перезавантаження вікна на будь-якій сторінці не дає 404 під `app://`
-  - [ ] Тести, build, electron:compile зелені
+### BV-11 Routing: «Бібліотека», «Композиція», «Інструменти»
+- **Status:** ⬜ · **Priority:** High · **Estimate:** 2 · **Assignee:** agent:sonnet · **Depends on:** BV-10
+- **What:** Angular router (there is none now) and navigation between the three pages; works under `app://` and on the dev server.
+- **Done when:**
+  - [ ] Start — «Бібліотека» (D30, D37)
+  - [ ] Opening a composition leads to «Композиція»; going back to the library does not unload the composition
+  - [ ] Reloading the window on any page gives no 404 under `app://`
+  - [ ] Tests, build, electron:compile green
 
-### BV-12 Діалог «Відкрити»
-- **Статус:** ⬜ · **Пріоритет:** High · **Оцінка:** 3 · **Виконавець:** agent:sonnet · **Залежить від:** BV-11, BV-20
-- **Що:** один діалог замість окремих кнопок: скан / файл (MusicXML, MIDI) / запис (WAV) / з бібліотеки.
-- **Готово, коли:**
-  - [ ] Для скану діалог питає «Композиція чи вправа» (D27), тип зберігається на скані
-  - [ ] «З бібліотеки» відкриває вже розпізнане без повторного розпізнавання
-  - [ ] Прогрес і «Скасувати» розпізнавання скану — в діалозі
-  - [ ] Ти: перевірка UI
+### BV-12 The «Відкрити» dialog
+- **Status:** ⬜ · **Priority:** High · **Estimate:** 3 · **Assignee:** agent:sonnet · **Depends on:** BV-11, BV-20
+- **What:** one dialog instead of separate buttons: scan / file (MusicXML, MIDI) / recording (WAV) / from the library. («Відкрити» = Open)
+- **Done when:**
+  - [ ] For a scan the dialog asks «Композиція чи вправа» (Composition or exercise) (D27), the type is stored on the scan
+  - [ ] "From the library" opens what is already recognized without re-recognition
+  - [ ] Scan recognition progress and «Скасувати» (Cancel) — in the dialog
+  - [ ] You: UI check
 
-### BV-13 Редизайн сторінки «Композиція»
-- **Статус:** ⬜ · **Пріоритет:** High · **Оцінка:** 5 · **Виконавець:** agent:opus · **Залежить від:** BV-10, BV-11, BV-02
-- **Що:** розкладка за обраним вайрфреймом.
-- **Готово, коли:**
-  - [ ] Вертикальна панель зліва: «Відкрити ▾», «Відтворення» (▶ / ⏸, вертикальна перемотка, цикл), «Вигляд ▾» (підписи струн, панель «Скан»), «Редагування», «Запис» (мікрофон, ●, «Розпізнати»)
-  - [ ] Бандура займає всю доступну висоту
-  - [ ] Пам'ятка «Акорди» — у вільному місці біля малюнка
-  - [ ] «Звук» біля piano-roll: темп, метроном, «Голос» + гучність; затримка звуку — у ▾
-  - [ ] Piano-roll горизонтальний, під бандурою
-  - [ ] Ти: перевірка UI
+### BV-13 Redesign of the «Композиція» page
+- **Status:** ⬜ · **Priority:** High · **Estimate:** 5 · **Assignee:** agent:opus · **Depends on:** BV-10, BV-11, BV-02
+- **What:** layout per the chosen wireframe.
+- **Done when:**
+  - [ ] Vertical panel on the left: «Відкрити ▾» (Open ▾), «Відтворення» (Playback) (▶ / ⏸, vertical seek, loop), «Вигляд ▾» (View ▾) (string labels, the «Скан» panel), «Редагування» (Editing), «Запис» (Recording) (microphone, ●, «Розпізнати» (Recognize))
+  - [ ] The bandura takes the whole available height
+  - [ ] The «Акорди» cheat sheet — in free space next to the drawing
+  - [ ] «Звук» next to the piano-roll: tempo, metronome, «Голос» (Voice) + volume; sound latency — in ▾
+  - [ ] Piano-roll horizontal, under the bandura
+  - [ ] You: UI check
 
-### BV-14 Piano-roll: назва ноти при наведенні
-- **Статус:** ⬜ · **Пріоритет:** Medium · **Оцінка:** 1 · **Виконавець:** agent:sonnet · **Залежить від:** —
-- **Що:** наведення миші на прямокутник ноти підсвічує назву її рядка в лівій колонці.
-- **Готово, коли:**
-  - [ ] Підсвітка зникає, коли миша йде з ноти; працює і в режимі «Редагувати»
-  - [ ] Ти: перевірка UI
+### BV-14 Piano-roll: note name on hover
+- **Status:** ⬜ · **Priority:** Medium · **Estimate:** 1 · **Assignee:** agent:sonnet · **Depends on:** —
+- **What:** hovering the mouse over a note rectangle highlights the name of its row in the left column.
+- **Done when:**
+  - [ ] The highlight disappears when the mouse leaves the note; works in the «Редагувати» (Edit) mode too
+  - [ ] You: UI check
 
-## E3 Бібліотека (D31)
+## E3 Library (D31)
 
-### BV-20 Модель: скани, тип, групи
-- **Статус:** ⬜ · **Пріоритет:** High · **Оцінка:** 3 · **Виконавець:** agent:opus · **Залежить від:** BV-01
-- **Що:** сутність «Скан» (сторінки, назва, тип «композиція / вправа», дата) → композиції під ним; файли й записи — окремі групи. Dexie схема 3 з міграцією.
-- **Готово, коли:**
-  - [ ] Наявні записи зі сторінками скану мігрують у «Скан» + композицію, нічого не губиться
-  - [ ] Повторне розпізнавання того самого скану — нова композиція під тим самим «Сканом»
-  - [ ] Тип «вправа» — лише фільтр; у плеєрі вправа поводиться як композиція
-  - [ ] Тести міграції на fake-indexeddb
+### BV-20 Model: scans, type, groups
+- **Status:** ⬜ · **Priority:** High · **Estimate:** 3 · **Assignee:** agent:opus · **Depends on:** BV-01
+- **What:** a "Scan" entity (pages, title, type "composition / exercise", date) → compositions under it; files and recordings — separate groups. Dexie schema 3 with migration.
+- **Done when:**
+  - [ ] Existing records with scan pages migrate into a "Scan" + composition, nothing is lost
+  - [ ] Re-recognizing the same scan — a new composition under the same "Scan"
+  - [ ] Type "exercise" — only a filter; in the player an exercise behaves as a composition
+  - [ ] Migration tests on fake-indexeddb
 
-### BV-21 Сторінка «Бібліотека»
-- **Статус:** ⬜ · **Пріоритет:** High · **Оцінка:** 5 · **Виконавець:** agent:opus · **Залежить від:** BV-10, BV-11, BV-20
-- **Що:** окрема сторінка замість діалогу «Бібліотека».
-- **Готово, коли:**
-  - [ ] Групи «Скани» (з композиціями під кожним), «Файли», «Записи»; фільтр «усі / композиції / вправи»
-  - [ ] Відкрити, перейменувати, у кошик, відновити, видалити назавжди
-  - [ ] Версії розгортаються під композицією: «Відновити», «Зберегти версію»
-  - [ ] Старий діалог «Бібліотека» прибрано
-  - [ ] Ти: перевірка UI
+### BV-21 The «Бібліотека» page
+- **Status:** ⬜ · **Priority:** High · **Estimate:** 5 · **Assignee:** agent:opus · **Depends on:** BV-10, BV-11, BV-20
+- **What:** a separate page instead of the «Бібліотека» dialog.
+- **Done when:**
+  - [ ] Groups «Скани» (with compositions under each), «Файли», «Записи»; filter «усі / композиції / вправи» (all / compositions / exercises)
+  - [ ] Open, rename, to trash, restore, delete forever
+  - [ ] Versions expand under the composition: «Відновити» (Restore), «Зберегти версію» (Save version)
+  - [ ] The old «Бібліотека» dialog is removed
+  - [ ] You: UI check
 
-## E4 Інструменти (D25, D28, D32)
+## E4 Instruments (D25, D28, D32)
 
-### BV-30 Кілька бандур: модель і активна бандура
-- **Статус:** ⬜ · **Пріоритет:** High · **Оцінка:** 5 · **Виконавець:** agent:opus · **Залежить від:** BV-01
-- **Що:** інструменти в бібліотеці (назва, транспозиція строю, струни: нота + виміряні Гц), одна активна; калібрування — на інструмент.
-- **Готово, коли:**
-  - [ ] Пресет «моя бандура» — перший інструмент, транспозиція ≈ −3 півтони (D14, D37)
-  - [ ] Пам'ятка «Акорди» однакова для всіх бандур (D37)
-  - [ ] Композиція завжди грає на активній бандурі (D32): зміна активної перераховує нота → струна і «поза строєм»
-  - [ ] Синтез грає виміряні Гц останнього калібрування (D32, замінює частину D21); без калібрування — Гц пресета
-  - [ ] Розпізнавання запису бере калібрування активної бандури
-  - [ ] Тести
+### BV-30 Multiple banduras: model and active bandura
+- **Status:** ⬜ · **Priority:** High · **Estimate:** 5 · **Assignee:** agent:opus · **Depends on:** BV-01
+- **What:** instruments in the library (name, tuning transposition, strings: note + measured Hz), one active; calibration — per instrument.
+- **Done when:**
+  - [ ] The «моя бандура» (my bandura) preset — the first instrument, transposition ≈ −3 semitones (D14, D37)
+  - [ ] The «Акорди» cheat sheet is the same for all banduras (D37)
+  - [ ] A composition always plays on the active bandura (D32): changing the active one recomputes note → string and «поза строєм»
+  - [ ] Synth plays the measured Hz of the latest calibration (D32, replaces part of D21); without calibration — the preset Hz
+  - [ ] Recording recognition uses the active bandura's calibration
+  - [ ] Tests
 
-### BV-31 Малюнок бандури на N струн
-- **Статус:** ⬜ · **Пріоритет:** High · **Оцінка:** 5 · **Виконавець:** agent:opus · **Залежить від:** BV-30
-- **Що:** параметричний SVG у стилі креслення для будь-якої кількості струн (D32); геометрія струн генерується, а не задається вручну.
-- **Готово, коли:**
-  - [ ] 21 струна виглядає як зараз
-  - [ ] Інші кількості в діапазоні з Р5 — без накладань, підписи читаються
-  - [ ] Підсвітка й клік по струні працюють
-  - [ ] Ти: перевірка UI
+### BV-31 Bandura drawing for N strings
+- **Status:** ⬜ · **Priority:** High · **Estimate:** 5 · **Assignee:** agent:opus · **Depends on:** BV-30
+- **What:** a parametric SVG in the blueprint style for any number of strings (D32); string geometry is generated, not set by hand.
+- **Done when:**
+  - [ ] 21 strings look as they do now
+  - [ ] Other counts in the range from R5 — no overlaps, labels readable
+  - [ ] String highlighting and click work
+  - [ ] You: UI check
 
-### BV-32 Калібрування на N струн
-- **Статус:** ⬜ · **Пріоритет:** High · **Оцінка:** 2 · **Виконавець:** agent:sonnet · **Залежить від:** BV-30
-- **Що:** `calibrateStrings` приймає кількість струн інструмента, а не фіксовані 21; нота струни пропонується з виміряної висоти.
-- **Готово, коли:**
-  - [ ] Перевірки «зростає» і допуск від пресета — для N струн; для нової бандури без пресета допуск не застосовується
-  - [ ] Для кожного щипка — найближча нота (у строї бандури — з транспозицією інструмента, D37)
-  - [ ] Тести на `strings-1-21.wav` дають ті самі Гц, що й зараз
+### BV-32 Calibration for N strings
+- **Status:** ⬜ · **Priority:** High · **Estimate:** 2 · **Assignee:** agent:sonnet · **Depends on:** BV-30
+- **What:** `calibrateStrings` takes the instrument's string count instead of a fixed 21; a string's note is suggested from the measured pitch.
+- **Done when:**
+  - [ ] The "increasing" checks and the tolerance from the preset — for N strings; for a new bandura without a preset the tolerance is not applied
+  - [ ] For each pluck — the nearest note (in the bandura's tuning — with the instrument's transposition, D37)
+  - [ ] Tests on `strings-1-21.wav` give the same Hz as now
 
-### BV-33 Майстер налаштування бандури
-- **Статус:** ⬜ · **Пріоритет:** High · **Оцінка:** 5 · **Виконавець:** agent:opus · **Залежить від:** BV-11, BV-30, BV-32
-- **Що:** назва → кількість струн → щипок кожної струни → запропонована нота (можна ввести вручну) → таблиця → зберегти інструмент + калібрування.
-- **Готово, коли:**
-  - [ ] Запускається з «Інструменти → Додати бандуру» і коли інструментів немає (D37)
-  - [ ] Можна перезаписати одну струну, не починаючи спочатку
-  - [ ] Ти: перевірка UI
+### BV-33 Bandura setup wizard
+- **Status:** ⬜ · **Priority:** High · **Estimate:** 5 · **Assignee:** agent:opus · **Depends on:** BV-11, BV-30, BV-32
+- **What:** name → number of strings → pluck of each string → suggested note (can be entered manually) → table → save the instrument + calibration.
+- **Done when:**
+  - [ ] Launched from "«Інструменти» → «Додати бандуру» (Add bandura)" and when there are no instruments (D37)
+  - [ ] One string can be re-recorded without starting over
+  - [ ] You: UI check
 
-### BV-34 Сторінка «Інструменти»
-- **Статус:** ⬜ · **Пріоритет:** High · **Оцінка:** 3 · **Виконавець:** agent:sonnet · **Залежить від:** BV-10, BV-11, BV-30
-- **Що:** список бандур і історія калібрувань; діалог «Калібрування» переїжджає сюди.
-- **Готово, коли:**
-  - [ ] Бандури: зробити активною, перейменувати, видалити, перекалібрувати
-  - [ ] Струни активної: нота, Гц, відхилення в центах
-  - [ ] Історія калібрувань: дата, ноти, Гц; «Зробити поточним» для попереднього
-  - [ ] Ти: перевірка UI
+### BV-34 The «Інструменти» page
+- **Status:** ⬜ · **Priority:** High · **Estimate:** 3 · **Assignee:** agent:sonnet · **Depends on:** BV-10, BV-11, BV-30
+- **What:** the list of banduras and the calibration history; the «Калібрування» dialog moves here.
+- **Done when:**
+  - [ ] Banduras: make active, rename, delete, recalibrate
+  - [ ] Strings of the active one: note, Hz, deviation in cents
+  - [ ] Calibration history: date, notes, Hz; «Зробити поточним» (Make current) for an earlier one
+  - [ ] You: UI check
 
-### BV-35 Тюнер
-- **Статус:** ⬜ · **Пріоритет:** High · **Оцінка:** 3 · **Виконавець:** agent:opus · **Залежить від:** BV-34
-- **Що:** на сторінці «Інструменти»: мікрофон → поточна висота наживо, відхилення в центах від ноти струни у строї бандури (транспозиція інструмента, D37).
-- **Готово, коли:**
-  - [ ] Струна обирається вручну або автоматично (найближча)
-  - [ ] Відгук ≤ 100 мс, стабільне показання на затухаючій струні
-  - [ ] Тести на записах з `inputs/recordings/`
-  - [ ] Ти: перевірка з бандурою
+### BV-35 Tuner
+- **Status:** ⬜ · **Priority:** High · **Estimate:** 3 · **Assignee:** agent:opus · **Depends on:** BV-34
+- **What:** on the «Інструменти» page: microphone → current pitch live, deviation in cents from the string's note in the bandura's tuning (the instrument's transposition, D37).
+- **Done when:**
+  - [ ] The string is chosen manually or automatically (nearest)
+  - [ ] Response ≤ 100 ms, a stable reading on a decaying string
+  - [ ] Tests on the recordings from `inputs/recordings/`
+  - [ ] You: check with a bandura
 
-## E5 Запис кобзаря: бандура + голос (F11, D33)
+## E5 Kobzar recording: bandura + voice (F11, D33)
 
-### BV-40 Зразки записів кобзаря
-- **Статус:** ⏸ · **Пріоритет:** Medium · **Оцінка:** 1 · **Виконавець:** owner:me · **Залежить від:** —
-- **Що:** 2–3 записи, де звучать бандура й голос, → `inputs/recordings/`.
-- **Готово, коли:**
-  - [ ] Записи лежать у репозиторії, для одного є список струн, хоча б для фрагмента
+### BV-40 Kobzar recording samples
+- **Status:** ⏸ · **Priority:** Medium · **Estimate:** 1 · **Assignee:** owner:me · **Depends on:** —
+- **What:** 2–3 recordings with both bandura and voice sounding → `inputs/recordings/`.
+- **Done when:**
+  - [ ] The recordings are in the repository, for one there is a list of strings, at least for a fragment
 
-### BV-41 Спайк S4: бандура з запису з голосом
-- **Статус:** ⏸ · **Пріоритет:** Medium · **Оцінка:** 5 · **Виконавець:** agent:opus · **Залежить від:** BV-40
-- **Що:** відокремити й відкинути голос, бандуру розпізнати методом MR.3; порівняти з записом без голосу.
-- **Готово, коли:**
-  - [ ] Звіт: точність, швидкість, чи працює локально без мережі
-  - [ ] Рішення: брати в застосунок чи ні
+### BV-41 Spike S4: bandura from a recording with voice
+- **Status:** ⏸ · **Priority:** Medium · **Estimate:** 5 · **Assignee:** agent:opus · **Depends on:** BV-40
+- **What:** separate and discard the voice, recognize the bandura with the MR.3 method; compare with a recording without voice.
+- **Done when:**
+  - [ ] Report: accuracy, speed, whether it works locally without a network
+  - [ ] Decision: take into the app or not
 
-### BV-42 Запис кобзаря → ноти бандури
-- **Статус:** ⏸ · **Пріоритет:** Medium · **Оцінка:** 5 · **Виконавець:** agent:opus · **Залежить від:** BV-41, BV-12
-- **Що:** у діалозі «Відкрити» → «Запис з голосом» → ноти бандури у вільному часі (D37); голос відкидається.
-- **Готово, коли:**
-  - [ ] Композиція в бібліотеці з посиланням на файл
-  - [ ] Ти: перевірка UI
+### BV-42 Kobzar recording → bandura notes
+- **Status:** ⏸ · **Priority:** Medium · **Estimate:** 5 · **Assignee:** agent:opus · **Depends on:** BV-41, BV-12
+- **What:** in the «Відкрити» dialog → «Запис з голосом» (Recording with voice) → bandura notes in free time (D37); the voice is discarded.
+- **Done when:**
+  - [ ] A composition in the library with a link to the file
+  - [ ] You: UI check
 
-## E6 Хмара й бекапи (D15)
+## E6 Cloud and backups (D15)
 
-### BV-50 Supabase: схема й нічний дамп (M2a)
-- **Статус:** ⬜ · **Пріоритет:** Medium · **Оцінка:** 3 · **Виконавець:** agent:sonnet + owner:me (акаунт) · **Залежить від:** BV-20, BV-30
-- **Що:** таблиці для композицій, версій, сканів, інструментів, калібрувань; RLS; RPC `save_score`; GitHub Action з нічним pg_dump.
-- **Готово, коли:**
-  - [ ] Схема відповідає локальній (схема 3)
-  - [ ] Нічний дамп приходить
+### BV-50 Supabase: schema and nightly dump (M2a)
+- **Status:** ⬜ · **Priority:** Medium · **Estimate:** 3 · **Assignee:** agent:sonnet + owner:me (account) · **Depends on:** BV-20, BV-30
+- **What:** tables for compositions, versions, scans, instruments, calibrations; RLS; RPC `save_score`; a GitHub Action with a nightly pg_dump.
+- **Done when:**
+  - [ ] The schema matches the local one (schema 3)
+  - [ ] The nightly dump arrives
 
-### BV-51 Синхронізація (M2b)
-- **Статус:** ⬜ · **Пріоритет:** Medium · **Оцінка:** 8 · **Виконавець:** agent:opus · **Залежить від:** BV-50
-- **Що:** outbox, `rev`, конфлікти, `deletedAt` поверх локальної бібліотеки.
-- **Готово, коли:**
-  - [ ] Працює без мережі, синхронізує при появі
-  - [ ] Конфлікт не губить жодної версії
+### BV-51 Sync (M2b)
+- **Status:** ⬜ · **Priority:** Medium · **Estimate:** 8 · **Assignee:** agent:opus · **Depends on:** BV-50
+- **What:** outbox, `rev`, conflicts, `deletedAt` on top of the local library.
+- **Done when:**
+  - [ ] Works offline, syncs when the network appears
+  - [ ] A conflict loses no version
 
-### BV-52 Тест відновлення (M2c)
-- **Статус:** ⬜ · **Пріоритет:** Medium · **Оцінка:** 2 · **Виконавець:** agent:sonnet + owner:me · **Залежить від:** BV-51
-- **Готово, коли:**
-  - [ ] Відновлення з дампу і з версії пройдено й описано
+### BV-52 Restore test (M2c)
+- **Status:** ⬜ · **Priority:** Medium · **Estimate:** 2 · **Assignee:** agent:sonnet + owner:me · **Depends on:** BV-51
+- **Done when:**
+  - [ ] Restoring from a dump and from a version is done and documented
 
-## E7 Пакування
+## E7 Packaging
 
-### BV-60 Інсталятор з Audiveris (M5)
-- **Статус:** ⬜ · **Пріоритет:** Medium · **Оцінка:** 5 · **Виконавець:** agent:sonnet · **Залежить від:** —
-- **Що:** `engines/audiveris/runtime` → extraResources (резолвер у main уже шукає там), власна Java; робота без мережі.
-- **Готово, коли:**
-  - [ ] Чиста машина: встановлення → розпізнавання скану без інтернету
-  - [ ] Ти: перевірка встановлення
+### BV-60 Installer with Audiveris (M5)
+- **Status:** ⬜ · **Priority:** Medium · **Estimate:** 5 · **Assignee:** agent:sonnet · **Depends on:** —
+- **What:** `engines/audiveris/runtime` → extraResources (the resolver in main already looks there), own Java; works offline.
+- **Done when:**
+  - [ ] Clean machine: install → scan recognition without internet
+  - [ ] You: installation check
 
-## E8 Низький пріоритет
+## E8 Low priority
 
-### BV-70 Порівняння запису з синтезом (MR.4 + MR.5)
-- **Статус:** ⬜ · **Пріоритет:** Low · **Оцінка:** 5 · **Виконавець:** agent:opus · **Залежить від:** BV-13
-- **Що:** доріжка запису в Transport (запис / синтез / разом; на темпі ≠ 100% — лише синтез, D12), смуга спектрограми під piano-roll.
-- **Готово, коли:**
-  - [ ] Ти: перевірка у вікні Electron
+### BV-70 Comparing a recording with the synth (MR.4 + MR.5)
+- **Status:** ⬜ · **Priority:** Low · **Estimate:** 5 · **Assignee:** agent:opus · **Depends on:** BV-13
+- **What:** a recording track in Transport (recording / synth / both; at tempo ≠ 100% — synth only, D12), a spectrogram strip under the piano-roll.
+- **Done when:**
+  - [ ] You: check in the Electron window
 
-### BV-71 Підготовка скану (M4)
-- **Статус:** ⬜ · **Пріоритет:** Low · **Оцінка:** 5 · **Виконавець:** agent:sonnet · **Залежить від:** BV-12
-- **Що:** окрема сторінка або вікно: обрізка 4 кутами, порядок сторінок, перевірка роздільності, мініатюри систем з ролями, темп при імпорті.
-- **Готово, коли:**
-  - [ ] Ти: перевірка UI
+### BV-71 Scan preparation (M4)
+- **Status:** ⬜ · **Priority:** Low · **Estimate:** 5 · **Assignee:** agent:sonnet · **Depends on:** BV-12
+- **What:** a separate page or window: cropping with 4 corners, page order, resolution check, thumbnails of systems with roles, tempo on import.
+- **Done when:**
+  - [ ] You: UI check
 
-### BV-72 Режим практики (F13)
-- **Статус:** ⬜ · **Пріоритет:** Low · **Оцінка:** 8 · **Виконавець:** agent:opus · **Залежить від:** BV-35
-- **Що:** мікрофон слухає гру, wait-mode, оцінка точності. Потрібен окремий план перед стартом.
-- **Готово, коли:**
-  - [ ] План фічі затверджено
+### BV-72 Practice mode (F13)
+- **Status:** ⬜ · **Priority:** Low · **Estimate:** 8 · **Assignee:** agent:opus · **Depends on:** BV-35
+- **What:** the microphone listens to the playing, wait-mode, accuracy scoring. Needs a separate plan before starting.
+- **Done when:**
+  - [ ] The feature plan is approved

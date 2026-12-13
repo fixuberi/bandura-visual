@@ -1,56 +1,56 @@
-# План v2 — редизайн, інструменти, перепріоритизація
+# Plan v2 — redesign, instruments, reprioritization
 
-Статус: **approved; відкрите лише Р5** · 2026-12-13
-Вхід: [inputs/user-request-2026-12-12.md](inputs/user-request-2026-12-12.md)
-Обсяг робіт і статуси: **[stories.md](stories.md)** — історії для Linear
-Попередній план: [final-plan.md](../bandura-visual-prd/final-plan.md) (виконане MVP; невиконане перенесено в stories.md)
+Status: **approved; only R5 open** · 2026-12-13
+Input: [inputs/user-request-2026-12-12.md](inputs/user-request-2026-12-12.md)
+Scope and statuses: **[stories.md](stories.md)** — stories for Linear
+Previous plan: [final-plan.md](../bandura-visual-prd/final-plan.md) (the completed MVP; unfinished work moved to stories.md)
 
-## Епіки
+## Epics
 
-| Епік | Історії | Пріоритет |
+| Epic | Stories | Priority |
 |---|---|---|
-| E0 Перевірки наявного | BV-00 | High |
-| E1 Рефакторинг: прибрати руки | BV-01, 02 | High, першим (D35) |
-| E2 Сторінки й редизайн | BV-10…14 | High |
-| E3 Бібліотека | BV-20, 21 | High |
-| E4 Інструменти | BV-30…35 | High |
-| E5 Запис кобзаря | BV-40…42 | Medium, чекає зразків |
-| E6 Хмара й бекапи | BV-50…52 | Medium, після нових блоків (D35) |
-| E7 Пакування | BV-60 | Medium, після нових блоків |
-| E8 Низький пріоритет | BV-70…72 | Low |
+| E0 Checks of existing work | BV-00 | High |
+| E1 Refactoring: remove hands | BV-01, 02 | High, first (D35) |
+| E2 Pages and redesign | BV-10…14 | High |
+| E3 Library | BV-20, 21 | High |
+| E4 Instruments | BV-30…35 | High |
+| E5 Kobzar recording | BV-40…42 | Medium, waits for samples |
+| E6 Cloud and backups | BV-50…52 | Medium, after the new blocks (D35) |
+| E7 Packaging | BV-60 | Medium, after the new blocks |
+| E8 Low priority | BV-70…72 | Low |
 
-Не в задачах (D34): M−1.3 вичитка еталона «Про Супруна», M−1.4 перевірка октав.
-Прибрано (D26): M3c експорт / імпорт з руками, експорт MIDI, Н10 розбиття запису на системи, Н12 ліміт 2 с, F14 обмін, M0.3 вибір рушія.
+Not in tasks (D34): M−1.3 proofreading the "Pro Supruna" reference, M−1.4 octave check.
+Removed (D26): M3c export / import with hands, MIDI export, N10 splitting the recording into systems, N12 the 2 s limit, F14 exchange, M0.3 engine choice.
 
-## Рішення
+## Decisions
 
-| # | Питання | Відповідь | Статус |
+| # | Question | Answer | Status |
 |---|---|---|---|
-| D22 | Руки | Прибрати повністю: модель, імпорт, експорт, редагування, кольори, легенда | approved |
-| D23 | OMR-рушій | Лишаємо Audiveris; M0.3 не робимо | approved |
-| D24 | Структура UI | Сторінки «Бібліотека» і «Композиція» (поточна, з бандурою); відкриття — одним діалогом (скан / файл / розпізнане) | approved |
-| D25 | Інструменти | Кілька бандур; перше налаштування: кількість струн, нота кожної, щипок кожної; редактор інструмента — частина цього флоу; тюнер — вище в пріоритеті | approved |
-| D26 | Пріоритети | Вище: тюнер, редактор інструмента, запис кобзаря (F11). Нижче: MR.4, M4, F13. Прибрано: M3c, експорт MIDI, Н10, Н12, F14 | approved |
-| D27 | Вправи | Через завантаження скану: діалог питає «композиція чи вправа» | approved |
-| D28 | Калібрування | Окрема історія калібрувань: частоти й ноти | approved |
-| D29 | Редизайн (В1–В3) | Вайрфрейми робить Claude (2 варіанти «Композиції»), ти обираєш; вертикальна панель зліва; piano-roll горизонтальний; групи: «Відкрити ▾», «Відтворення», «Звук» біля piano-roll (затримка в ▾), «Вигляд ▾», «Редагування», «Запис» | approved |
-| D30 | Сторінки (В4, В5) | Третя сторінка «Інструменти» (налаштування, історія калібрувань, тюнер); старт — «Бібліотека» (D37) | approved |
-| D31 | Бібліотека (В6–В8) | Сутність «Скан» з композиціями під нею; файли й записи — окремі групи; вправа — лише тип-фільтр, у плеєрі як композиція; версії на сторінці бібліотеки — одразу | approved |
-| D32 | Бандури (В9–В12) | Нота струни пропонується з щипка, можна ввести вручну; синтез грає виміряні Гц (замінює частину D21); малюнок — той самий стиль для будь-якої кількості струн; композиція завжди грає на активній бандурі | approved |
-| D33 | Запис кобзаря (В13) | Голос відкидається (як F11 у PRD); зразків ще немає — E5 чекає | approved |
-| D34 | Еталон (В14) | M−1.3 і M−1.4 поки не в задачах | approved |
-| D35 | Порядок (В15, В16) | Руки — першими, у рефакторингових сесіях; хмара й інсталятор — після нових блоків | approved |
-| D37 | Деталі бандур (Р1–Р4, Р6, Р7) | Старт — «Бібліотека»; тюнер і майстер — нота у строї бандури: транспозиція задається на інструмент («моя бандура» ≈ −3 півтони, D14); «моя бандура» — перший інструмент, майстер — коли бандур немає або «Додати бандуру»; пам'ятка «Акорди» однакова для всіх бандур; розкладка Linear — як у stories.md; запис кобзаря — вільний час | approved |
-| D36 | Беклог | Обсяг — історії `BV-*` у [stories.md](stories.md) з полями для Linear; статуси ведуться там | approved |
+| D22 | Hands | Remove entirely: model, import, export, editing, colors, legend | approved |
+| D23 | OMR engine | Stay with Audiveris; not doing M0.3 | approved |
+| D24 | UI structure | Pages «Бібліотека» (Library) and «Композиція» (Composition) (the current one, with the bandura); opening — one dialog (scan / file / recognized) | approved |
+| D25 | Instruments | Multiple banduras; first setup: number of strings, the note of each, the pluck of each; the instrument editor is part of this flow; tuner — higher in priority | approved |
+| D26 | Priorities | Higher: tuner, instrument editor, kobzar recording (F11). Lower: MR.4, M4, F13. Removed: M3c, MIDI export, N10, N12, F14 | approved |
+| D27 | Exercises | Via scan upload: the dialog asks "composition or exercise" | approved |
+| D28 | Calibration | A separate calibration history: frequencies and notes | approved |
+| D29 | Redesign (V1–V3) | Wireframes by Claude (2 variants of «Композиція»), you choose; vertical panel on the left; piano-roll horizontal; groups: «Відкрити ▾» (Open ▾), «Відтворення» (Playback), «Звук» (Sound) next to the piano-roll (latency in ▾), «Вигляд ▾» (View ▾), «Редагування» (Editing), «Запис» (Recording) | approved |
+| D30 | Pages (V4, V5) | A third page «Інструменти» (Instruments) (setup, calibration history, tuner); start — «Бібліотека» (D37) | approved |
+| D31 | Library (V6–V8) | A "Scan" entity with compositions under it; files and recordings — separate groups; an exercise is only a type filter, in the player it is a composition; versions on the library page — right away | approved |
+| D32 | Banduras (V9–V12) | A string's note is suggested from the pluck, can be entered manually; synth plays the measured Hz (replaces part of D21); drawing — the same style for any number of strings; a composition always plays on the active bandura | approved |
+| D33 | Kobzar recording (V13) | The voice is discarded (like F11 in the PRD); no samples yet — E5 waits | approved |
+| D34 | Reference (V14) | M−1.3 and M−1.4 are not in tasks for now | approved |
+| D35 | Order (V15, V16) | Hands first, in refactoring sessions; cloud and installer — after the new blocks | approved |
+| D37 | Bandura details (R1–R4, R6, R7) | Start — «Бібліотека»; the tuner and wizard — a note in the bandura's tuning: transposition is set per instrument («моя бандура» (my bandura) ≈ −3 semitones, D14); «моя бандура» — the first instrument, the wizard — when there are no banduras or «Додати бандуру» (Add bandura); the «Акорди» (Chords) cheat sheet is the same for all banduras; the Linear layout — as in stories.md; kobzar recording — free time | approved |
+| D36 | Backlog | Scope — the `BV-*` stories in [stories.md](stories.md) with fields for Linear; statuses are tracked there | approved |
 
-## Відкриті питання
+## Open questions
 
-- Р5. Діапазон кількості струн для майстра й малюнка? Рекомендую 10–40.
+- R5. Range of the string count for the wizard and the drawing? I recommend 10–40.
 
-## Журнал
+## Log
 
-| Дата | Подія |
+| Date | Event |
 |---|---|
-| 2026-12-12 | Запит на зміни; план v2 (draft), рішення D22–D28 approved, питання В1–В16 |
-| 2026-12-13 | Відповіді В1–В16 → D29–D35 approved; обсяг розкладено на історії BV-00…BV-72 ([stories.md](stories.md), D36); питання Р1–Р7 |
-| 2026-12-13 | Р1–Р4, Р6, Р7 → D37 approved; Р5 відкрите |
+| 2026-12-12 | Change request; plan v2 (draft), decisions D22–D28 approved, questions V1–V16 |
+| 2026-12-13 | Answers V1–V16 → D29–D35 approved; scope split into stories BV-00…BV-72 ([stories.md](stories.md), D36); questions R1–R7 |
+| 2026-12-13 | R1–R4, R6, R7 → D37 approved; R5 open |

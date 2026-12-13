@@ -1,86 +1,86 @@
-# Спайк M0.0 — OMR у браузері
+# Spike M0.0 — OMR in the browser
 
-Дата: 2026-11-09 · Контекст: [architecture.md §1](../../.claude/new-feature-planning/bandura-visual-prd/architecture.md), [critic-objections.md](../../.claude/new-feature-planning/bandura-visual-prd/critic-objections.md) O2, O3, O13.
-Питання: чи запускається OMR-рушій у десктоп-браузері і чи вкладається в **≤ 3 хв/стор.**. Точність тут **не** міряли.
+Date: 2026-11-09 · Context: [architecture.md §1](../../.claude/new-feature-planning/bandura-visual-prd/architecture.md), [critic-objections.md](../../.claude/new-feature-planning/bandura-visual-prd/critic-objections.md) O2, O3, O13.
+Question: does an OMR engine run in a desktop browser, and does it fit within **≤ 3 min/page**. Accuracy was **not** measured here.
 
-**Середовище.** Ryzen 5 7600 (6 ядер / 12 потоків), 32 GB RAM, Radeon RX 7800 XT, Windows 11.
-Браузер: Chrome 157 headless через Playwright (`--enable-unsafe-webgpu`). WebGPU-адаптер: AMD RDNA3, тобто дискретна карта.
-Версії: onnxruntime 1.31.1 (Python і web), Pyodide 314.0.7 (Python 3.14).
-Зразок: `tabi.jpg` із репозиторію oemer. Це фото сторінки 1681×1740, фортепіано на 2 стани, 28 тактів. Кожен варіант запускали **один раз**.
+**Environment.** Ryzen 5 7600 (6 cores / 12 threads), 32 GB RAM, Radeon RX 7800 XT, Windows 11.
+Browser: Chrome 157 headless via Playwright (`--enable-unsafe-webgpu`). WebGPU adapter: AMD RDNA3, i.e. the discrete card.
+Versions: onnxruntime 1.31.1 (Python and web), Pyodide 314.0.7 (Python 3.14).
+Sample: `tabi.jpg` from the oemer repository. A photo of a 1681×1740 page, piano on 2 staves, 28 measures. Each variant was run **once**.
 
-## Підсумкова таблиця
+## Summary table
 
-| Рушій | Нативно? | У браузері? | Завантаження (перший візит) | Час/стор. (на чому) | Блокери |
+| Engine | Native? | In browser? | Download (first visit) | Time/page (on what) | Blockers |
 |---|---|---|---|---|---|
-| **oemer 0.1.8**, WebGPU | ✅ | ✅ **повний пайплайн** | 189 MB сирих (≈150 MB gzip); з них моделі 109 MB | **108 с** (Chrome, RX 7800 XT): NN 24+47 с, постобробка в Pyodide 28,5 с, старт 7,7 с | Немає. Потрібні патч ONNX і opencv < 5 (див. нижче) |
-| oemer, WASM 12 потоків | — | ✅ | те саме | 311 с ❌ | Повільно без GPU |
-| oemer, WASM 4 потоки (типово) | — | ✅ | те саме | 494 с ❌ | те саме |
-| oemer нативно, CPU | ✅ | — | — | 185 с (ORT CPU): 54,5 + 110,7 + 19,9 с | — |
-| **homr 0.7.0** | ✅ | ⚠️ **лише моделі** (Python-частину не портовано) | моделі 157 MB fp32 (є fp16-варіанти); Pyodide-частина ≈30 MB (без scipy/sklearn) | нативно CPU **8,9 с**. У браузері самі моделі **13,3 с**: segnet+encoder на WebGPU 0,9 с, decoder на WASM 12,4 с за 608 кроків. Прогноз для повної сторінки ≈ 30–45 с | Порт Python-частини в Pyodide; ліцензія AGPL |
-| Audiveris 5.11.0 | не запускали | ✗ (Java) | MSI 85 MB (JRE вбудовано) | — | Потрібна **Java 25**; встановлена Java 11 не підходить |
+| **oemer 0.1.8**, WebGPU | ✅ | ✅ **full pipeline** | 189 MB raw (≈150 MB gzip); of which models 109 MB | **108 s** (Chrome, RX 7800 XT): NN 24+47 s, post-processing in Pyodide 28.5 s, startup 7.7 s | None. Needs an ONNX patch and opencv < 5 (see below) |
+| oemer, WASM 12 threads | — | ✅ | same | 311 s ❌ | Slow without GPU |
+| oemer, WASM 4 threads (default) | — | ✅ | same | 494 s ❌ | same |
+| oemer native, CPU | ✅ | — | — | 185 s (ORT CPU): 54.5 + 110.7 + 19.9 s | — |
+| **homr 0.7.0** | ✅ | ⚠️ **models only** (Python part not ported) | models 157 MB fp32 (fp16 variants exist); Pyodide part ≈30 MB (no scipy/sklearn) | native CPU **8.9 s**. In the browser the models alone take **13.3 s**: segnet+encoder on WebGPU 0.9 s, decoder on WASM 12.4 s over 608 steps. Forecast for a full page ≈ 30–45 s | Port of the Python part to Pyodide; AGPL license |
+| Audiveris 5.11.0 | not run | ✗ (Java) | MSI 85 MB (JRE bundled) | — | Needs **Java 25**; the installed Java 11 won't do |
 
-## Що з'ясовано
+## Findings
 
-1. **oemer у браузері працює повністю.** Python-код oemer виконується в Pyodide без змін.
-   - Обидві UNet запускаються в onnxruntime-web. Міст: Python тайлить зображення, `await js.runModel(...)` віддає тайли у JS (uint8), Python зводить результати.
-   - Далі прогнози передаються у власний кеш oemer (`<img>.pkl`), а `ete.extract()` іде штатним шляхом.
-   - Код: [web/oemer_driver.py](web/oemer_driver.py), [web/main.mjs](web/main.mjs).
-2. **ConvTranspose з від'ємними pads підтверджено.**
-   - onnxruntime 1.31.1 (Python) падає на `1st_model.onnx`: «Attribute pads must not contain negative values». ORT 1.20.1 цю модель приймає.
-   - onnxruntime-web 1.31.1 (WASM) оригінальну модель **прийняв**: етап unet пройшов.
-   - Виправлення: [scripts/patch_onnx.py](scripts/patch_onnx.py). У 4 вузлах `pads [0,0,-1,-1]` замінено на `pads 0` + `output_padding [1,1]`. Перевірено на ORT 1.20.1: вихід ідентичний (max abs diff 0.0). Використовуємо пропатчену модель скрізь.
-3. **Pyodide: усі залежності є.** numpy 2.4.6, opencv 4.11, scipy 1.18, scikit-learn 1.8.0, pillow.
-   - matplotlib потрібен лише для debug-графіків, тому підмінено заглушкою.
-   - Pickle-моделі SVC зроблені в sklearn **1.2.0**. У 1.8.0 вони завантажуються з `InconsistentVersionWarning` і працюють. Ризик на майбутнє: при оновленні sklearn їх треба буде перезберегти.
-4. **opencv 5 ламає oemer** (`IndexError` у `bbox.find_lines`, змінилася форма виходу HoughLinesP). Тримаємо opencv < 5; у Pyodide якраз 4.11.
-5. **Вихідний MusicXML адекватний.**
-   - oemer: 2 стани, ключ на 4 дієзи, 28 тактів, 347 нот із висотою, 13 пауз.
-   - Браузер WebGPU і браузер WASM збігаються на 99,4 % послідовності нот. Браузер і нативний запуск — на ≈90 %: переважно інший порядок нот в акорді й кілька тривалостей. Причину не шукали. Це не міра точності.
-6. **Розмір завантаження oemer у браузері:**
-   - Pyodide-ядро 13,5 MB, пакети 33,4 MB (scipy 14, opencv 10,7, sklearn 4,4, numpy 3);
-   - oemer + sklearn-моделі 1,3 MB у zip;
+1. **oemer runs fully in the browser.** oemer's Python code runs in Pyodide unchanged.
+   - Both UNets run in onnxruntime-web. The bridge: Python tiles the image, `await js.runModel(...)` hands the tiles to JS (uint8), Python merges the results.
+   - The predictions are then passed into oemer's own cache (`<img>.pkl`), and `ete.extract()` takes its normal path.
+   - Code: [web/oemer_driver.py](web/oemer_driver.py), [web/main.mjs](web/main.mjs).
+2. **ConvTranspose with negative pads confirmed.**
+   - onnxruntime 1.31.1 (Python) fails on `1st_model.onnx`: "Attribute pads must not contain negative values". ORT 1.20.1 accepts this model.
+   - onnxruntime-web 1.31.1 (WASM) **accepted** the original model: the unet stage passed.
+   - Fix: [scripts/patch_onnx.py](scripts/patch_onnx.py). In 4 nodes `pads [0,0,-1,-1]` is replaced with `pads 0` + `output_padding [1,1]`. Checked on ORT 1.20.1: identical output (max abs diff 0.0). We use the patched model everywhere.
+3. **Pyodide: all dependencies are available.** numpy 2.4.6, opencv 4.11, scipy 1.18, scikit-learn 1.8.0, pillow.
+   - matplotlib is only needed for debug plots, so it was replaced with a stub.
+   - The SVC pickle models were made with sklearn **1.2.0**. In 1.8.0 they load with `InconsistentVersionWarning` and work. Future risk: when sklearn is upgraded they will need re-saving.
+4. **opencv 5 breaks oemer** (`IndexError` in `bbox.find_lines`, the HoughLinesP output shape changed). We stay on opencv < 5; Pyodide has exactly 4.11.
+5. **The output MusicXML is reasonable.**
+   - oemer: 2 staves, key of 4 sharps, 28 measures, 347 pitched notes, 13 rests.
+   - Browser WebGPU and browser WASM agree on 99.4% of the note sequence. Browser vs native — ≈90%: mostly a different note order in chords and a few durations. The cause wasn't investigated. This is not an accuracy measure.
+6. **oemer download size in the browser:**
+   - Pyodide core 13.5 MB, packages 33.4 MB (scipy 14, opencv 10.7, sklearn 4.4, numpy 3);
+   - oemer + sklearn models 1.3 MB zipped;
    - ORT-web 30 MB;
-   - ONNX 109 MB. Ваги майже не стискаються (gzip дає 101 MB); fp16 дав би ≈55 MB (не перевіряли).
-   - Після першого візиту все береться з кешу. Холодний старт із локального сервера ≈ 7,7 с.
-7. **homr (desk-check + нативний запуск + бенчмарк моделей):**
-   - Формат: 3 ONNX-моделі. segnet (Conv/Resize) і encoder (ViT) на WebGPU працюють. decoder — int8 з `com.microsoft` ops (MatMulInteger, MultiHeadAttention); запускали його на WASM.
-   - Python-залежності: numpy, opencv, pillow, `musicxml` (чистий Python). Немає scipy/sklearn. rapidocr і потоки потрібні лише для розпізнавання заголовка, їх можна вимкнути.
-   - Портованість: висока. Найбільша робота — переписати цикл decoder (≈150 кроків на стан, `io_binding`) на async-виклики в JS.
-   - Інші запуски на пристрої: Andromr (Android) запускає homr прямо на телефоні, за його README ≈ 30 с/стор. Демо homr.site працює на сервері (`/api/convert`).
-   - Символи за таблицею homr: форшлаги ✓, тріолі ✓, кілька голосів на стані ✓. Ребра ✗, глісандо ✗, октавні зсуви ✗. Тексту пісні й позначок на кшталт «пр.р.» немає. На зразку: 346 нот, 5 нот у тріолях, голоси 1/2/5.
-   - Ліцензія: **AGPL-3.0** на код і ваги. Серед тренувальних даних є Camera-PrIMuS, у копії на Hugging Face він CC BY-NC. Для некомерційного open-source застосунку прийнятно, але це рішення за тобою.
-8. **Audiveris 5.11.0:** `theMinJavaVersion = 25`. Інсталятори (MSI 85 MB) несуть власний JRE, зібраний jlink. Для Tauri-sidecar є два шляхи:
-   - користувач ставить MSI;
-   - ми кладемо в бандл JRE 25 + jar-и, а не Java 11.
+   - ONNX 109 MB. The weights barely compress (gzip gives 101 MB); fp16 would give ≈55 MB (not checked).
+   - After the first visit everything comes from the cache. Cold start from a local server ≈ 7.7 s.
+7. **homr (desk check + native run + model benchmark):**
+   - Format: 3 ONNX models. segnet (Conv/Resize) and encoder (ViT) work on WebGPU. The decoder is int8 with `com.microsoft` ops (MatMulInteger, MultiHeadAttention); it was run on WASM.
+   - Python dependencies: numpy, opencv, pillow, `musicxml` (pure Python). No scipy/sklearn. rapidocr and threads are only needed for title recognition and can be turned off.
+   - Portability: high. The biggest job is rewriting the decoder loop (≈150 steps per staff, `io_binding`) as async calls in JS.
+   - Other on-device runs: Andromr (Android) runs homr right on the phone, ≈ 30 s/page per its README. The homr.site demo runs on a server (`/api/convert`).
+   - Symbols per homr's table: grace notes ✓, triplets ✓, several voices per staff ✓. Ties ✗, glissando ✗, octave shifts ✗. No lyrics or marks like «пр.р.» (r.h.). On the sample: 346 notes, 5 notes in triplets, voices 1/2/5.
+   - License: **AGPL-3.0** on code and weights. The training data includes Camera-PrIMuS, which is CC BY-NC in the Hugging Face copy. Acceptable for a non-commercial open-source app, but the decision is yours.
+8. **Audiveris 5.11.0:** `theMinJavaVersion = 25`. The installers (MSI 85 MB) carry their own jlink-built JRE. For a Tauri sidecar there are two paths:
+   - the user installs the MSI;
+   - we bundle JRE 25 + the jars, not Java 11.
 
-## Рекомендація
+## Recommendation
 
-- **Браузерний шлях правдоподібний.** oemer на WebGPU вкладається в поріг із запасом: 1,8 хв проти 3. Без GPU (WASM) поріг не взято: 5–8 хв.
-- **Основним кандидатом зробити homr, а не oemer.**
-  - Він ≈20× швидший нативно (9 с проти 185 с), а в браузері його моделі відпрацьовують за 13 с.
-  - Він підтримує форшлаги, тріолі та голоси, а саме цього бракує oemer (O2).
-  - Наступний крок: порт Python-частини homr у Pyodide, оцінка 0,5–1 день.
-- Tauri + Audiveris залишаємо запасним варіантом.
+- **The browser path is plausible.** oemer on WebGPU fits the threshold with room to spare: 1.8 min vs 3. Without a GPU (WASM) the threshold isn't met: 5–8 min.
+- **Make homr the main candidate, not oemer.**
+  - It is ≈20× faster natively (9 s vs 185 s), and in the browser its models run in 13 s.
+  - It supports grace notes, triplets and voices — exactly what oemer lacks (O2).
+  - Next step: port homr's Python part to Pyodide, estimate 0.5–1 day.
+- Keep Tauri + Audiveris as the fallback.
 
-**Що перевірити, коли буде еталонна розмітка:**
-- точність ≥ 70 % (висота + порядок старту) для oemer, homr і Audiveris на наших сторінках. Брати лише оригінали з камери в повній роздільності (O13);
-- час на наших сторінках (у homr він залежить від кількості станів);
-- слабкий GPU: ноутбук або інтегрована графіка;
-- пікова пам'ять;
-- fp16-моделі;
-- запуск у Web Worker і кешування моделей (Cache Storage/OPFS);
-- рішення щодо AGPL для homr.
+**What to check once the reference markup exists:**
+- accuracy ≥ 70% (pitch + onset order) for oemer, homr and Audiveris on our pages. Use only full-resolution camera originals (O13);
+- time on our pages (for homr it depends on the number of staves);
+- a weak GPU: a laptop or integrated graphics;
+- peak memory;
+- fp16 models;
+- running in a Web Worker and caching the models (Cache Storage/OPFS);
+- the AGPL decision for homr.
 
-## Як відтворити
+## How to reproduce
 
 ```
 uv venv .venv --python 3.13; uv pip install --no-deps oemer==0.1.8
 uv pip install onnxruntime "opencv-python-headless==4.11.0.86" scikit-learn==1.8.0 scipy pillow onnx
 python -I scripts/patch_onnx.py downloads/oemer-models/1st_model.onnx models/1st_model.patched.onnx
-python -I scripts/run_native.py downloads/samples/tabi.jpg out/native      # нативний oemer
-cd web; npm install; node server.mjs &                                    # COOP/COEP, порт 8765
-node run-playwright.mjs webgpu tabi.jpg 0                                 # або: wasm tabi.jpg 12
+python -I scripts/run_native.py downloads/samples/tabi.jpg out/native      # native oemer
+cd web; npm install; node server.mjs &                                    # COOP/COEP, port 8765
+node run-playwright.mjs webgpu tabi.jpg 0                                 # or: wasm tabi.jpg 12
 node bench-playwright.mjs "homr-bench.html?ep=webgpu&dec=wasm" homr-webgpu
 ```
 
-`web/vendor/pyodide` = файли з `node_modules/pyodide` + потрібні wheel-файли з CDN Pyodide v314.0.7. Моделі лежать у `web/models/`. Великі файли в git не потрапляють ([.gitignore](.gitignore)). Сирі результати: `out/` (JSON, MusicXML, логи).
+`web/vendor/pyodide` = files from `node_modules/pyodide` + the needed wheel files from the Pyodide v314.0.7 CDN. Models live in `web/models/`. Large files don't go into git ([.gitignore](.gitignore)). Raw results: `out/` (JSON, MusicXML, logs).

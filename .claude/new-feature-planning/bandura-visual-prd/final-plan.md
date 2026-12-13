@@ -1,154 +1,154 @@
-# Фінальний план — Bandura Visual MVP
+# Final plan — Bandura Visual MVP
 
-Статус: **approved, у виконанні** · 2026-11-09
-Перепланування 2026-12-12: [план v2](../v2-redesign-and-replan/plan.md) (редизайн, інструменти, нові пріоритети; D22–D36). Невиконане звідси перенесено в історії [stories.md](../v2-redesign-and-replan/stories.md) — статуси ведуться там.
-Документи: [prd.md](prd.md) · [architecture.md](architecture.md) · [critic-objections.md](critic-objections.md) · [objections-plan.md](objections-plan.md)
+Status: **approved, in progress** · 2026-11-09
+Replanned 2026-12-12: [plan v2](../v2-redesign-and-replan/plan.md#decisions) (redesign, instruments, new priorities; D22–D36). Unfinished work from here moved to the stories in [stories.md](../v2-redesign-and-replan/stories.md); statuses are tracked there.
+Documents: [prd.md](prd.md) · [architecture.md](architecture.md) · [critic-objections.md](critic-objections.md) · [objections-plan.md](objections-plan.md)
 
-Позначки: ⬜ не почато · 🔄 в роботі · ✅ готово · `← next` — наступний крок.
-Виконання: кожен блок — окремий свіжий агент (модель указана). UI перевіряєш ти.
+Marks: ⬜ not started · 🔄 in progress · ✅ done · `← next` — next step.
+Execution: each block is a separate fresh agent (model stated). You verify the UI.
 
-## Кроки
+## Steps
 
-### M−1. Еталон «Про Супруна»
-- ✅ M−1.1 Ти: скани книги, увесь твір — 7 сторінок (с. 333–339), ≈900 dpi, 1-bit → `inputs/scans/pro-supruna/`
-- ✅ M−1.2 Чернетка MusicXML партії бандури, стор. 1–3 → [`inputs/reference/pro-supruna-bandura.draft.musicxml`](inputs/reference/pro-supruna-bandura.draft.musicxml) (12 систем, 565 нот) + [сумнівні місця](inputs/reference/draft-notes.md) — Claude (Opus)
-- ⏸ M−1.3 (не в задачах, D34) Ти: виправлення в MuseScore (за `draft-notes.md`) → `inputs/reference/pro-supruna-bandura.musicxml`
-- ⏸ M−1.4 (не в задачах, D34) Перевірка октав пресета: скільки нот еталону не має струни — Claude
+### M−1. Reference "Pro Supruna"
+- ✅ M−1.1 You: book scans, the whole piece — 7 pages (pp. 333–339), ≈900 dpi, 1-bit → `inputs/scans/pro-supruna/`
+- ✅ M−1.2 Draft MusicXML of the bandura part, pp. 1–3 → [`inputs/reference/pro-supruna-bandura.draft.musicxml`](inputs/reference/pro-supruna-bandura.draft.musicxml) (12 systems, 565 notes) + [doubtful spots](inputs/reference/draft-notes.md) — Claude (Opus)
+- ⏸ M−1.3 (not in tasks, D34) You: corrections in MuseScore (per `draft-notes.md`) → `inputs/reference/pro-supruna-bandura.musicxml`
+- ⏸ M−1.4 (not in tasks, D34) Check the preset's octaves: how many reference notes have no string — Claude
 
-### M0. Спайк S1: вибір рушія OMR (Opus)
-- ✅ M0.0 Чи запускається OMR у браузері (публічний приклад, без виміру точності; [звіт](../../../spikes/omr-browser/REPORT.md)). Результати:
-  - oemer — повний пайплайн у Chrome (Pyodide + onnxruntime-web): WebGPU **108 с/стор.** ✅; без GPU (WASM) 311–494 с ❌; перше завантаження ≈150 MB gzip; потрібні патч ONNX і opencv < 5
-  - homr — нативно 8,9 с/стор., у браузері поки лише моделі (13 с); підтримує форшлаги, тріолі, голоси; ліцензія AGPL-3.0, частина тренувальних даних CC BY-NC (D6)
-  - Audiveris 5.11 потребує Java 25 (встановлена 11); інсталятор несе власну Java
-  - Код спайку: `spikes/omr-browser/`
-- ~~M0.0b Порт homr у Pyodide~~ — скасовано: обрано десктоп, рушії працюють нативно
-- ✅ M0.1 Скрипт порівняння з еталоном: висота + порядок старту в системі (LCS по акордах), покриття кожного стану; 11 тестів — [`spikes/omr-compare/compare.py`](../../../spikes/omr-compare/compare.py)
-- ✅ M0.2 Нативно на 7 сторінках, голос замасковано ([звіт](../../../spikes/omr-compare/REPORT.md)). Час/стор.: homr 4–7 с, Audiveris 9–11 с, oemer 152–178 с — усі ≤ 3 хв. Попередньо (нечищена чернетка, стор. 1–3): **Audiveris 79,6%** strict / 97% по станах; homr 72,4%, але губить ¾ басів; oemer 50% (розриває grand staff). Остаточно — після M−1.3
-- ~~M0.3~~ — не робимо: лишаємо Audiveris (D23, план v2). Було: Остаточна точність на вичитаному еталоні + вибір рушія (gate Q-C′); кандидат — Audiveris — чекає M−1.3. Рахувати і сирий вихід, і після вирівнювання станів (M3b: на чернетці 80,7% → 92,7%)
+### M0. Spike S1: choosing the OMR engine (Opus)
+- ✅ M0.0 Does OMR run in the browser (public example, no accuracy measurement; [report](../../../spikes/omr-browser/REPORT.md)). Results:
+  - oemer — full pipeline in Chrome (Pyodide + onnxruntime-web): WebGPU **108 s/page** ✅; without GPU (WASM) 311–494 s ❌; first load ≈150 MB gzip; needs an ONNX patch and opencv < 5
+  - homr — natively 8.9 s/page, in the browser only the models so far (13 s); supports grace notes, triplets, voices; license AGPL-3.0, part of the training data CC BY-NC (D6)
+  - Audiveris 5.11 needs Java 25 (11 installed); the installer ships its own Java
+  - Spike code: `spikes/omr-browser/`
+- ~~M0.0b Port homr to Pyodide~~ — cancelled: desktop chosen, engines run natively
+- ✅ M0.1 Script for comparison with the reference: pitch + onset order within a system (LCS over chords), coverage of each staff; 11 tests — [`spikes/omr-compare/compare.py`](../../../spikes/omr-compare/compare.py)
+- ✅ M0.2 Natively on 7 pages, voice masked ([report](../../../spikes/omr-compare/REPORT.md)). Time/page: homr 4–7 s, Audiveris 9–11 s, oemer 152–178 s — all ≤ 3 min. Preliminary (uncleaned draft, pp. 1–3): **Audiveris 79.6%** strict / 97% per staff; homr 72.4%, but loses ¾ of the bass notes; oemer 50% (splits the grand staff). Final — after M−1.3
+- ~~M0.3~~ — not doing: we stay with Audiveris (D23, plan v2). Was: Final accuracy on the proofread reference + engine choice (gate Q-C′); candidate — Audiveris — waits for M−1.3. Count both the raw output and the output after staff alignment (M3b: on the draft 80.7% → 92.7%)
 
-### M1. Ядро (не чекає M−1: тести на штучних MusicXML; тест на еталоні додається в M−1.4)
-- ✅ M1a Каркас Angular + `core/instrument` + пресет «моя бандура», `core/score` (модель, імпорт MusicXML/MIDI, ліги, повтори, руки з `<words>` (дужки «[» — з OMR, M1.5), системи), `core/timeline` (форшлаги, дедуплікація, missing) + тести на штучних нотах — Opus
-- ✅ M1b `core/playback`: Transport, AudioWorklet (планування + Karplus-Strong на реальних Hz), темп, луп, метроном, калібрування — Opus
-- ✅ M1c Angular-екран, `BanduraView` (SVG за кресленням, 21 струна), підсвітка поза Angular, `PianoRoll` (перегляд, луп виділенням), попередження про відсутні ноти — Opus (малюнок за кресленням)
-- ✅ M1e Electron-оболонка: main + sandboxed preload (`window.banduraDesktop`), збірка через `app://bandura/` (не file://), строгий CSP (`script-src 'self' blob:`), `npm run electron:dev` / `electron:start` / `electron:dist` → NSIS-інсталятор ≈116 MB (без підпису й іконки); Electron 45.0.0 — Sonnet
-- ✅ M1d Ти: перевірка UI, звуку й синхронізації в браузері + кольори (`src/styles/colors.scss`); демо → 4 акорди + пам'ятка «Акорди» біля бандури
-- ✅ M1d′ Ти: перевірка у вікні Electron (`npm run electron:dev`, dev-порт 4300)
+### M1. Core (does not wait for M−1: tests on synthetic MusicXML; the reference test is added in M−1.4)
+- ✅ M1a Angular skeleton + `core/instrument` + the «моя бандура» (my bandura) preset, `core/score` (model, MusicXML/MIDI import, ties, repeats, hands from `<words>` (the "[" brackets — from OMR, M1.5), systems), `core/timeline` (grace notes, deduplication, missing) + tests on synthetic notes — Opus
+- ✅ M1b `core/playback`: Transport, AudioWorklet (scheduling + Karplus-Strong on real Hz), tempo, loop, metronome, calibration — Opus
+- ✅ M1c Angular screen, `BanduraView` (SVG per the blueprint, 21 strings), highlighting outside Angular, `PianoRoll` (view, loop by selection), warnings about missing notes — Opus (drawing per the blueprint)
+- ✅ M1e Electron shell: main + sandboxed preload (`window.banduraDesktop`), build served via `app://bandura/` (not file://), strict CSP (`script-src 'self' blob:`), `npm run electron:dev` / `electron:start` / `electron:dist` → NSIS installer ≈116 MB (no signing, no icon); Electron 45.0.0 — Sonnet
+- ✅ M1d You: UI, sound and sync check in the browser + colors (`src/styles/colors.scss`); demo → 4 chords + a «Акорди» (Chords) cheat sheet next to the bandura
+- ✅ M1d′ You: check in the Electron window (`npm run electron:dev`, dev port 4300)
 
-### MR. Запис моєї гри → ноти (F15, MVP, раніше за OMR; після M1e)
-- ✅ MR.2 `core/recording` + рядок «Запис»: вибір мікрофона, сирий сигнал (без шумозаглушення/АРП), рідна частота, рівень + «перевантаження», WAV 24-bit mono → `Документи/Bandura Visual/Записи/` (без перезапису), «Показати теку»; дозвіл лише на аудіо для застосунку — Sonnet
-- ✅ MR.0 Ти: тестові записи застосунком (MR.2) → [`inputs/recordings/`](inputs/recordings/): `strings-1-21.wav` (≈72 с), `chords.wav` (≈56 с), `free-play.wav` (≈77 с); WAV 24-bit mono
-- ✅ MR.1 Спайк S3 ([звіт](../../../spikes/recording-transcribe/REPORT.md)): «Акорди», 65 нот — шаблони струн з калібрування + NNLS **81,5%** (струна + старт ±50 мс; 92% без порядку всередині акорду), але 56 зайвих; Basic Pitch 34% (з нижчими порогами 72% / 166 зайвих, баси 1–5 майже не бачить). Gate пройдено ледь; B — renderer, чистий TS, ≈ 1 с/хв. Калібрування: усі 21 струна в ±40 цент від пресета (медіана −11; струни 2, 21, 20: −39, −38, −27) — Opus
-- ✅ MR.3 Запис → ноти (D11, D21): `core/recognition/recording` — порт методу B спайка S3 на чистому TS (STFT 4096/256, NNLS координатним спуском, спектральний потік як у librosa, `find_peaks` як у scipy); `calibrateStrings` (21 щипок → Гц + спектр на сітці Гц, перевірки «зростає» і ±100 цент) і `transcribeRecording` → Score (`source: recording`, темп 60, одна система, нота до наступного щипка струни, ≤ 2 с). Порт дає **ті самі ноти, що й спайк**: «Акорди» 119/119, струни 1–21 62/62, «вільна гра» 336/336; Гц — < 0,1 цента від `calibration.json`. **«Акорди» strict 81,5%** (53/65), cluster 92,3%, зайвих 56; струни 1–21: 21/21 + 41 зайва. Швидкість ≈ 1,4 с на хвилину аудіо (Node; у Electron 1,3 с на 56 с) — у Web Worker з прогресом. Застосунок: «Калібрування» (останній запис або файл → таблиця Гц / цент → «Зберегти»; історія в бібліотеці, діє найновіше), «Відкрити запис…» і «Розпізнати» після запису → плеєр + бібліотека з посиланням на файл (ім'я, шлях, частота, тривалість; аудіо не зберігається); без калібрування — підказка. Dexie схема 2 (`calibrations`). 320 тестів, build і electron:compile ок; smoke в Electron (prod `app://` і dev-сервер): калібрування 21/21 без помилок ≈ 1,4 с, «Акорди» → 119 нот ≈ 1,4 с, запис у бібліотеці з шляхом. UI перевіряє користувач — Opus
-- ⬜ MR.3′ Ти: «Калібрування» → запиши струни 1 → 21 (або відкрий `strings-1-21.wav`) → таблиця, «Зберегти»; «Відкрити запис…» → `chords.wav` → ноти на бандурі й piano-roll, гра; новий запис → «Розпізнати»; бібліотека → запис відкривається після перезапуску
-- ⬜ MR.4 (знижено, план v2) Порівняння: доріжка запису в Transport (аудіо — з файлу за `recording.path` композиції, MR.3) (запис / синтез / разом; на темпі ≠ 100% — лише синтез), спектрограма-смуга під piano-roll з лініями струн — Opus
-- ⬜ MR.5 Ти: запис → гра → порівняння у вікні Electron
+### MR. Recording my playing → notes (F15, MVP, before OMR; after M1e)
+- ✅ MR.2 `core/recording` + the «Запис» (Recording) row: microphone choice, raw signal (no noise suppression/AGC), native sample rate, level + "overload", WAV 24-bit mono → `Документи/Bandura Visual/Записи/` (no overwriting), «Показати теку» (Show folder); audio-only permission for the app — Sonnet
+- ✅ MR.0 You: test recordings with the app (MR.2) → [`inputs/recordings/`](inputs/recordings/): `strings-1-21.wav` (≈72 s), `chords.wav` (≈56 s), `free-play.wav` (≈77 s); WAV 24-bit mono
+- ✅ MR.1 Spike S3 ([report](../../../spikes/recording-transcribe/REPORT.md)): "Chords", 65 notes — string templates from calibration + NNLS **81.5%** (string + onset ±50 ms; 92% without order within a chord), but 56 extra; Basic Pitch 34% (with lower thresholds 72% / 166 extra, barely sees bass strings 1–5). Gate barely passed; B — renderer, pure TS, ≈ 1 s/min. Calibration: all 21 strings within ±40 cents of the preset (median −11; strings 2, 21, 20: −39, −38, −27) — Opus
+- ✅ MR.3 Recording → notes (D11, D21): `core/recognition/recording` — a port of spike S3's method B in pure TS (STFT 4096/256, NNLS by coordinate descent, spectral flux as in librosa, `find_peaks` as in scipy); `calibrateStrings` (21 plucks → Hz + spectrum on an Hz grid, "increasing" and ±100 cent checks) and `transcribeRecording` → Score (`source: recording`, tempo 60, one system, a note lasts until the next pluck of the string, ≤ 2 s). The port gives **the same notes as the spike**: "Chords" 119/119, strings 1–21 62/62, "free play" 336/336; Hz — < 0.1 cent from `calibration.json`. **"Chords" strict 81.5%** (53/65), cluster 92.3%, 56 extra; strings 1–21: 21/21 + 41 extra. Speed ≈ 1.4 s per minute of audio (Node; in Electron 1.3 s for 56 s) — in a Web Worker with progress. App: «Калібрування» (Calibration) (last recording or file → Hz / cents table → «Зберегти» (Save); history in the library, the newest applies), «Відкрити запис…» (Open recording…) and «Розпізнати» (Recognize) after recording → player + library with a link to the file (name, path, rate, duration; audio is not stored); without calibration — a hint. Dexie schema 2 (`calibrations`). 320 tests, build and electron:compile ok; smoke in Electron (prod `app://` and dev server): calibration 21/21 without errors ≈ 1.4 s, "Chords" → 119 notes ≈ 1.4 s, recording in the library with a path. The user verifies the UI — Opus
+- ⬜ MR.3′ You: «Калібрування» → record strings 1 → 21 (or open `strings-1-21.wav`) → table, «Зберегти»; «Відкрити запис…» → `chords.wav` → notes on the bandura and piano-roll, play; new recording → «Розпізнати»; library → the recording opens after a restart
+- ⬜ MR.4 (lowered, plan v2) Comparison: recording track in Transport (audio — from the file at the composition's `recording.path`, MR.3) (recording / synth / both; at tempo ≠ 100% — synth only), spectrogram strip under the piano-roll with string lines — Opus
+- ⬜ MR.5 You: recording → play → comparison in the Electron window
 
-### M1.5. Наскрізний зріз OMR → гра (Sonnet)
-- ✅ M1.5 Audiveris як дочірній процес main → `recognizeScan` (preload) → імпорт → програвання, без редактора і без маскування голосу (D13). `electron/recognition/` + `core/recognition/scoreFromScan` + кнопка «Відкрити скан…»; smoke на 7 стор. Супруна: 25 систем, 1083 нот, 11 без струни, ≈ 13 с/стор. UI ще не перевірено користувачем
+### M1.5. End-to-end OMR → playback slice (Sonnet)
+- ✅ M1.5 Audiveris as a child process of main → `recognizeScan` (preload) → import → playback, without an editor and without voice masking (D13). `electron/recognition/` + `core/recognition/scoreFromScan` + the «Відкрити скан…» (Open scan…) button; smoke on the 7 Supruna pages: 25 systems, 1083 notes, 11 without a string, ≈ 13 s/page. UI not yet verified by the user
 
-### MV. Доріжка голосу (F16, Q14; одразу після M1.5)
-- ✅ MV.1 Ядро й звук: скан → партії «Бандура» (2 нижні стани) + «Голос» (стан над ними, з текстом; роль за позицією), `Timeline.melody`, сопілка в AudioWorklet (тон + шум дихання + вібрато, 6 голосів), `Transport.setVoiceEnabled` / `state().voice`; стор. 1–3: 49 + 52 + 53 нот голосу; висота — у строї бандури (див. журнал); 171 тест — Opus
-- ✅ MV.2 UI: смуга голосу (56 px) між лінійкою й рядами в тому самому canvas — спільне вікно часу, курсор, луп; своя вісь висот; чекбокс «Голос»; токен `--bv-voice`; 176 тестів — Sonnet
-- ✅ MV.2b Окрема гучність голосу: повзунок «Гучність голосу» біля «Голос» (0–150%, крок 5, типово 100%; неактивний, коли голос вимкнено), `Transport.setVoiceVolume` + `voiceVolume` у стані; gain сопілки в worklet зі згладжуванням ~10 мс; тести без кліпінгу на 150%, майстер-стадію не чіпали — Sonnet
-- ⬜ MV.3 Ти: скан «Про Супруна» → голос видно й чути, вимикається, гучність регулюється
+### MV. Voice track (F16, Q14; right after M1.5)
+- ✅ MV.1 Core and sound: scan → parts "Bandura" (2 lower staves) + «Голос» (Voice) (the staff above them, with text; role by position), `Timeline.melody`, flute in AudioWorklet (tone + breath noise + vibrato, 6 voices), `Transport.setVoiceEnabled` / `state().voice`; pp. 1–3: 49 + 52 + 53 voice notes; pitch — in the bandura's tuning (see the log); 171 tests — Opus
+- ✅ MV.2 UI: voice strip (56 px) between the ruler and the rows in the same canvas — shared time window, cursor, loop; its own pitch axis; the «Голос» checkbox; token `--bv-voice`; 176 tests — Sonnet
+- ✅ MV.2b Separate voice volume: the «Гучність голосу» (Voice volume) slider next to «Голос» (0–150%, step 5, default 100%; inactive when voice is off), `Transport.setVoiceVolume` + `voiceVolume` in the state; flute gain in the worklet with ~10 ms smoothing; tests without clipping at 150%, the master stage untouched — Sonnet
+- ⬜ MV.3 You: scan "Pro Supruna" → voice visible and audible, can be turned off, volume adjustable
 
-### M2. Library (збереження)
-- ⬜ M2a Supabase: схема, RLS, RPC `save_score`, `score_versions`; GitHub Action з нічним дампом — Sonnet
-- ✅ M2b-L Локальна бібліотека без хмари (D15, D17): `core/score` `scoreToJson`/`scoreFromJson` (schemaVersion 1, дроби «n/d»); `core/library` на Dexie — `compositions` (rev, deletedAt, contentHash), `versions` (лише додавання), `scanPages` (PNG, які бачив Audiveris, + розмір і масштаб — з main); скан і файл зберігаються самі, той самий вміст → наявний запис; на старті — остання відкрита композиція, інакше демо; діалог «Бібліотека»: відкрити, перейменувати, версії → «Відновити», «Зберегти версію», кошик → відновити / видалити назавжди; IndexedDB під `app://` переживає перезапуск (smoke write → read); 212 тестів. UI перевіряє користувач — Opus
-- ⬜ M2b Синхронізація: outbox, `rev`, конфлікти, deleted_at — поверх M2b-L — Opus
-- ⬜ M2c Тест відновлення з дампу і з версії (критерій приймання)
+### M2. Library (saving)
+- ⬜ M2a Supabase: schema, RLS, RPC `save_score`, `score_versions`; GitHub Action with a nightly dump — Sonnet
+- ✅ M2b-L Local library without cloud (D15, D17): `core/score` `scoreToJson`/`scoreFromJson` (schemaVersion 1, fractions "n/d"); `core/library` on Dexie — `compositions` (rev, deletedAt, contentHash), `versions` (append-only), `scanPages` (PNGs Audiveris saw, + size and scale — from main); the scan and file are saved on their own, same content → existing record; on start — the last opened composition, otherwise the demo; the «Бібліотека» (Library) dialog: open, rename, versions → «Відновити» (Restore), «Зберегти версію» (Save version), trash → restore / delete forever; IndexedDB under `app://` survives a restart (smoke write → read); 212 tests. The user verifies the UI — Opus
+- ⬜ M2b Sync: outbox, `rev`, conflicts, deleted_at — on top of M2b-L — Opus
+- ⬜ M2c Test of restoring from a dump and from a version (acceptance criterion)
 
-### M3. Редактор (Opus)
-- ✅ M3a PianoRoll-редагування (D16, D18): `core/score/edit` — `applyEdit(score, edit, instrument)` (додати / видалити / зсунути в часі й по струнах / тривалість / рука / форшлаг / `stringOverride`), `core/timeline` `snapSeconds` (секунди ↔ сітка системи); `app/editing/EditSession` — undo/redo (стек Score), виділення, сітка 1/4 · 1/8 · 1/16 · тріолі 1/8 і 1/16, клавіші; чекбокс «Редагувати» над piano-roll: клік / рамка / Ctrl·Shift, перетягування = зсув (прев'ю, правка на відпусканні), правий край = тривалість, подвійний клік = нова нота, Delete, L / R / 0, G, Esc; лінійка й смуга голосу — як раніше (цикл). Після правки Timeline перебудовується, Transport перезавантажується зі збереженням позиції / циклу / темпу / гри (≈2,4 мс на правку + Timeline на 1449 нотах). Панель «поза строєм»: вибір струни для ноти, «Струну вибрано вручну» → «—» повертає. Бібліотека: перша правка після відкриття → версія 'before-edit', далі автозбереження через 1 с; демо не зберігається; 255 тестів. UI перевіряє користувач — Opus
-- ⬜ M3a′ Ти: правки на скані «Про Супруна» — зсув, струна, тривалість, форшлаг, рука, undo, автозбереження (перезапуск)
-- ✅ M3b ScanViewer (D19, D20): рамки голівок — з проєкту Audiveris (`.omr` → `sheet#1.xml`, точні межі), нота ↔ голівка за станом, позицією й x із MusicXML (default-x ±5 px; y із MusicXML «пливе» до ±1 інтерлінії — не годиться) → `Note.scanBox` у пікселях збереженого PNG (бандура й голос, ліга — перша голівка; старі записи без рамок працюють). Стор. 1–3: 714 з 714 нот із рамкою. Панель «Скан» (чекбокс над piano-roll): сторінки з бібліотеки, «по ширині» / ± / Ctrl+коліщатко; клік по ноті на стрічці → скан гортається й позначає її; клік на скані → виділення + перехід плеєра; «За грою» — підсвітка нот, що звучать, і гортання. Ремонт ритму (`core/score/edit/repair`, через `applyEdit` → undo і автозбереження): «Зсунути далі» ← / → ([ / ]) — стан від виділеної ноти на крок сітки, попередня нота забирає різницю, система росте за D18; «Вирівняти з іншим станом» (A, опора авто / верхній / нижній, «усі системи») — голівки одна над одною звучать разом. **Точність strict на стор. 1–3: 80,7% → 92,7%** (вихід застосунку; фікстури спайку 77,3% → 91,2%) → вирівнювання вмикається саме після імпорту скану (D20, «Скасувати» повертає сирий Audiveris). 290 тестів, build і electron:compile ок; smoke в Electron: 2 стор. → 486/486 рамок, панель 2 стор. / 486 рамок, у бібліотеці вирівняний документ (rev 2) і сирий як версія 'create'. UI перевіряє користувач — Opus
-- ⬜ M3b′ Ти (разом із MV.3 і M3a′): скан «Про Супруна» → «Скан»: рамки на голівках, клік стрічка ↔ скан, «За грою»; «Зсунути далі», «Вирівняти з іншим станом», undo; на слух — чи стани тепер разом
-- ~~M3c~~ — прибрано разом із руками (D22, план v2). Було: Експорт / імпорт MusicXML для MuseScore без втрати рук. Відомо з M1a: руки в акорді зі змішаними руками не переживають експорт як `<words>`; без `<type>` і `<tuplet>` відображення в MuseScore не перевірене. З M3b: рамки нот (`scanBox`) експорт не пише — після повернення з MuseScore зв'язку зі сканом не буде (вирішити: атрибут `bv-scan-box` у експорті чи зіставлення за нотами)
+### M3. Editor (Opus)
+- ✅ M3a PianoRoll editing (D16, D18): `core/score/edit` — `applyEdit(score, edit, instrument)` (add / delete / shift in time and across strings / duration / hand / grace note / `stringOverride`), `core/timeline` `snapSeconds` (seconds ↔ system grid); `app/editing/EditSession` — undo/redo (Score stack), selection, grid 1/4 · 1/8 · 1/16 · triplets 1/8 and 1/16, keys; the «Редагувати» (Edit) checkbox above the piano-roll: click / box / Ctrl·Shift, dragging = shift (preview, edit applied on release), right edge = duration, double click = new note, Delete, L / R / 0, G, Esc; the ruler and the voice strip — as before (loop). After an edit the Timeline is rebuilt, Transport is reloaded keeping position / loop / tempo / playback (≈2.4 ms per edit + Timeline on 1449 notes). The «поза строєм» (out of tuning) panel: choose a string for a note, «Струну вибрано вручну» (String chosen manually) → "—" reverts. Library: the first edit after opening → a 'before-edit' version, then autosave after 1 s; the demo is not saved; 255 tests. The user verifies the UI — Opus
+- ⬜ M3a′ You: edits on the "Pro Supruna" scan — shift, string, duration, grace note, hand, undo, autosave (restart)
+- ✅ M3b ScanViewer (D19, D20): note head boxes — from the Audiveris project (`.omr` → `sheet#1.xml`, exact bounds), note ↔ head by staff, position and x from MusicXML (default-x ±5 px; y from MusicXML "drifts" by up to ±1 interline — unusable) → `Note.scanBox` in pixels of the saved PNG (bandura and voice, tie — the first head; old records without boxes work). Pp. 1–3: 714 of 714 notes with a box. The «Скан» (Scan) panel (checkbox above the piano-roll): pages from the library, «по ширині» (fit width) / ± / Ctrl+wheel; click a note on the strip → the scan scrolls and marks it; click on the scan → selection + player jump; «За грою» (Follow playback) — highlights sounding notes and scrolls. Rhythm repair (`core/score/edit/repair`, via `applyEdit` → undo and autosave): «Зсунути далі» (Shift later) ← / → ([ / ]) — the staff from the selected note by a grid step, the previous note takes the difference, the system grows per D18; «Вирівняти з іншим станом» (Align with other staff) (A, anchor auto / upper / lower, "all systems") — heads one above another sound together. **Strict accuracy on pp. 1–3: 80.7% → 92.7%** (app output; spike fixtures 77.3% → 91.2%) → alignment is turned on right after the scan import (D20, «Скасувати» (Undo) returns the raw Audiveris). 290 tests, build and electron:compile ok; smoke in Electron: 2 pages → 486/486 boxes, panel 2 pages / 486 boxes, the library has the aligned document (rev 2) and the raw one as version 'create'. The user verifies the UI — Opus
+- ⬜ M3b′ You (together with MV.3 and M3a′): scan "Pro Supruna" → «Скан»: boxes on the heads, click strip ↔ scan, «За грою»; «Зсунути далі», «Вирівняти з іншим станом», undo; by ear — are the staves now together
+- ~~M3c~~ — removed together with hands (D22, plan v2). Was: Export / import MusicXML for MuseScore without losing hands. Known from M1a: hands in a chord with mixed hands do not survive export as `<words>`; without `<type>` and `<tuplet>` the display in MuseScore is unverified. From M3b: note boxes (`scanBox`) are not written by export — after returning from MuseScore there will be no link to the scan (decide: a `bv-scan-box` attribute in the export or matching by notes)
 
 ### M4. OMR UX (Sonnet)
-- ⬜ M4 (знижено, план v2: окрема сторінка або вікно) Обрізка 4 кутами, порядок сторінок, перевірка роздільності, мініатюри систем з ролями (голос / бандура), темп при імпорті
+- ⬜ M4 (lowered, plan v2: a separate page or window) Cropping with 4 corners, page order, resolution check, thumbnails of systems with roles (voice / bandura), tempo on import
 
-### M5. Пакування (Sonnet)
-- ⬜ M5 Інсталятор (`engines/audiveris/runtime` → extraResources `engines/audiveris`, резолвер у main уже шукає там) з Python-середовищем / JRE обраного рушія, довантаження моделей при першому розпізнаванні, робота без мережі (крім синхронізації)
+### M5. Packaging (Sonnet)
+- ⬜ M5 Installer (`engines/audiveris/runtime` → extraResources `engines/audiveris`, the resolver in main already looks there) with the Python environment / JRE of the chosen engine, model download on first recognition, offline operation (except sync)
 
-## Рішення
+## Decisions
 
-| # | Питання | Відповідь | Статус |
+| # | Question | Answer | Status |
 |---|---|---|---|
-| Q-A | Луп без тактів | Виділення на piano-roll або система; метроном — долі ♩ | approved |
-| Q-B | Хто робить еталон | Чернетка від Claude, ти виправляєш у MuseScore | approved |
-| Q-B′ | Обсяг еталона | Стор. 1–3 з 7 (≈11 систем); рушії проганяємо на всіх 7 | approved |
-| Q-C | Gate S1 | ≤ 3 хв/стор., ≥ 70% нот | approved |
-| Q-C′ | Як рахувати 70% | Strict (висота + порядок старту, обидва стани синхронно) ≥ 70% **і** покриття кожного стану ≥ 70% | approved |
-| D6′ | homr | Не доводимо (губить баси); основний кандидат — Audiveris 5.11, остаточно — після M−1.3 | approved |
-| Q-D | Бекапи | Supabase Free + `score_versions` + нічний pg_dump + тест відновлення | approved |
-| Q-E | Редактор | Piano-roll + зв'язок зі сканом + MuseScore як запасний шлях | approved |
-| Q-F | Форшлаги | Перед долею, групи за правилом O10 | approved |
-| D4 | UI-фреймворк | Angular; ядро — чистий TypeScript | approved |
-| D5 | Малюнок бандури | SVG вручну за кресленням, геометрія струн у пресеті | approved |
-| D6 | Вибір OMR-рушія і ліцензія AGPL | Порівняти homr / Audiveris / oemer на еталоні; AGPL прийнятна (застосунок особистий) | approved |
-| Q1′ | Платформа | Лише десктоп, без планшета (переглянуто Q1 PRD) | approved |
-| D7 | Десктоп-оболонка | Electron | approved |
-| D9 | Палітра | Поточні значення `colors.scss` | approved |
-| D10 | Демо | 4 акорди користувача (струни 1 4 6 9 11 · 2 5 7 10 12 · 3 6 8 11 13 · 4 7 9 11 14): кожен по струні, потім разом; пам'ятка акордів біля бандури | executed |
-| Q13 | Запис моєї гри → ноти (F15) | MVP, раніше за OMR | approved |
-| Q13a | Що звучить під час запису | Лише бандура | approved |
-| Q13b | Ритм запису | Вільно, як зіграв (без метронома й сітки) | approved |
-| Q13c | Результат | Порівняння з записом: запис поруч із синтезом + спектрограма | approved |
-| D11 | Метод розпізнавання запису | За S3 — шаблони струн: калібрувальний запис 1 → 21 дає виміряні Гц і спектр кожної струни; кожен кадр STFT розкладається NNLS на ці спектри, старт струни — стрибок її активності, прив'язаний до атаки (пік спектрального потоку ±40 мс). У renderer на TypeScript (MR.3: у Web Worker), без моделей і нативного процесу. Basic Pitch відкинуто (губить баси, 34%). Зайві ноти (≈ 0,9 на правильну) прибирає користувач у редакторі | proposed |
-| D12 | Доріжка запису на темпі ≠ 100% | Лише синтез, без зсуву висоти | proposed |
-| D13 | Голос у зрізі M1.5 | Не маскуємо: сторінку лише зменшуємо (≤ 20 Мпікс), бандура = два нижні стани з виходу Audiveris (без маски: 78,9% strict проти 79,6%); з F16 верхній стан не відкидається, а стає голосом | proposed |
-| Q14 | Голос із нот (F16) | Окрема доріжка: смуга над piano-roll, сопілка, чекбокс «Голос»; колір #2f8a57; одразу після M1.5 | approved |
-| D14 | Висота сопілки | У строї бандури: записане «ре» голосу = струна «ре» (≈ мала терція нижче концертної); типово увімкнено | approved |
-| D15 | Збереження до Supabase | Спершу локально (Dexie у renderer); хмара — M2a/M2b поверх тих самих полів `rev`/`deletedAt`. Версія — при створенні, перед першою правкою після відкриття, не частіше ніж раз на 5 хв правок, а також кнопкою «Зберегти версію» | proposed |
-| D17 | Деталі локальної бібліотеки | «Той самий вміст» = SHA-256 канонічного JSON Score без id і назви: повторне відкриття файлу / скану відкриває наявний запис (не з кошика); після правок оригінальний файл стане новим записом. Версія не пишеться, якщо найновіша вже має той самий вміст (і для «Зберегти версію», і для M3a «перед правками»). Сторінки скану — байти PNG в IndexedDB (не Blob: так працює і в тестах; Chromium великі значення й так виносить у файли), назовні — Blob. Назва запису = ім'я файлу без розширення / назва скану; суфікс «(скан)» у назві більше не додаємо | proposed |
-| D16 | Модель редагування | Правки — чисті функції `core/score/edit` (Score → Score), час у музичних дробах (із секунд через системи); undo/redo в app; режим «Редагувати» відокремлено від виділення циклу; голос у M3a не редагується | proposed |
-| D18 | Деталі редагування (M3a) | Зсув у часі — у межах своєї системи (обмеження для всього виділення); тривалість / нова нота можуть подовжити систему — наступні системи й ноти зсуваються (система = найдовший стан, не скорочується); рядок «поза строєм» = струна 0: нота без струни, піднята на k рядків, стає на струну k; нова струна → її записана висота, нове написання, `stringOverride` знімається; нова нота: стан за висотою (від C4 — верхній), голос — найчастіший на стані, тріоль 3:2 для тріольних тривалостей; G: нота → форшлаг найближчої наступної ноти (не форшлагу) тієї ж партії, приєднується до наявної групи перед її нотами; назад — тривалість = крок сітки; зсув перетягуванням: опорна нота стає на сітку своєї системи, зсув < ½ кроку час не змінює; undo — стек цілих Score (до 200), працює й поза режимом; демо редагується без збереження; ноти-дублікати на одній струні (O9) видно й виділяються лише першою | proposed |
-| D19 | Координати нот на скані (M3b) | Межі голівок — із проєкту Audiveris (`.omr`, zip → `sheet#1/sheet#1.xml`: inter `head` з `bounds` і позицією на стані); main дістає аркуш, рендерер зіставляє: система → партія Pk → стан, та сама позиція на стані (з висоти й ключа), найближчий x із MusicXML (left-margin системи + ширини тактів + default-x, до 2 інтерліній). Лише MusicXML не годиться: x точний (±5 px), а y із top-system-distance / staff-distance «пливе» до ±1 інтерлінії до низу сторінки. `scanBox` = {page, bbox} у пікселях збереженого PNG (масштаб, якщо аркуш іншого розміру); унісон двох голосів — дві ноти з однією рамкою; без `.omr` — без рамок | proposed |
-| D20 | Вирівнювання станів за голівками | Цільовий стан системи перечасовується за опорним: голівки одна над одною (центри ближче 0,6 ширини голівки; результат той самий для 0,35–1,0) → той самий старт; між опорами тривалості зберігаються, нота, що впирається в наступну опору, тягнеться до неї; не влазить — відрізок масштабується лінійно; система росте за D18. Опора «авто» — стан, чия остання нота закінчується в кінці системи (обидва / жоден — той, що закінчується пізніше; нічия — верхній); на стор. 1–3 авто ≥ «завжди верхній» / «завжди нижній» (91,2 / 91,0 / 90,8%). Вмикається одразу після імпорту скану як звичайна правка: «Скасувати» повертає сирий Audiveris, у бібліотеці він — версія 'create'. Голос не вирівнюється | proposed |
-| D21 | Калібрування й Score запису (MR.3) | Калібрування не змінює Гц пресета: синтез грає пресет, виміряні Гц і спектри — лише для розпізнавання. Зберігається в бібліотеці (таблиця `calibrations`, історія, діє найновіше для інструмента), версіоване (version 1), спектри на сітці Гц (інша частота дискретизації — інтерполяція). Відхиляється, якщо щипків < 21, висота не зростає або струна > ±100 цент від пресета. Score запису: одна система на весь запис (без розбиття на паузах), нота триває до наступного щипка тієї ж струни, але ≤ 2 с; два щипки струни ближче 20 мс — одна нота; записана висота = нота струни. Посилання на аудіофайл (ім'я, шлях, частота, тривалість) — у рядку композиції, не в Score; аудіо в Dexie не зберігається. Файли не в нашому WAV (24-bit моно) — через `decodeAudioData`, 48 кГц. **Частково замінено D32:** синтез гратиме виміряні Гц | proposed |
-| D22–D36 | Руки, рушій, сторінки, інструменти, пріоритети, вправи, калібрування, редизайн, бібліотека, бандури, беклог | Див. [план v2](../v2-redesign-and-replan/plan.md#рішення) | approved |
-| D8 | Репозиторій | Приватний [fixuberi/bandura-visual](https://github.com/fixuberi/bandura-visual), гілка `main` | approved |
-| — | Усі 16 заперечень критика | Прийняті, див. [objections-plan.md](objections-plan.md) | approved |
+| Q-A | Loop without bars | Selection on the piano-roll or a system; metronome — ♩ beats | approved |
+| Q-B | Who makes the reference | Draft by Claude, you correct it in MuseScore | approved |
+| Q-B′ | Reference scope | Pp. 1–3 of 7 (≈11 systems); engines are run on all 7 | approved |
+| Q-C | Gate S1 | ≤ 3 min/page, ≥ 70% of notes | approved |
+| Q-C′ | How to count 70% | Strict (pitch + onset order, both staves in sync) ≥ 70% **and** coverage of each staff ≥ 70% | approved |
+| D6′ | homr | Not pursuing (loses bass notes); main candidate — Audiveris 5.11, final — after M−1.3 | approved |
+| Q-D | Backups | Supabase Free + `score_versions` + nightly pg_dump + restore test | approved |
+| Q-E | Editor | Piano-roll + link to the scan + MuseScore as a fallback path | approved |
+| Q-F | Grace notes | Before the beat, groups by rule O10 | approved |
+| D4 | UI framework | Angular; core — pure TypeScript | approved |
+| D5 | Bandura drawing | SVG by hand per the blueprint, string geometry in the preset | approved |
+| D6 | OMR engine choice and AGPL license | Compare homr / Audiveris / oemer on the reference; AGPL acceptable (the app is personal) | approved |
+| Q1′ | Platform | Desktop only, no tablet (revises Q1 of the PRD) | approved |
+| D7 | Desktop shell | Electron | approved |
+| D9 | Palette | Current values of `colors.scss` | approved |
+| D10 | Demo | The user's 4 chords (strings 1 4 6 9 11 · 2 5 7 10 12 · 3 6 8 11 13 · 4 7 9 11 14): each string by string, then together; a chord cheat sheet next to the bandura | executed |
+| Q13 | Recording my playing → notes (F15) | MVP, before OMR | approved |
+| Q13a | What sounds during recording | Bandura only | approved |
+| Q13b | Recording rhythm | Free, as played (no metronome or grid) | approved |
+| Q13c | Result | Comparison with the recording: recording next to the synth + spectrogram | approved |
+| D11 | Recording recognition method | Per S3 — string templates: a calibration recording 1 → 21 gives the measured Hz and spectrum of each string; each STFT frame is decomposed by NNLS onto these spectra, a string's onset — a jump of its activity, tied to the attack (spectral flux peak ±40 ms). In the renderer in TypeScript (MR.3: in a Web Worker), no models and no native process. Basic Pitch rejected (loses bass notes, 34%). Extra notes (≈ 0.9 per correct one) are removed by the user in the editor | proposed |
+| D12 | Recording track at tempo ≠ 100% | Synth only, no pitch shift | proposed |
+| D13 | Voice in the M1.5 slice | Not masked: the page is only downscaled (≤ 20 Mpixel), bandura = the two lower staves from the Audiveris output (without mask: 78.9% strict vs 79.6%); with F16 the upper staff is not discarded but becomes the voice | proposed |
+| Q14 | Voice from the notes (F16) | A separate track: a strip above the piano-roll, flute, the «Голос» checkbox; color #2f8a57; right after M1.5 | approved |
+| D14 | Flute pitch | In the bandura's tuning: the voice's written "D" = the string "D" (≈ a minor third below concert pitch); on by default | approved |
+| D15 | Saving to Supabase | Locally first (Dexie in the renderer); cloud — M2a/M2b on top of the same `rev`/`deletedAt` fields. A version — on creation, before the first edit after opening, no more often than once per 5 min of edits, and also via the «Зберегти версію» button | proposed |
+| D17 | Local library details | "Same content" = SHA-256 of the canonical Score JSON without id and title: reopening a file / scan opens the existing record (not from the trash); after edits the original file becomes a new record. A version is not written if the newest one already has the same content (both for «Зберегти версію» and for M3a "before edits"). Scan pages — PNG bytes in IndexedDB (not Blob: this works in tests too; Chromium moves large values to files anyway), outward — Blob. Record title = file name without extension / scan title; the "(скан)" suffix is no longer added to the title | proposed |
+| D16 | Editing model | Edits are pure functions `core/score/edit` (Score → Score), time in musical fractions (from seconds via systems); undo/redo in app; the «Редагувати» mode is separate from loop selection; voice is not edited in M3a | proposed |
+| D18 | Editing details (M3a) | Time shift — within its own system (a limit for the whole selection); duration / a new note may extend the system — the following systems and notes shift (system = longest staff, does not shrink); the "out of tuning" row = string 0: a note without a string, raised by k rows, goes onto string k; a new string → its written pitch, new spelling, `stringOverride` cleared; new note: staff by pitch (from C4 — upper), voice — the most frequent on the staff, 3:2 triplet for triplet durations; G: note → grace note of the nearest following note (not a grace note) of the same part, joins the existing group before its notes; reverse — duration = grid step; drag shift: the anchor note snaps to its system's grid, a shift < ½ step does not change the time; undo — a stack of whole Scores (up to 200), works outside the mode too; the demo is edited without saving; duplicate notes on one string (O9) are visible and selected only via the first | proposed |
+| D19 | Note coordinates on the scan (M3b) | Head bounds — from the Audiveris project (`.omr`, zip → `sheet#1/sheet#1.xml`: inter `head` with `bounds` and position on the staff); main extracts the sheet, the renderer matches: system → part Pk → staff, the same position on the staff (from pitch and clef), nearest x from MusicXML (system left-margin + measure widths + default-x, within 2 interlines). MusicXML alone is not enough: x is exact (±5 px), but y from top-system-distance / staff-distance "drifts" by up to ±1 interline toward the bottom of the page. `scanBox` = {page, bbox} in pixels of the saved PNG (scaled if the sheet has a different size); a unison of two voices — two notes with one box; without `.omr` — no boxes | proposed |
+| D20 | Aligning staves by heads | The system's target staff is retimed against the anchor one: heads one above another (centers closer than 0.6 head width; the result is the same for 0.35–1.0) → the same onset; between anchors durations are kept, a note that runs into the next anchor is stretched to it; if it does not fit — the segment is scaled linearly; the system grows per D18. The "auto" anchor — the staff whose last note ends at the end of the system (both / neither — the one that ends later; tie — the upper); on pp. 1–3 auto ≥ "always upper" / "always lower" (91.2 / 91.0 / 90.8%). Turned on right after the scan import as a regular edit: «Скасувати» returns the raw Audiveris, in the library it is version 'create'. Voice is not aligned | proposed |
+| D21 | Calibration and the recording Score (MR.3) | Calibration does not change the preset's Hz: synth plays the preset, the measured Hz and spectra are for recognition only. Stored in the library (table `calibrations`, history, the newest applies for the instrument), versioned (version 1), spectra on an Hz grid (another sample rate — interpolation). Rejected if plucks < 21, pitch does not increase, or a string is > ±100 cents from the preset. Recording Score: one system for the whole recording (no splitting on pauses), a note lasts until the next pluck of the same string, but ≤ 2 s; two plucks of a string closer than 20 ms — one note; written pitch = the string's note. A link to the audio file (name, path, rate, duration) — in the composition row, not in the Score; audio is not stored in Dexie. Files not in our WAV (24-bit mono) — via `decodeAudioData`, 48 kHz. **Partly replaced by D32:** synth will play the measured Hz | proposed |
+| D22–D36 | Hands, engine, pages, instruments, priorities, exercises, calibration, redesign, library, bandura instruments, backlog | See [plan v2](../v2-redesign-and-replan/plan.md#decisions) | approved |
+| D8 | Repository | Private [fixuberi/bandura-visual](https://github.com/fixuberi/bandura-visual), branch `main` | approved |
+| — | All 16 critic objections | Accepted, see [objections-plan.md](objections-plan.md) | approved |
 
-## Журнал
+## Log
 
-| Дата | Подія |
+| Date | Event |
 |---|---|
-| 2026-11-08 | PRD v1.0 затверджено |
-| 2026-11-08 | Архітектура v0.1 + перевірка здійсненності |
-| 2026-11-08 | Критик: 16 заперечень (5 high) |
-| 2026-11-09 | Рішення Q-A…Q-F, D4 (Angular); архітектура v0.2; фінальний план |
-| 2026-11-09 | D5 approved; план затверджено. Поки немає оригіналів сканів — старт M1a і M0.0 паралельно |
-| 2026-11-09 | M1a ✅: Angular 21.2 (Node 22.12 не тягне 22), ядро `src/core/` — 54 тести, build ок. Обмеження: один темп на твір; повтори D.C./D.S. не розгортаються |
-| 2026-11-09 | M0.0 ✅: oemer у браузері на WebGPU — 108 с/стор.; homr — головний кандидат (швидший, знає форшлаги й тріолі), рішення D6 |
-| 2026-11-09 | Коміти planning / M1a / M0.0 запушено в приватний репозиторій `fixuberi/bandura-visual` |
-| 2026-11-09 | Платформа → лише десктоп (Electron). PRD v1.1, архітектура v0.3; M0 — нативне порівняння рушіїв, M0.0b скасовано, M5 → пакування, додано M1e |
-| 2026-11-09 | M1b ✅: Transport на AudioContext, щипки в AudioWorklet з точністю до семпла, Karplus-Strong на реальних Hz (±10 цент у тестах), луп, темп, метроном; 120 тестів. Ще не підключено до UI |
-| 2026-11-09 | M1c ✅: SVG бандури в координатах креслення, геометрія струн у пресеті, підсвітка поза Angular, canvas piano-roll, панель керування, демо. Справжній Transport підключено; 120 тестів, build ок. Кольори — заглушки, чекають рішення |
-| 2026-11-09 | M1d: кольори затверджено; демо → «Акорди» (`public/demo/chords.musicxml`, ≈20 с) + пам'ятка `app/chord-sheet/`; 122 тести |
-| 2026-11-09 | M1d ✅ (перевірено користувачем). Старт M1e |
-| 2026-11-09 | Нова фіча F15 «Запис моєї гри → ноти» (Q13–Q13c): MVP, раніше за OMR. PRD v1.2, архітектура v0.4, блок MR |
-| 2026-11-09 | M1e ✅: Electron 45, `app://` протокол, строгий CSP; smoke-перевірка (secure context, worklet з blob:, fetch демо) пройшла в dev, prod і з інсталятора; 122 тести. Порт 4200 зайнятий іншим проєктом — `BANDURA_DEV_PORT` |
-| 2026-11-09 | M1d′ ✅ (перевірено користувачем у Electron); dev-порт → 4300 |
-| 2026-11-09 | Блок MR: першим MR.2 (запис у застосунку), тестові записи MR.0 — вже ним |
-| 2026-11-09 | MR.2 ✅: запис у застосунку (WAV 24-bit, рідна частота, без обробки браузера); 133 тести; smoke: мікрофон 48 кГц, повний пайплайн під строгим CSP. Справжній запис через UI ще не перевірено |
-| 2026-11-11 | M−1.1 ✅: скани всіх 7 сторінок «Про Супруна» (≈900 dpi); еталон — стор. 1–3 (Q-B′). Старт M−1.2 і M0.1–0.2 паралельно |
-| 2026-11-11 | M−1.2 ✅: чернетка еталона стор. 1–3 — 12 систем, 565 нот; наш імпорт її читає; 3 ноти без струни (B♭2, E3, F2 — під питанням) |
-| 2026-11-11 | M0.1–0.2 ✅: три рушії нативно (Audiveris 5.11 розпаковано без встановлення в систему, свій JRE 25); попередньо лідирує Audiveris (79,6% strict, 97% по станах) |
-| 2026-11-12 | Рішення Q-C′ (gate + покриття станів), D6′ (Audiveris — кандидат, homr не доводимо); MSI Audiveris видалено зі спайку |
-| 2026-11-12 | Коміт спайку S1. Перевірка без маски голосу: Audiveris 78,9% (з маскою 79,6%) → D13. Старт M1.5 на Audiveris до M0.3 |
-| 2026-11-12 | M1.5 ✅ (код): скан → Audiveris (main, зменшення до ≈ 8,5 Мпікс) → `scoreFromScan` (2 нижні стани) → плеєр; smoke на 7 стор.: 25 систем, 1083 нот, 11 без струни; 144 тести. Рушій — `engines/audiveris/runtime` (не в git). UI перевіряє користувач |
-| 2026-11-12 | Коміт M1.5. Нова фіча F16 «Доріжка голосу» (Q14–Q14d): PRD v1.3, архітектура v0.5, блок MV |
-| 2026-11-12 | MV.1 ✅: голос зі скану в Score і `Timeline.melody`, сопілка в worklet, вмикач у Transport; експорт/імпорт MusicXML зберігає голос; 171 тест. Відхилення від D14: сопілка звучить у строї бандури (записана D4 = струна «ре» 244 Гц), бо бандура ≈ на 3 півтони нижче концертного строю. Системи тепер за найдовшим із 3 станів (стор. 3 зсунулась на ¾ ♩) |
-| 2026-11-12 | MV.2 ✅: смуга голосу в canvas piano-roll (без нот — прихована), перетягування по ній = виділення циклу як на рядах; вимкнений голос → смуга тьмяніє; чекбокс «Голос» лише з мелодією; 176 тестів. UI перевіряє користувач |
-| 2026-11-12 | MV.2b ✅: окрема гучність голосу — повзунок 0–150% (крок 5), `Transport.setVoiceVolume`, gain сопілки в worklet зі згладжуванням; незалежна від чекбокса «Голос»; 180 тестів |
-| 2026-11-12 | Коміт MV.2. Автоматичний режим: M2b-L → M3a → M3b, коміт після кожного; D15, D16 (proposed) |
-| 2026-11-12 | M2b-L ✅: локальна бібліотека (Dexie + fake-indexeddb у тестах), Score ⇄ JSON, сторінки скану з main, діалог «Бібліотека», старт з останньої композиції; 212 тестів. Smoke в Electron (`BANDURA_SMOKE_IDB`, окремий профіль `BANDURA_SMOKE_USERDATA`): скан стор. 1 → запис + PNG 2374×3580 (1,5 MB, масштаб 0,32); наступний запуск читає його й відкриває; повторний скан не дублює. D17 (proposed) |
-| 2026-11-12 | M3a ✅: редагування на piano-roll (D16, D18): ядро `core/score/edit` + `snapSeconds`, `app/editing` (undo/redo, виділення, клавіші, автозбереження), `piano-roll/edit` (жести, хіт-тест, план правки); струна вручну в панелі «поза строєм»; 255 тестів, build і electron:compile ок. UI перевіряє користувач. Далі M3b |
-| 2026-11-12 | M3b ✅: рамки голівок з `.omr` Audiveris (D19), панель «Скан» ↔ piano-roll, «Зсунути далі», «Вирівняти з іншим станом»; вирівнювання всіх систем при імпорті (D20): strict стор. 1–3 80,7% → 92,7%; 290 тестів. UI перевіряє користувач |
-| 2026-11-14 | MR.0 ✅: три записи застосунком (струни 1→21, «Акорди», хвилина гри). Старт MR.1 |
-| 2026-11-14 | MR.1 ✅ (gate ледь): шаблони струн 81,5% / 56 зайвих, Basic Pitch 34% (72% / 166 зайвих). Записи — 48 кГц; «по струні» зіграно швидким арпеджіо (25–130 мс між струнами), тож еталон порядку струн у кластері — ручний ([`truth/chords.truth.json`](../../../spikes/recording-transcribe/truth/chords.truth.json)). D11 оновлено (proposed). Далі MR.3 |
-| 2026-11-22 | MR.3 ✅: метод B на TS дає ті самі ноти, що й спайк (119/119, 62/62, 336/336); «Акорди» strict 81,5% / 56 зайвих; ≈ 1,4 с/хв у Web Worker; «Калібрування», «Відкрити запис…», «Розпізнати»; Dexie схема 2; 320 тестів; smoke в Electron (prod і dev). D21 (proposed). Далі MR.4; MR.3′ — перевірка UI користувачем |
-| 2026-12-12 | Перепланування → [план v2](../v2-redesign-and-replan/plan.md): прибрати руки, дві сторінки, кілька бандур + майстер налаштування, тюнер і запис кобзаря вище; MR.4, M4, F13 нижче; M3c, MIDI-експорт, F14 прибрано; рушій — Audiveris |
-| 2026-12-13 | План v2 approved (D29–D36); обсяг → історії BV-00…BV-72 для Linear |
+| 2026-11-08 | PRD v1.0 approved |
+| 2026-11-08 | Architecture v0.1 + feasibility check |
+| 2026-11-08 | Critic: 16 objections (5 high) |
+| 2026-11-09 | Decisions Q-A…Q-F, D4 (Angular); architecture v0.2; final plan |
+| 2026-11-09 | D5 approved; plan approved. With no original scans yet — start M1a and M0.0 in parallel |
+| 2026-11-09 | M1a ✅: Angular 21.2 (Node 22.12 does not pull 22), core `src/core/` — 54 tests, build ok. Limits: one tempo per piece; D.C./D.S. repeats are not expanded |
+| 2026-11-09 | M0.0 ✅: oemer in the browser on WebGPU — 108 s/page; homr — main candidate (faster, knows grace notes and triplets), decision D6 |
+| 2026-11-09 | Commits planning / M1a / M0.0 pushed to the private repository `fixuberi/bandura-visual` |
+| 2026-11-09 | Platform → desktop only (Electron). PRD v1.1, architecture v0.3; M0 — native engine comparison, M0.0b cancelled, M5 → packaging, M1e added |
+| 2026-11-09 | M1b ✅: Transport on AudioContext, plucks in AudioWorklet with sample accuracy, Karplus-Strong on real Hz (±10 cents in tests), loop, tempo, metronome; 120 tests. Not yet wired to the UI |
+| 2026-11-09 | M1c ✅: bandura SVG in blueprint coordinates, string geometry in the preset, highlighting outside Angular, canvas piano-roll, control panel, demo. Real Transport wired up; 120 tests, build ok. Colors — placeholders, awaiting a decision |
+| 2026-11-09 | M1d: colors approved; demo → «Акорди» (`public/demo/chords.musicxml`, ≈20 s) + the cheat sheet `app/chord-sheet/`; 122 tests |
+| 2026-11-09 | M1d ✅ (verified by the user). Start M1e |
+| 2026-11-09 | New feature F15 "Recording my playing → notes" (Q13–Q13c): MVP, before OMR. PRD v1.2, architecture v0.4, block MR |
+| 2026-11-09 | M1e ✅: Electron 45, `app://` protocol, strict CSP; smoke check (secure context, worklet from blob:, demo fetch) passed in dev, prod and from the installer; 122 tests. Port 4200 is taken by another project — `BANDURA_DEV_PORT` |
+| 2026-11-09 | M1d′ ✅ (verified by the user in Electron); dev port → 4300 |
+| 2026-11-09 | Block MR: MR.2 first (recording in the app), the MR.0 test recordings — already with it |
+| 2026-11-09 | MR.2 ✅: recording in the app (WAV 24-bit, native rate, no browser processing); 133 tests; smoke: microphone 48 kHz, full pipeline under strict CSP. A real recording through the UI not yet verified |
+| 2026-11-11 | M−1.1 ✅: scans of all 7 pages of "Pro Supruna" (≈900 dpi); reference — pp. 1–3 (Q-B′). Start M−1.2 and M0.1–0.2 in parallel |
+| 2026-11-11 | M−1.2 ✅: reference draft pp. 1–3 — 12 systems, 565 notes; our import reads it; 3 notes without a string (B♭2, E3, F2 — in question) |
+| 2026-11-11 | M0.1–0.2 ✅: three engines natively (Audiveris 5.11 unpacked without installing into the system, own JRE 25); Audiveris leads preliminarily (79.6% strict, 97% per staff) |
+| 2026-11-12 | Decisions Q-C′ (gate + staff coverage), D6′ (Audiveris — candidate, homr not pursued); Audiveris MSI removed from the spike |
+| 2026-11-12 | Spike S1 commit. Check without voice mask: Audiveris 78.9% (with mask 79.6%) → D13. Start M1.5 on Audiveris before M0.3 |
+| 2026-11-12 | M1.5 ✅ (code): scan → Audiveris (main, downscaling to ≈ 8.5 Mpixel) → `scoreFromScan` (2 lower staves) → player; smoke on 7 pages: 25 systems, 1083 notes, 11 without a string; 144 tests. Engine — `engines/audiveris/runtime` (not in git). The user verifies the UI |
+| 2026-11-12 | M1.5 commit. New feature F16 "Voice track" (Q14–Q14d): PRD v1.3, architecture v0.5, block MV |
+| 2026-11-12 | MV.1 ✅: voice from the scan in Score and `Timeline.melody`, flute in the worklet, a toggle in Transport; MusicXML export/import keeps the voice; 171 tests. Deviation from D14: the flute sounds in the bandura's tuning (written D4 = string "D" 244 Hz), because the bandura is ≈ 3 semitones below concert tuning. Systems are now by the longest of the 3 staves (p. 3 shifted by ¾ ♩) |
+| 2026-11-12 | MV.2 ✅: voice strip in the piano-roll canvas (hidden without notes), dragging on it = loop selection as on the rows; voice off → the strip dims; the «Голос» checkbox only with a melody; 176 tests. The user verifies the UI |
+| 2026-11-12 | MV.2b ✅: separate voice volume — slider 0–150% (step 5), `Transport.setVoiceVolume`, flute gain in the worklet with smoothing; independent of the «Голос» checkbox; 180 tests |
+| 2026-11-12 | MV.2 commit. Automatic mode: M2b-L → M3a → M3b, commit after each; D15, D16 (proposed) |
+| 2026-11-12 | M2b-L ✅: local library (Dexie + fake-indexeddb in tests), Score ⇄ JSON, scan pages from main, the «Бібліотека» dialog, start from the last composition; 212 tests. Smoke in Electron (`BANDURA_SMOKE_IDB`, separate profile `BANDURA_SMOKE_USERDATA`): scan p. 1 → record + PNG 2374×3580 (1.5 MB, scale 0.32); the next launch reads it and opens it; a repeated scan does not duplicate. D17 (proposed) |
+| 2026-11-12 | M3a ✅: piano-roll editing (D16, D18): core `core/score/edit` + `snapSeconds`, `app/editing` (undo/redo, selection, keys, autosave), `piano-roll/edit` (gestures, hit test, edit plan); manual string in the «поза строєм» panel; 255 tests, build and electron:compile ok. The user verifies the UI. Next M3b |
+| 2026-11-12 | M3b ✅: head boxes from Audiveris `.omr` (D19), the «Скан» panel ↔ piano-roll, «Зсунути далі», «Вирівняти з іншим станом»; aligning all systems on import (D20): strict pp. 1–3 80.7% → 92.7%; 290 tests. The user verifies the UI |
+| 2026-11-14 | MR.0 ✅: three recordings with the app (strings 1→21, "Chords", a minute of playing). Start MR.1 |
+| 2026-11-14 | MR.1 ✅ (gate barely): string templates 81.5% / 56 extra, Basic Pitch 34% (72% / 166 extra). Recordings — 48 kHz; "string by string" played as a fast arpeggio (25–130 ms between strings), so the reference for string order within a cluster is manual ([`truth/chords.truth.json`](../../../spikes/recording-transcribe/truth/chords.truth.json)). D11 updated (proposed). Next MR.3 |
+| 2026-11-22 | MR.3 ✅: method B in TS gives the same notes as the spike (119/119, 62/62, 336/336); "Chords" strict 81.5% / 56 extra; ≈ 1.4 s/min in a Web Worker; «Калібрування», «Відкрити запис…», «Розпізнати»; Dexie schema 2; 320 tests; smoke in Electron (prod and dev). D21 (proposed). Next MR.4; MR.3′ — UI check by the user |
+| 2026-12-12 | Replanning → [plan v2](../v2-redesign-and-replan/plan.md): remove hands, two pages, multiple banduras + setup wizard, tuner and kobzar recording higher; MR.4, M4, F13 lower; M3c, MIDI export, F14 removed; engine — Audiveris |
+| 2026-12-13 | Plan v2 approved (D29–D36); scope → stories BV-00…BV-72 for Linear |

@@ -1,188 +1,188 @@
-# Спайк S3 — MR.1: запис моєї гри → ноти (F15)
+# Spike S3 — MR.1: recording of my playing → notes (F15)
 
-Дата: 2026-11-14 · План: [final-plan.md](../../.claude/new-feature-planning/bandura-visual-prd/final-plan.md) MR, gate: ≥ 80% нот «Акордів» — правильна струна і старт ±50 мс. Як запускати — [README.md](README.md).
+Date: 2026-11-14 · Plan: [final-plan.md](../../.claude/new-feature-planning/bandura-visual-prd/final-plan.md) MR, gate: ≥ 80% of the notes in «Акорди» (Chords) — correct string and onset ±50 ms. How to run — [README.md](README.md).
 
-**Середовище.** Ryzen 5 7600, Windows 11, усе на CPU, один потік. Python 3.13 venv: numpy 2.5, scipy 1.18, librosa 1.0, onnxruntime 1.32, basic-pitch 0.4.0 (`--no-deps`, лише ONNX-модель). Node 22 — для JS-бенчмарку.
+**Environment.** Ryzen 5 7600, Windows 11, everything on CPU, single thread. Python 3.13 venv: numpy 2.5, scipy 1.18, librosa 1.0, onnxruntime 1.32, basic-pitch 0.4.0 (`--no-deps`, ONNX model only). Node 22 — for the JS benchmark.
 
-## Вхід
+## Input
 
-Записи MR.0 (`inputs/recordings/`), зроблені застосунком: WAV PCM 24-bit, моно, **48 кГц**, без кліпінгу (пік 0,68 / 0,78 / 0,96).
+MR.0 recordings (`inputs/recordings/`), made with the app: WAV PCM 24-bit, mono, **48 kHz**, no clipping (peak 0.68 / 0.78 / 0.96).
 
-| Файл | Тривалість | Для чого |
+| File | Duration | Purpose |
 |---|---|---|
-| `strings-1-21.wav` | 72,5 с | калібрування: 21 щипок, ≈ раз на 3 с |
-| `chords.wav` | 56,1 с | точність (gate) |
-| `free-play.wav` | 77,5 с | якісно: правдоподібність, зайві ноти |
+| `strings-1-21.wav` | 72.5 s | calibration: 21 plucks, ≈ one every 3 s |
+| `chords.wav` | 56.1 s | accuracy (gate) |
+| `free-play.wav` | 77.5 s | qualitative: plausibility, extra notes |
 
-## Калібрування ([calibrate.py](calibrate.py) → `out/calibration.json`)
+## Calibration ([calibrate.py](calibrate.py) → `out/calibration.json`)
 
-- 21 найсильніший пік спектрального потоку (не ближче 1,5 с) = 21 щипок. Висоти ростуть від струни до струни — **порядок 1 → 21 підтверджено**, пропусків немає. Решта піків — шум рук.
-- Висота: FFT 0,2–1,5 с після щипка (без «підтягування» атаки), пошук за сумою гармонік ±150 цент від пресета, потім параболічне уточнення основного тону.
+- The 21 strongest spectral-flux peaks (no closer than 1.5 s) = 21 plucks. Pitch rises from string to string — **order 1 → 21 confirmed**, no gaps. The remaining peaks are hand noise.
+- Pitch: FFT 0.2–1.5 s after the pluck (no attack "pull"), search by harmonic sum ±150 cents from the preset, then parabolic refinement of the fundamental.
 
-| Струна | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 |
+| String | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| пресет, Гц | 59,5 | 82 | 91 | 121 | 162 | 182 | 244 | 273 | 292 | 326 | 368 | 390 | 435 | 490,5 | 550 | 582 | 657 | 733 | 780 | 870 | 980 |
-| виміряно, Гц | 59,1 | 80,2 | 90,3 | 120,3 | 161,3 | 180,7 | 241,1 | 271,9 | 291,0 | 324,3 | 365,5 | 391,0 | 432,2 | 485,6 | 549,8 | 583,6 | 650,3 | 732,6 | 787,4 | 856,5 | 958,8 |
-| цент | −12 | **−39** | −12 | −10 | −7 | −12 | −21 | −7 | −6 | −9 | −12 | +4 | −11 | −17 | −1 | +5 | −18 | −1 | +16 | **−27** | **−38** |
+| preset, Hz | 59.5 | 82 | 91 | 121 | 162 | 182 | 244 | 273 | 292 | 326 | 368 | 390 | 435 | 490.5 | 550 | 582 | 657 | 733 | 780 | 870 | 980 |
+| measured, Hz | 59.1 | 80.2 | 90.3 | 120.3 | 161.3 | 180.7 | 241.1 | 271.9 | 291.0 | 324.3 | 365.5 | 391.0 | 432.2 | 485.6 | 549.8 | 583.6 | 650.3 | 732.6 | 787.4 | 856.5 | 958.8 |
+| cents | −12 | **−39** | −12 | −10 | −7 | −12 | −21 | −7 | −6 | −9 | −12 | +4 | −11 | −17 | −1 | +5 | −18 | −1 | +16 | **−27** | **−38** |
 
-- Медіана −11 цент: бандура загалом трохи нижче пресета. Найдалі — струни 2, 21 і 20. Усі в межах ±50 цент, тож правило «аудіо → найближча струна» (PRD §3) працює і з пресетом. Але для розпізнавання краще брати виміряні Гц.
-- **Основний тон басів слабкий:** у струн 1 і 2 він на 30–32 дБ тихіший за найсильнішу гармоніку (у струни 1 найсильніша — 4-та, ≈ 236 Гц). Це головна причина, чому Basic Pitch губить баси.
-- Вище 4-ї гармоніки струни трохи «жорсткі»: гармоніки йдуть вище кратних (5-та гармоніка струни 1 — 300 Гц, а не 295,5).
+- Median −11 cents: the bandura is slightly below the preset overall. Furthest off are strings 2, 21 and 20. All within ±50 cents, so the rule "audio → nearest string" (PRD §3) works with the preset too. But measured Hz are better for recognition.
+- **The bass fundamental is weak:** on strings 1 and 2 it is 30–32 dB quieter than the strongest harmonic (on string 1 the strongest is the 4th, ≈ 236 Hz). This is the main reason Basic Pitch loses the basses.
+- Above the 4th harmonic the strings are slightly "stiff": harmonics sit above the exact multiples (the 5th harmonic of string 1 is 300 Hz, not 295.5).
 
-## Еталон для «Акордів» ([ground_truth.py](ground_truth.py) → [truth/chords.truth.json](truth/chords.truth.json))
+## Ground truth for «Акорди» ([ground_truth.py](ground_truth.py) → [truth/chords.truth.json](truth/chords.truth.json))
 
-**Що зіграно.** 13 кластерів акордів, вибрано вручну за спектрограмою (найнижча струна + усталені гармоніки): А1, А1, А2, А2, А3, А3, А4 ×3, А1, А2, А3, А4. Разом **65 нот**. Ще одне місце 51,5–52,6 с винесено в `ignore`: там звучать струни 5 7 9 10 11 — це не жоден з 4 акордів (схоже, акорд змінено на ходу).
+**What was played.** 13 chord clusters, picked by hand from the spectrogram (lowest string + sustained harmonics): A1, A1, A2, A2, A3, A3, A4 ×3, A1, A2, A3, A4. **65 notes** in total. One more spot, 51.5–52.6 s, is moved to `ignore`: strings 5 7 9 10 11 sound there — none of the 4 chords (the chord was apparently changed mid-way).
 
-**«По струні» насправді швидке арпеджіо.** Між щипками 25–130 мс, увесь кластер триває 100–380 мс. «Разом» — розкладений акорд у 2–3 групи. Тож порядок струн усередині кластера визначає, чи нота потрапляє в ±50 мс. І саме цей порядок найважче встановити незалежно.
+**"One string at a time" is really a fast arpeggio.** 25–130 ms between plucks, the whole cluster lasts 100–380 ms. "Together" is a chord broken into 2–3 groups. So the string order inside a cluster decides whether a note lands within ±50 ms. And that order is the hardest thing to establish independently.
 
-**Як побудовано:**
-- **Старти.** Піки спектрального потоку (крок 2,7 мс); піки, ближчі за 20 мс, — один щипок. Точність старту ≈ 3–5 мс.
-- **Яка струна на якому піку** — вручну ([CURATED](ground_truth.py)) з трьома підказками:
-  - `ls` — амплітуди «власних» гармонік струни (≥ 12 Гц від гармонік інших струн акорду) між сусідніми піками, методом найменших квадратів на точних частотах;
-  - `nnls` — NNLS приросту спектра на 5 шаблонах акорду;
-  - `asc` — від баса до приструнків, як у вправі.
-- **Підказки суперечать одна одній.** `nnls` поставив струну 9 на перший пік кластера 0. FFT на 330 мс показує, що F4 з'являється лише після 4,73 с, тобто `nnls` помилився. Тому вирішували `ls` і зум спектрограми.
-- **Збіг з кураторським еталоном:** від баса до приструнків — 53 з 65 нот, `nnls` — 54 з 65.
+**How it was built:**
+- **Onsets.** Spectral-flux peaks (step 2.7 ms); peaks closer than 20 ms are one pluck. Onset accuracy ≈ 3–5 ms.
+- **Which string on which peak** — by hand ([CURATED](ground_truth.py)) with three hints:
+  - `ls` — amplitudes of the string's "own" harmonics (≥ 12 Hz away from harmonics of the other strings in the chord) between neighbouring peaks, by least squares at exact frequencies;
+  - `nnls` — NNLS of the spectrum increment over the chord's 5 templates;
+  - `asc` — from bass to treble strings (prystrunky), as in the exercise.
+- **The hints contradict each other.** `nnls` put string 9 on the first peak of cluster 0. An FFT over 330 ms shows F4 appears only after 4.73 s, so `nnls` was wrong. Hence `ls` and a spectrogram zoom decided.
+- **Agreement with the curated ground truth:** bass-to-treble — 53 of 65 notes, `nnls` — 54 of 65.
 
-**Впевненість:**
-- струни в кластері — висока;
-- старти — висока;
-- порядок у швидких кластерах (струни, що поділяють гармоніки: Ре–ре, ля–ля) — середня.
+**Confidence:**
+- strings in a cluster — high;
+- onsets — high;
+- order in fast clusters (strings sharing harmonics: D–d, a–a) — medium.
 
-Тому показано 4 прочитання ([score.py](score.py)):
-- **strict** — кураторський еталон; це gate;
-- **bass-treble** — ті самі старти, але порядок від баса до приструнків;
-- **nnls-order** — порядок за `nnls`;
-- **cluster** — струна має стартувати будь-де в межах свого кластера (верхня межа).
+So 4 readings are shown ([score.py](score.py)):
+- **strict** — the curated ground truth; this is the gate;
+- **bass-treble** — same onsets, but bass-to-treble order;
+- **nnls-order** — order by `nnls`;
+- **cluster** — the string must start anywhere within its cluster (upper bound).
 
-Тести скорингу: [tests/test_score.py](tests/test_score.py), 9 шт., зелені. Перевіряють:
-- допуск 50 мс включно;
-- одне передбачення = одна нота;
-- паросполучення краще за жадібне;
+Scoring tests: [tests/test_score.py](tests/test_score.py), 9 of them, green. They check:
+- the 50 ms tolerance, inclusive;
+- one prediction = one note;
+- matching is better than greedy;
 - `ignore`;
-- знак похибки;
-- прочитання `cluster`.
+- the sign of the error;
+- the `cluster` reading.
 
-## Методи
+## Methods
 
-- **A. Basic Pitch** ([method_basic_pitch.py](method_basic_pitch.py)): модель ICASSP 2022 (`nmp.onnx`, 230 KB) на onnxruntime CPU. Вихід — MIDI-ноти в концертному строї. Кожна нота → Гц → найближча струна за центами (виміряні Гц). Далі від струни > 100 цент нота відкидається.
-  - `default`: поріг старту 0,5, кадру 0,3, мінімум 128 мс;
-  - `mid`: 0,3 / 0,2 / 58 мс — найкращий баланс із сітки 6 варіантів.
-- **B. Шаблони струн** ([method_templates.py](method_templates.py)):
-  - шаблон струни — середній спектр 50–400 мс після її щипка в `strings-1-21.wav` (STFT 4096, 50 Гц–4 кГц) + плаский шаблон для шуму;
-  - кожен кадр (крок 5,3 мс) розкладається NNLS → активність кожної струни. Звучання попередніх нот входить у суміш і не ховає нову;
-  - старт струни — стрибок активності (через 43 мс проти максимуму за 43–85 мс до). Відсіювання:
-    - ≥ 8% найсильнішого стрибка поруч;
-    - ≥ 4% гучного рівня запису;
-    - після ≥ 1,5 × до;
-  - старт прив'язується до піку потоку ±40 мс; без піку — не щипок.
-- **C. Гібрид** ([method_hybrid.py](method_hybrid.py)): нота B лишається, якщо A-`mid` має ноту тієї ж струни ±60 мс. Бунти (1–5) лишаються без цієї перевірки.
+- **A. Basic Pitch** ([method_basic_pitch.py](method_basic_pitch.py)): the ICASSP 2022 model (`nmp.onnx`, 230 KB) on onnxruntime CPU. Output — MIDI notes in concert pitch. Each note → Hz → nearest string in cents (measured Hz). A note > 100 cents from its string is then dropped.
+  - `default`: onset threshold 0.5, frame 0.3, minimum 128 ms;
+  - `mid`: 0.3 / 0.2 / 58 ms — best balance from a grid of 6 variants.
+- **B. String templates** ([method_templates.py](method_templates.py)):
+  - a string's template is the mean spectrum 50–400 ms after its pluck in `strings-1-21.wav` (STFT 4096, 50 Hz–4 kHz) + a flat template for noise;
+  - each frame (step 5.3 ms) is decomposed by NNLS → activity of each string. Previous notes still ringing are part of the mix and don't hide the new one;
+  - a string's onset is a jump in activity (43 ms later vs the maximum 43–85 ms before). Filtering:
+    - ≥ 8% of the strongest jump nearby;
+    - ≥ 4% of the recording's loud level;
+    - after ≥ 1.5 × before;
+  - the onset is snapped to a flux peak ±40 ms; no peak — not a pluck.
+- **C. Hybrid** ([method_hybrid.py](method_hybrid.py)): a B note is kept if A-`mid` has a note on the same string ±60 ms. Basses (1–5) are kept without this check.
 
-## Результат на `chords.wav` (65 нот)
+## Result on `chords.wav` (65 notes)
 
-| Метод | **strict** (gate) | зайві | bass-treble | cluster | \|похибка\| медіана / p90 | час на 1 хв аудіо | де працює | ліцензія, розмір |
+| Method | **strict** (gate) | extra | bass-treble | cluster | \|error\| median / p90 | time per 1 min of audio | where it runs | license, size |
 |---|---|---|---|---|---|---|---|---|
-| A. Basic Pitch `default` | 33,8% | 43 | 32,3% | 47,7% | 13 / 25 мс (рано на 7 мс) | 0,7 с | renderer (onnxruntime-web / tfjs) або native — не міряно | Apache-2.0; модель 230 KB + рушій ONNX/TF |
-| A. Basic Pitch `mid` | 72,3% | **166** | 72,3% | 86,2% | 14 / 27 мс | 0,7 с | те саме | те саме |
-| **B. Шаблони струн** | **81,5%** | 56 | 66,2% | **92,3%** | 0 / 35 мс* | 1,0 с (Python); NNLS у JS — **0,27 с** | **renderer, чистий TS**, без моделей | свій код; дані — 21 спектр (≈ 30 KB) |
-| C. B ∩ A-`mid` | 73,8% | 31 | 61,5% | 80,0% | 0 / 38 мс* | 1,7 с | renderer + модель A | як A + B |
+| A. Basic Pitch `default` | 33.8% | 43 | 32.3% | 47.7% | 13 / 25 ms (7 ms early) | 0.7 s | renderer (onnxruntime-web / tfjs) or native — not measured | Apache-2.0; model 230 KB + ONNX/TF engine |
+| A. Basic Pitch `mid` | 72.3% | **166** | 72.3% | 86.2% | 14 / 27 ms | 0.7 s | same | same |
+| **B. String templates** | **81.5%** | 56 | 66.2% | **92.3%** | 0 / 35 ms* | 1.0 s (Python); NNLS in JS — **0.27 s** | **renderer, pure TS**, no models | own code; data — 21 spectra (≈ 30 KB) |
+| C. B ∩ A-`mid` | 73.8% | 31 | 61.5% | 80.0% | 0 / 38 ms* | 1.7 s | renderer + model A | as A + B |
 
-\* B прив'язує старт до того самого піку потоку, що й еталон. Тож похибка тут показує, чи вибрано правильний пік, а не точність старту. Точність старту ≈ 3–5 мс.
+\* B snaps the onset to the same flux peak as the ground truth. So the error here shows whether the right peak was chosen, not onset accuracy. Onset accuracy ≈ 3–5 ms.
 
-**B проти змінних налаштувань** (поріг «гучного рівня», інше як вище):
+**B vs varying settings** (the "loud level" threshold, everything else as above):
 
-| Поріг | strict | зайві | cluster |
+| Threshold | strict | extra | cluster |
 |---|---|---|---|
-| 0,02 | 84,6% | 116 | 93,8% |
-| 0,03 | 83,1% | 81 | 93,8% |
-| **0,04** | **81,5%** | **56** | 92,3% |
-| 0,06 | 67,7% | 24 | 75,4% |
+| 0.02 | 84.6% | 116 | 93.8% |
+| 0.03 | 83.1% | 81 | 93.8% |
+| **0.04** | **81.5%** | **56** | 92.3% |
+| 0.06 | 67.7% | 24 | 75.4% |
 
-Чи не підігнано під файл:
-- Налаштування B підібрано на тому самому `chords.wav`.
-- Перевірка половинами: підбір на 0–28 с і на 28–56 с дає ті самі параметри, і на другій половині результат той самий.
-- На 53 нотах, де кураторський еталон збігається з «від баса до приструнків» (тобто без впливу `nnls`, спорідненого з B), B дає **81,1%**. Отже, результат B — не наслідок того, що еталон частково спирається на NNLS.
+Is it overfitted to the file:
+- B's settings were tuned on the same `chords.wav`.
+- Split-half check: tuning on 0–28 s and on 28–56 s gives the same parameters, and the result on the second half is the same.
+- On the 53 notes where the curated ground truth matches bass-to-treble order (i.e. without influence from `nnls`, which is related to B), B scores **81.1%**. So B's result is not a consequence of the ground truth partly relying on NNLS.
 
-**По струнах** (strict, знайдено / в еталоні):
+**Per string** (strict, found / in ground truth):
 
-| Метод | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 |
+| Method | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | A `default` | 0/3 | 0/3 | 0/3 | 1/7 | 0/3 | 2/6 | 0/7 | 1/3 | 4/7 | 1/3 | 6/10 | 3/3 | 3/3 | 1/4 |
 | B | 2/3 | 3/3 | 3/3 | 5/7 | 2/3 | 5/6 | 6/7 | 2/3 | 7/7 | 1/3 | 8/10 | 3/3 | 3/3 | 3/4 |
 
-Basic Pitch майже не бачить бунтів (1–5): основний тон слабкий, модель вчилась на інших інструментах.
+Basic Pitch barely sees the basses (1–5): the fundamental is weak, and the model was trained on other instruments.
 
-## Інші записи
+## Other recordings
 
-- **`strings-1-21.wav` (окремі щипки):**
-  - B знаходить 21/21, але дає ще **41 зайву ноту**. Це «привиди» в момент щипка на струнах, кратних за частотою: Ре → ре / ля, ре → ре″, ля → ля′.
-  - A `default`: 19/21, 12 зайвих.
-- **`free-play.wav`, ≈ 77 с.** Еталону немає; піків потоку ≈ 257, тобто щипків, мабуть, близько 200.
-  - Нот: B — 336, A `default` — 185, A `mid` — 476.
-  - Лише 154 ноти B підтверджує A `mid` (та сама струна ±50 мс).
-  - На графіку `out/plots/free-play-*.png`: B ставить ≈ 40 нот на струну 1, якої у фрагменті не чути. Шаблон Ре2 майже весь складається з гармонік ре / ля / ре′, тож будь-яке їх поєднання «вмикає» струну 1.
-  - Решта нот B лягають на лінії, що справді починаються. A `mid` повторно спрацьовує на довгих звуках.
+- **`strings-1-21.wav` (single plucks):**
+  - B finds 21/21, but adds **41 extra notes**. These are "ghosts" at the pluck moment on strings whose frequency is a multiple: D → d / a, d → d″, a → a′.
+  - A `default`: 19/21, 12 extra.
+- **`free-play.wav`, ≈ 77 s.** No ground truth; ≈ 257 flux peaks, so probably around 200 plucks.
+  - Notes: B — 336, A `default` — 185, A `mid` — 476.
+  - Only 154 B notes are confirmed by A `mid` (same string ±50 ms).
+  - In the plot `out/plots/free-play-*.png`: B puts ≈ 40 notes on string 1, which isn't audible in the fragment. The D2 template consists almost entirely of the harmonics of d / a / d′, so any combination of them "switches on" string 1.
+  - The rest of B's notes fall on lines that really do start. A `mid` re-triggers on long sounds.
 
-## Що не вийшло / застереження
+## What didn't work / caveats
 
-- **Зайві ноти — головна слабкість обох методів:**
-  - у B ≈ 0,9 зайвої на одну правильну;
-  - пороги, які зрізають зайві, зрізають і правильні (таблиця вище).
-- **Що пробували і відкинули** (усе гірше на «Акордах»):
-  - два шаблони на струну (атака + звучання): 78,5% / 125 зайвих;
-  - шаблони шуму щипка: 76,9% / 49;
-  - відкидати слабкого октавного партнера: 70,8%;
-  - перевірка, що основний тон справді зріс: не відрізняє привидів від нот.
-- **Еталон:**
-  - порядок струн у швидких кластерах ручний;
-  - точніше перевірити можна лише повільнішим записом;
-  - прочитання `cluster` (92% для B) показує, що струни B знаходить; втрати — переважно в порядку всередині акорду.
-- **Шаблони з одного калібрувального запису.** Не перевірено:
-  - інший мікрофон / інше розташування;
-  - зміна строю: після підстроювання калібрування треба повторити;
-  - інша сила щипка.
-- **Gate пройдено ледь:** 81,5% проти 80%, один файл, 65 нот.
+- **Extra notes are the main weakness of both methods:**
+  - B has ≈ 0.9 extra per correct note;
+  - thresholds that cut the extras also cut correct notes (table above).
+- **Tried and rejected** (all worse on «Акорди»):
+  - two templates per string (attack + sustain): 78.5% / 125 extra;
+  - pluck-noise templates: 76.9% / 49;
+  - dropping the weak octave partner: 70.8%;
+  - checking that the fundamental really rose: doesn't separate ghosts from notes.
+- **Ground truth:**
+  - string order in fast clusters is manual;
+  - it can only be checked more precisely with a slower recording;
+  - the `cluster` reading (92% for B) shows B finds the strings; the losses are mostly in the order inside a chord.
+- **Templates come from a single calibration recording.** Not checked:
+  - another microphone / another placement;
+  - a change of tuning: after retuning, calibration must be repeated;
+  - a different pluck strength.
+- **The gate is passed narrowly:** 81.5% vs 80%, one file, 65 notes.
 
-## Рекомендація для D11 (статус — proposed)
+## Recommendation for D11 (status — proposed)
 
-**Метод B: шаблони струн з калібрувального запису + NNLS + старти по струнах, у renderer на TypeScript.**
+**Method B: string templates from the calibration recording + NNLS + per-string onsets, in the renderer, in TypeScript.**
 
-Чому:
-- **Точність.** Єдиний метод, що проходить gate (81,5% strict, 92% по кластерах). Basic Pitch — 34% з типовими порогами і 72% / 166 зайвих на найкращих.
-- **Без залежностей.** Немає моделей, рушіїв і нативного процесу.
-- **Швидкість.** NNLS-ядро на JS проти scipy:
+Why:
+- **Accuracy.** The only method that passes the gate (81.5% strict, 92% by cluster). Basic Pitch — 34% with default thresholds and 72% / 166 extra at its best.
+- **No dependencies.** No models, engines or native process.
+- **Speed.** NNLS kernel in JS vs scipy:
 
-  | Кадрів | Час на 56 с аудіо | На 1 хв | Розбіжність |
+  | Frames | Time for 56 s of audio | Per 1 min | Difference |
   |---|---|---|---|
-  | 10 527 × 22 шаблони | 248 мс | 0,27 с | 5·10⁻⁶ |
+  | 10,527 × 22 templates | 248 ms | 0.27 s | 5·10⁻⁶ |
 
-  STFT 4096 з кроком 256 — ще ≈ 11 тис. FFT на хвилину. Разом орієнтовно < 1 с на хвилину запису.
-- **Знає саме цей інструмент.** Стрій, тембр, мікрофон беруться з калібрування; інша бандура = інше калібрування.
+  STFT 4096 with hop 256 adds ≈ 11k FFTs per minute. Roughly < 1 s per minute of recording in total.
+- **Knows this particular instrument.** Tuning, timbre and microphone come from calibration; a different bandura = a different calibration.
 
-**Що робити в MR.3** (`core/recognition`, `transcribeRecording(pcm, instrument) → Score`):
-1. **Калібрування як дані інструмента.** Запис «струни 1 → 21» → виміряні Гц і 21 спектр (у сітці Гц, щоб працювало з будь-якою частотою дискретизації).
-   - Перевірки: висоти ростуть, кожна струна в межах ±100 цент від пресета.
-   - Без калібрування розпізнавання недоступне (або попередження).
-2. **Конвеєр як у [method_templates.py](method_templates.py):**
-   - STFT 4096 / 256 → NNLS (координатний спуск на матриці Грама, з теплим стартом);
-   - стрибки активності → прив'язка до піків потоку (крок 128);
-   - параметри як у B: rel 0,08, floor 0,04, ratio 1,5, lag 8, memory 16, ≥ 120 мс між стартами однієї струни.
-3. **Тест на записах MR.0.**
-   - Порт `score.py` (паросполучення по струні, ±50 мс, `ignore`) + `truth/chords.truth.json` як фікстура: strict ≥ 80%.
-   - На `strings-1-21` — 21/21; кількість зайвих фіксувати як метрику, а не вимогу.
-4. **Зайві ноти лишаються для редактора (M3a).** У MR.3 або далі варто спробувати:
-   - розріджений розклад у момент щипка (жадібний вибір струн, що пояснюють приріст);
-   - кілька щипків на струну різної сили при калібруванні;
-   - окремий поріг для струни 1.
+**What to do in MR.3** (`core/recognition`, `transcribeRecording(pcm, instrument) → Score`):
+1. **Calibration as instrument data.** The "strings 1 → 21" recording → measured Hz and 21 spectra (on a Hz grid, so it works with any sample rate).
+   - Checks: pitch rises, each string within ±100 cents of the preset.
+   - Without calibration, recognition is unavailable (or a warning).
+2. **Pipeline as in [method_templates.py](method_templates.py):**
+   - STFT 4096 / 256 → NNLS (coordinate descent on the Gram matrix, with warm start);
+   - activity jumps → snapping to flux peaks (step 128);
+   - parameters as in B: rel 0.08, floor 0.04, ratio 1.5, lag 8, memory 16, ≥ 120 ms between onsets of the same string.
+3. **Test on the MR.0 recordings.**
+   - Port `score.py` (per-string matching, ±50 ms, `ignore`) + `truth/chords.truth.json` as a fixture: strict ≥ 80%.
+   - On `strings-1-21` — 21/21; record the number of extras as a metric, not a requirement.
+4. **Extra notes are left to the editor (M3a).** In MR.3 or later, worth trying:
+   - sparse decomposition at the pluck moment (greedy choice of strings that explain the increment);
+   - several plucks per string of different strength during calibration;
+   - a separate threshold for string 1.
 
-## Встановлення без системних змін
+## Installation without system changes
 
-- `.venv` створено через `uv venv` у теці спайку: 471 MB, не в git.
-- basic-pitch поставлено з `--no-deps`: без TensorFlow, лише його ONNX-модель з wheel.
-- Нічого не ставилось глобально.
-- У git:
-  - скрипти;
+- `.venv` created with `uv venv` in the spike folder: 471 MB, not in git.
+- basic-pitch installed with `--no-deps`: no TensorFlow, only its ONNX model from the wheel.
+- Nothing was installed globally.
+- In git:
+  - scripts;
   - `truth/chords.truth.json`;
   - `out/**/*.notes.json`;
   - `out/scores/`, `out/calibration.json` (≈ 370 KB).
-- Графіки, `.npy` і дані бенчмарку відтворює `run_all.sh`.
+- Plots, `.npy` and benchmark data are reproduced by `run_all.sh`.
