@@ -1,6 +1,7 @@
 # PRD — Bandura Visual (v1.3)
 
 Статус: **approved** · 2026-11-08 · v1.1 (2026-11-09): платформа — лише десктоп (Electron), Q1 · v1.2 (2026-11-09): запис моєї гри → ноти в MVP, F15 / Q13 · v1.3 (2026-11-12): доріжка голосу, F16 / Q14
+Зміни 2026-12-12 (руки прибрано, нові пріоритети F2/F11/F12/F13/F14): [план v2](../v2-redesign-and-replan/plan.md)
 Вхідні матеріали: [inputs/bandura-narodna-drawing.jpg](inputs/bandura-narodna-drawing.jpg), скани «Про Супруна» — [inputs/scans/](inputs/scans/)
 
 ## 1. Бачення
