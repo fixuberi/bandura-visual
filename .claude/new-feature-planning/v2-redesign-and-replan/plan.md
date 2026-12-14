@@ -54,3 +54,4 @@ Removed (D26): M3c export / import with hands, MIDI export, N10 splitting the re
 | 2026-12-12 | Change request; plan v2 (draft), decisions D22–D28 approved, questions V1–V16 |
 | 2026-12-13 | Answers V1–V16 → D29–D35 approved; scope split into stories BV-00…BV-72 ([stories.md](stories.md), D36); questions R1–R7 |
 | 2026-12-13 | R1–R4, R6, R7 → D37 approved; R5 open |
+| 2026-12-14 | Backlog entered into Linear: 26 issues in project «Bandura Visual» (P-BV-2, team BV); epics as milestones, not separate projects; Linear IDs in the story headings of [stories.md](stories.md); R5 not in Linear |

@@ -1,74 +1,87 @@
-# CLAUDE.md - Angular + Electron Desktop Application
+# CLAUDE.md — Bandura Visual
 
 ## Project Overview
 
-This is a cross-platform desktop application built with Electron, an Angular 21 renderer, and TypeScript.
+Personal Windows desktop app: a sheet-music player for the bandura. It shows which string to pluck when, on a drawing of the instrument and a piano-roll. A score comes from MusicXML or MIDI, from a scanned page (OMR via Audiveris), or from a recording of the user's own playing. Electron 45 + Angular 21 renderer + framework-free TypeScript core. One user, local-first.
 
-## Architecture
+- PRD and architecture: `.claude/new-feature-planning/bandura-visual-prd/` (`prd.md`, `architecture.md`, `final-plan.md` = finished MVP)
+- Current plan and backlog: `.claude/new-feature-planning/v2-redesign-and-replan/` (`plan.md` = decisions D22+, `stories.md` = stories `BV-NN`, which are also in Linear)
+- Language: code, comments and docs in English (some older comments are Ukrainian); UI labels in Ukrainian; in docs quote them in «» with a translation
 
-### Process Model
-- **Main Process** (`electron/`): Node.js process managing windows, file system, native OS features. Entry `electron/main.ts`, compiled by `tsconfig.electron.json`
-- **Preload Script** (`electron/preload.ts`): Sandboxed bridge exposing one typed API object via contextBridge
-- **Renderer** (`src/app/`): Angular application, one folder per feature (`src/app/<feature>/`)
-- **Core** (`src/core/`): Framework-free domain logic used by features
-- **Styles** (`src/styles/` + `src/styles.scss`): Global SCSS tokens, mixins and the global stylesheet
-
-### Security Model
-- `contextIsolation: true` - renderer cannot access Node.js
-- `nodeIntegration: false` - no direct Node.js API access
-- `sandbox: true` - renderer and preload run sandboxed
-- All IPC validated in the main process
-- DevTools disabled in production
-
-## Development
+## Commands
 
 ```bash
-npm install                              # Install dependencies
-npx ng serve                             # Renderer only, in a browser (no bridge)
-npx ng test --watch=false                # Renderer specs (Vitest via @angular/build:unit-test)
-npx tsc -p tsconfig.electron.json        # Compile main process + preload
-npx ng build                             # Production renderer build
-npx electron-builder                     # Package the installer
+npm run electron:dev       # ng serve (port 4300) + Electron with --dev; F12 = DevTools
+npm run electron:start     # production build, then Electron
+npm run electron:dist      # ng build → tsc -p tsconfig.electron.json → electron-builder --win nsis (release/)
+npm run build              # renderer only (dist/bandura-visual)
+npx ng test --watch=false  # all specs, Vitest via @angular/build:unit-test (src/**/*.spec.ts)
+npx tsc -p tsconfig.electron.json --noEmit   # type-check the main process
 ```
 
-The `package.json` scripts wrap these (dev with Electron, start, dist); prefer them.
+`npm start` / `ng serve` runs the renderer in a browser: no `window.banduraDesktop`, so scan, recordings and file dialogs are off.
 
-## Key Patterns
+## Structure
 
-### Renderer (Angular)
-- Standalone components, `ChangeDetectionStrategy.OnPush`, signal inputs/outputs
-- Built-in control flow (`@if`, `@for` with `track`, `@defer`)
-- State in signals (`signal`, `computed`, `linkedSignal`); services via `inject()`
-- Component files: `name.ts`, `name.html`, `name.scss`, `name.spec.ts`
-- New components: `/CreateComponent <feature>/<name>`
+| Path | What |
+|---|---|
+| `src/core/` | Framework-free domain logic. `core-boundary.spec.ts` fails on any `@angular`, `rxjs`, `zone.js` or `app/` import |
+| `src/app/` | Angular UI, one folder per feature (`bandura`, `piano-roll`, `scan-viewer`, `library`, `editing`, `transcription`, `recording`, …) |
+| `src/styles/colors.scss` | Every colour of the app (`--bv-*` tokens). Components and the piano-roll canvas use only these |
+| `electron/` | Main process + preload. Built by `tsconfig.electron.json` → `dist-electron/` |
+| `engines/audiveris/` | OMR engine. `runtime/` (≈ 165 MB, with JRE) is not in git; see its README |
+| `spikes/` | Python experiments (OMR comparison, recording transcription). Reference only, not shipped |
 
-### IPC
-- Path of a call: component → bridge service → `window.<bridge>` → `electron/preload.ts` → `ipcMain.handle` in `electron/<domain>.ts`
-- One bridge API type, included by both the renderer and the Electron tsconfig
-- Only the bridge service touches `window.<bridge>`; it handles the bridge being absent (`ng serve`, `ng test`)
-- Request-response: `invoke` / `handle`; events: `webContents.send` → preload listener → signal
+## Core: how a piece flows
 
-### Testing
-- Specs next to the code (`*.spec.ts`), Vitest with `TestBed`; `vi.fn()` doubles
-- Zoneless: `await fixture.whenStable()` instead of `fakeAsync`
-- Specs use a fake bridge service, never `window`
+```
+MusicXML / MIDI ─ core/score ─┐
+scan pages ─ (main: Audiveris) ─ core/recognition ─┤
+WAV / take ─ core/recognition/recording ──────────┘
+        → Score (linear quarters) ─ core/timeline buildTimeline(score, instrument) → Timeline (seconds, strings)
+        → core/playback Transport (AudioWorklet, Karplus-Strong per string + sopilka voice)
+core/library — stores Scores (Dexie); core/instrument — strings, mapPitch / mapFrequency; core/recording — microphone → WAV
+```
 
-## Build and Distribution
+Each module's `index.ts` is its entry point: its header comment explains how the module works and where each part lives. Read it before changing the module. Sub-folders are named after what they answer (`model/`, `store/`, `rules/`, `signal/`, …).
 
-- Pipeline: `ng build` → `tsc -p tsconfig.electron.json` → `electron-builder`
-- The packaged app loads `dist/<project>/browser/index.html` under `file://`: hash routing, relative base href
-- **macOS**: Build on macOS only. Output: .dmg
-- **Windows**: Build on Windows only. Output: .exe (NSIS)
-- No cross-compilation supported
+## Library (Dexie)
+
+- `core/library` = IndexedDB through Dexie, in the renderer (`openDb` in `store/database.ts`, DB `bandura-visual-library`). Tables: `compositions`, `versions`, `scanPages`, `calibrations`.
+- Every operation is one Dexie transaction. A schema change is a new `dexie.version(n)` with an upgrade, never an edit of an old version.
+- Score ⇄ stored JSON goes through `core/score` `scoreToJson` / `scoreFromJson` (schemaVersion 1). Duplicates are detected by `contentHash`.
+- Rows carry `rev` and `deletedAt` for the planned Supabase sync (stories BV-50…52).
+- Tests use `fake-indexeddb` (pass it as `indexedDB` in `openDb` options).
+
+## OMR (Audiveris)
+
+- Only main runs Audiveris (`electron/recognition/`): file dialog → one child process per page → MusicXML + `sheet#1.xml` from the `.omr` project (note-head boxes).
+- The renderer never sees paths. It gets MusicXML text per page and builds the Score itself with `core/recognition` `scoreFromScan`: the two lowest staves = bandura, the staff above = voice.
+- Engine lookup: `BANDURA_AUDIVERIS_HOME` → `<resources>/engines/audiveris` → `engines/audiveris/runtime/`.
+
+## Electron and IPC
+
+- Renderer is sandboxed (`contextIsolation`, no Node, `sandbox`). Production serves the build from the custom scheme `app://bandura/`, not `file://`, because `fetch`, AudioWorklet and IndexedDB need it.
+- One bridge object: `electron/preload.ts` exposes `window.banduraDesktop`. Its type is `src/app/desktop/desktop-api.ts`, which both tsconfigs include. Renderer code checks that it is defined.
+- Channels: `recordings:save`, `recordings:show-folder`, `audio:open`, `recognize:scan`, `recognize:cancel`, event `recognize:progress`. A new channel = type in `desktop-api.ts` + preload + `ipcMain.handle` in `main.ts` (validate arguments there).
+- CSP is set in `main.ts` (`buildCsp`). `blob:` is allowed for the AudioWorklets.
+- Smoke mode: `BANDURA_SMOKE=1` (+ `_SCAN`, `_AUDIO`, `_IDB`, `_USERDATA`) drives the real app and prints `SMOKE {json}`. See the header of `electron/main.ts`.
+
+## Conventions
+
+- Deep modules: small public surface in `index.ts`, behaviour behind it. Keep `src/core` free of the framework.
+- Angular: standalone components, signals, built-in control flow, `inject()`, zoneless (no zone.js). Component files `name.ts/.html/.scss/.spec.ts`.
+- Specs sit next to the code. Core logic is unit-tested without Web Audio or Electron.
+- Hands are being removed (D22, stories BV-01/02). Don't add new uses of `Note.hand` or `--bv-hand-*`.
+- Design mockups are the source of truth for appearance. Don't invent colours; add tokens to `colors.scss` only when approved.
+- UI checks are done by the user, not by agents.
 
 ## Agent Routing
 
 This project uses the **angular-electron** variant. When performing coding tasks:
-- Prefer the variant's specialists for work in their domain
-- Variant agents:
-  - `angular-specialist`: Expert in the Angular 21 renderer of an Electron app - standalone components, signals, built-in control flow, services/DI, SCSS, and Vitest specs via @angular/build:unit-test
-  - `electron-specialist`: Expert in Electron main-process architecture, window management, native OS integration, and cross-platform desktop packaging for an Angular-rendered app
-  - `ipc-architect`: Designs secure, typed IPC channels between the Electron main process (electron/) and the Angular renderer, through a contextBridge preload and a single Angular bridge service
-- Fall back to the base `code-writer` for generic code no specialist covers (build scripts,
-  config, plain utility modules)
+- Prefer the variant's specialists for work in their domain:
+  - `angular-specialist`: renderer UI in `src/app/`
+  - `electron-specialist`: main process, packaging, Audiveris process handling in `electron/`
+  - `ipc-architect`: new or changed channels across `desktop-api.ts`, preload and `main.ts`
+- Fall back to the base `code-writer` for generic code no specialist covers, including `src/core/` domain logic, build scripts and config
 - Base agents retained for: review, testing, documentation, planning, analysis

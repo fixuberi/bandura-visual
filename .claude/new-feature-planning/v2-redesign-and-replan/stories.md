@@ -6,8 +6,8 @@ Source of truth for scope and statuses. Decisions and questions are in [plan.md]
 
 | Here | In Linear |
 |---|---|
-| Epic `E*` | Project (name = epic name) |
-| Story `BV-*` | Issue; title = the text after the ID; keep the ID in the description as `ref: BV-*` |
+| Epic `E*` | Milestone of project «Bandura Visual» (name = epic name) |
+| Story `BV-*` | Issue in project «Bandura Visual» (P-BV-2); title = the text after `(Linear BV-N)`; keep the story ID in the description as `ref: BV-*`. Linear numbers its own IDs, so story BV-NN ≠ Linear BV-N |
 | "What" + "Done when" | Description (checklist as is) |
 | Priority | Priority: Urgent / High / Medium / Low |
 | Estimate | Estimate, points 1 · 2 · 3 · 5 · 8 |
@@ -15,13 +15,13 @@ Source of truth for scope and statuses. Decisions and questions are in [plan.md]
 | Depends on | Relation "blocked by" |
 | Status ⬜ / 🔄 / ✅ / ⏸ | Backlog / In Progress / Done / Blocked (waiting for input) |
 
-Every story has the same format: heading `### BV-NN Title`, a fields line, "What", "Done when". You do the UI check — it is the last checklist item in UI stories.
+Every story has the same format: heading `### BV-NN (Linear BV-N) Title`, a fields line, "What", "Done when". You do the UI check — it is the last checklist item in UI stories.
 
 ---
 
 ## E0 Checks of existing work
 
-### BV-00 Check existing features before refactoring
+### BV-00 (Linear BV-1) Check existing features before refactoring
 - **Status:** ⬜ · **Priority:** High · **Estimate:** 2 · **Assignee:** owner:me · **Depends on:** —
 - **What:** go through the UI checks that are not done yet, so the refactoring has a baseline.
 - **Done when:**
@@ -34,7 +34,7 @@ Every story has the same format: heading `### BV-NN Title`, a fields line, "What
 
 Other refactoring stories are added by the refactoring-sessions workflow.
 
-### BV-01 Remove hands from the core
+### BV-01 (Linear BV-2) Remove hands from the core
 - **Status:** ⬜ · **Priority:** High · **Estimate:** 2 · **Assignee:** agent:sonnet · **Depends on:** BV-00
 - **What:** remove `Note.hand` and everything that reads or writes it in `src/core/`.
 - **Done when:**
@@ -44,7 +44,7 @@ Other refactoring stories are added by the refactoring-sessions workflow.
   - [ ] Old library records with a `hand` field open without errors
   - [ ] Tests, `ng build`, `electron:compile` green
 
-### BV-02 Remove hands from the UI
+### BV-02 (Linear BV-3) Remove hands from the UI
 - **Status:** ⬜ · **Priority:** High · **Estimate:** 1 · **Assignee:** agent:sonnet · **Depends on:** BV-01
 - **What:** hand colors in the bandura and piano-roll highlighting, legend items, keys L / R / 0, `--bv-hand-*` tokens.
 - **Done when:**
@@ -54,7 +54,7 @@ Other refactoring stories are added by the refactoring-sessions workflow.
 
 ## E2 Pages and redesign (D24, D29, D30)
 
-### BV-10 Page wireframes
+### BV-10 (Linear BV-4) Page wireframes
 - **Status:** ⬜ · **Priority:** High · **Estimate:** 2 · **Assignee:** agent:opus + owner:me · **Depends on:** —
 - **What:** HTML wireframes: «Композиція» (Composition) — 2 variants; «Бібліотека» (Library) and «Інструменти» (Instruments) — one each. Colors — only from `colors.scss`.
 - **Done when:**
@@ -63,7 +63,7 @@ Other refactoring stories are added by the refactoring-sessions workflow.
   - [ ] «Інструменти»: list of banduras, strings, calibration history, tuner
   - [ ] You: chose a variant, edits made
 
-### BV-11 Routing: «Бібліотека», «Композиція», «Інструменти»
+### BV-11 (Linear BV-5) Routing: «Бібліотека», «Композиція», «Інструменти»
 - **Status:** ⬜ · **Priority:** High · **Estimate:** 2 · **Assignee:** agent:sonnet · **Depends on:** BV-10
 - **What:** Angular router (there is none now) and navigation between the three pages; works under `app://` and on the dev server.
 - **Done when:**
@@ -72,7 +72,7 @@ Other refactoring stories are added by the refactoring-sessions workflow.
   - [ ] Reloading the window on any page gives no 404 under `app://`
   - [ ] Tests, build, electron:compile green
 
-### BV-12 The «Відкрити» dialog
+### BV-12 (Linear BV-6) The «Відкрити» dialog
 - **Status:** ⬜ · **Priority:** High · **Estimate:** 3 · **Assignee:** agent:sonnet · **Depends on:** BV-11, BV-20
 - **What:** one dialog instead of separate buttons: scan / file (MusicXML, MIDI) / recording (WAV) / from the library. («Відкрити» = Open)
 - **Done when:**
@@ -81,7 +81,7 @@ Other refactoring stories are added by the refactoring-sessions workflow.
   - [ ] Scan recognition progress and «Скасувати» (Cancel) — in the dialog
   - [ ] You: UI check
 
-### BV-13 Redesign of the «Композиція» page
+### BV-13 (Linear BV-7) Redesign of the «Композиція» page
 - **Status:** ⬜ · **Priority:** High · **Estimate:** 5 · **Assignee:** agent:opus · **Depends on:** BV-10, BV-11, BV-02
 - **What:** layout per the chosen wireframe.
 - **Done when:**
@@ -92,7 +92,7 @@ Other refactoring stories are added by the refactoring-sessions workflow.
   - [ ] Piano-roll horizontal, under the bandura
   - [ ] You: UI check
 
-### BV-14 Piano-roll: note name on hover
+### BV-14 (Linear BV-8) Piano-roll: note name on hover
 - **Status:** ⬜ · **Priority:** Medium · **Estimate:** 1 · **Assignee:** agent:sonnet · **Depends on:** —
 - **What:** hovering the mouse over a note rectangle highlights the name of its row in the left column.
 - **Done when:**
@@ -101,7 +101,7 @@ Other refactoring stories are added by the refactoring-sessions workflow.
 
 ## E3 Library (D31)
 
-### BV-20 Model: scans, type, groups
+### BV-20 (Linear BV-9) Model: scans, type, groups
 - **Status:** ⬜ · **Priority:** High · **Estimate:** 3 · **Assignee:** agent:opus · **Depends on:** BV-01
 - **What:** a "Scan" entity (pages, title, type "composition / exercise", date) → compositions under it; files and recordings — separate groups. Dexie schema 3 with migration.
 - **Done when:**
@@ -110,7 +110,7 @@ Other refactoring stories are added by the refactoring-sessions workflow.
   - [ ] Type "exercise" — only a filter; in the player an exercise behaves as a composition
   - [ ] Migration tests on fake-indexeddb
 
-### BV-21 The «Бібліотека» page
+### BV-21 (Linear BV-10) The «Бібліотека» page
 - **Status:** ⬜ · **Priority:** High · **Estimate:** 5 · **Assignee:** agent:opus · **Depends on:** BV-10, BV-11, BV-20
 - **What:** a separate page instead of the «Бібліотека» dialog.
 - **Done when:**
@@ -122,7 +122,7 @@ Other refactoring stories are added by the refactoring-sessions workflow.
 
 ## E4 Instruments (D25, D28, D32)
 
-### BV-30 Multiple banduras: model and active bandura
+### BV-30 (Linear BV-11) Multiple banduras: model and active bandura
 - **Status:** ⬜ · **Priority:** High · **Estimate:** 5 · **Assignee:** agent:opus · **Depends on:** BV-01
 - **What:** instruments in the library (name, tuning transposition, strings: note + measured Hz), one active; calibration — per instrument.
 - **Done when:**
@@ -133,7 +133,7 @@ Other refactoring stories are added by the refactoring-sessions workflow.
   - [ ] Recording recognition uses the active bandura's calibration
   - [ ] Tests
 
-### BV-31 Bandura drawing for N strings
+### BV-31 (Linear BV-12) Bandura drawing for N strings
 - **Status:** ⬜ · **Priority:** High · **Estimate:** 5 · **Assignee:** agent:opus · **Depends on:** BV-30
 - **What:** a parametric SVG in the blueprint style for any number of strings (D32); string geometry is generated, not set by hand.
 - **Done when:**
@@ -142,7 +142,7 @@ Other refactoring stories are added by the refactoring-sessions workflow.
   - [ ] String highlighting and click work
   - [ ] You: UI check
 
-### BV-32 Calibration for N strings
+### BV-32 (Linear BV-13) Calibration for N strings
 - **Status:** ⬜ · **Priority:** High · **Estimate:** 2 · **Assignee:** agent:sonnet · **Depends on:** BV-30
 - **What:** `calibrateStrings` takes the instrument's string count instead of a fixed 21; a string's note is suggested from the measured pitch.
 - **Done when:**
@@ -150,7 +150,7 @@ Other refactoring stories are added by the refactoring-sessions workflow.
   - [ ] For each pluck — the nearest note (in the bandura's tuning — with the instrument's transposition, D37)
   - [ ] Tests on `strings-1-21.wav` give the same Hz as now
 
-### BV-33 Bandura setup wizard
+### BV-33 (Linear BV-14) Bandura setup wizard
 - **Status:** ⬜ · **Priority:** High · **Estimate:** 5 · **Assignee:** agent:opus · **Depends on:** BV-11, BV-30, BV-32
 - **What:** name → number of strings → pluck of each string → suggested note (can be entered manually) → table → save the instrument + calibration.
 - **Done when:**
@@ -158,7 +158,7 @@ Other refactoring stories are added by the refactoring-sessions workflow.
   - [ ] One string can be re-recorded without starting over
   - [ ] You: UI check
 
-### BV-34 The «Інструменти» page
+### BV-34 (Linear BV-15) The «Інструменти» page
 - **Status:** ⬜ · **Priority:** High · **Estimate:** 3 · **Assignee:** agent:sonnet · **Depends on:** BV-10, BV-11, BV-30
 - **What:** the list of banduras and the calibration history; the «Калібрування» dialog moves here.
 - **Done when:**
@@ -167,7 +167,7 @@ Other refactoring stories are added by the refactoring-sessions workflow.
   - [ ] Calibration history: date, notes, Hz; «Зробити поточним» (Make current) for an earlier one
   - [ ] You: UI check
 
-### BV-35 Tuner
+### BV-35 (Linear BV-16) Tuner
 - **Status:** ⬜ · **Priority:** High · **Estimate:** 3 · **Assignee:** agent:opus · **Depends on:** BV-34
 - **What:** on the «Інструменти» page: microphone → current pitch live, deviation in cents from the string's note in the bandura's tuning (the instrument's transposition, D37).
 - **Done when:**
@@ -178,20 +178,20 @@ Other refactoring stories are added by the refactoring-sessions workflow.
 
 ## E5 Kobzar recording: bandura + voice (F11, D33)
 
-### BV-40 Kobzar recording samples
+### BV-40 (Linear BV-17) Kobzar recording samples
 - **Status:** ⏸ · **Priority:** Medium · **Estimate:** 1 · **Assignee:** owner:me · **Depends on:** —
 - **What:** 2–3 recordings with both bandura and voice sounding → `inputs/recordings/`.
 - **Done when:**
   - [ ] The recordings are in the repository, for one there is a list of strings, at least for a fragment
 
-### BV-41 Spike S4: bandura from a recording with voice
+### BV-41 (Linear BV-18) Spike S4: bandura from a recording with voice
 - **Status:** ⏸ · **Priority:** Medium · **Estimate:** 5 · **Assignee:** agent:opus · **Depends on:** BV-40
 - **What:** separate and discard the voice, recognize the bandura with the MR.3 method; compare with a recording without voice.
 - **Done when:**
   - [ ] Report: accuracy, speed, whether it works locally without a network
   - [ ] Decision: take into the app or not
 
-### BV-42 Kobzar recording → bandura notes
+### BV-42 (Linear BV-19) Kobzar recording → bandura notes
 - **Status:** ⏸ · **Priority:** Medium · **Estimate:** 5 · **Assignee:** agent:opus · **Depends on:** BV-41, BV-12
 - **What:** in the «Відкрити» dialog → «Запис з голосом» (Recording with voice) → bandura notes in free time (D37); the voice is discarded.
 - **Done when:**
@@ -200,28 +200,28 @@ Other refactoring stories are added by the refactoring-sessions workflow.
 
 ## E6 Cloud and backups (D15)
 
-### BV-50 Supabase: schema and nightly dump (M2a)
+### BV-50 (Linear BV-20) Supabase: schema and nightly dump (M2a)
 - **Status:** ⬜ · **Priority:** Medium · **Estimate:** 3 · **Assignee:** agent:sonnet + owner:me (account) · **Depends on:** BV-20, BV-30
 - **What:** tables for compositions, versions, scans, instruments, calibrations; RLS; RPC `save_score`; a GitHub Action with a nightly pg_dump.
 - **Done when:**
   - [ ] The schema matches the local one (schema 3)
   - [ ] The nightly dump arrives
 
-### BV-51 Sync (M2b)
+### BV-51 (Linear BV-21) Sync (M2b)
 - **Status:** ⬜ · **Priority:** Medium · **Estimate:** 8 · **Assignee:** agent:opus · **Depends on:** BV-50
 - **What:** outbox, `rev`, conflicts, `deletedAt` on top of the local library.
 - **Done when:**
   - [ ] Works offline, syncs when the network appears
   - [ ] A conflict loses no version
 
-### BV-52 Restore test (M2c)
+### BV-52 (Linear BV-22) Restore test (M2c)
 - **Status:** ⬜ · **Priority:** Medium · **Estimate:** 2 · **Assignee:** agent:sonnet + owner:me · **Depends on:** BV-51
 - **Done when:**
   - [ ] Restoring from a dump and from a version is done and documented
 
 ## E7 Packaging
 
-### BV-60 Installer with Audiveris (M5)
+### BV-60 (Linear BV-23) Installer with Audiveris (M5)
 - **Status:** ⬜ · **Priority:** Medium · **Estimate:** 5 · **Assignee:** agent:sonnet · **Depends on:** —
 - **What:** `engines/audiveris/runtime` → extraResources (the resolver in main already looks there), own Java; works offline.
 - **Done when:**
@@ -230,19 +230,19 @@ Other refactoring stories are added by the refactoring-sessions workflow.
 
 ## E8 Low priority
 
-### BV-70 Comparing a recording with the synth (MR.4 + MR.5)
+### BV-70 (Linear BV-24) Comparing a recording with the synth (MR.4 + MR.5)
 - **Status:** ⬜ · **Priority:** Low · **Estimate:** 5 · **Assignee:** agent:opus · **Depends on:** BV-13
 - **What:** a recording track in Transport (recording / synth / both; at tempo ≠ 100% — synth only, D12), a spectrogram strip under the piano-roll.
 - **Done when:**
   - [ ] You: check in the Electron window
 
-### BV-71 Scan preparation (M4)
+### BV-71 (Linear BV-25) Scan preparation (M4)
 - **Status:** ⬜ · **Priority:** Low · **Estimate:** 5 · **Assignee:** agent:sonnet · **Depends on:** BV-12
 - **What:** a separate page or window: cropping with 4 corners, page order, resolution check, thumbnails of systems with roles, tempo on import.
 - **Done when:**
   - [ ] You: UI check
 
-### BV-72 Practice mode (F13)
+### BV-72 (Linear BV-26) Practice mode (F13)
 - **Status:** ⬜ · **Priority:** Low · **Estimate:** 8 · **Assignee:** agent:opus · **Depends on:** BV-35
 - **What:** the microphone listens to the playing, wait-mode, accuracy scoring. Needs a separate plan before starting.
 - **Done when:**
