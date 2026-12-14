@@ -114,11 +114,12 @@ describe('LibrarySession', () => {
     expect(stored!.score.notes.some((n) => n.id === target)).toBe(false);
     expect((await lib.history(id)).map((v) => v.reason)).toEqual(['before-edit', 'create']);
 
-    edit.apply({ kind: 'hand', ids: stored!.score.notes.map((n) => n.id), hand: 'R' });
+    const second = stored!.score.notes.find((n) => n.partId === 'P2')!.id;
+    edit.apply({ kind: 'delete', ids: [second] });
     await lib.saveVersion();
     const [manual] = await lib.history(id);
     expect(manual.reason).toBe('manual');
-    expect((await library.get(id))!.score.notes.every((n) => n.hand === 'R')).toBe(true);
+    expect((await library.get(id))!.score.notes.some((n) => n.id === second)).toBe(false);
     expect(session.piece()?.compositionId).toBe(id);
   });
 

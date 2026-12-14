@@ -9,7 +9,7 @@
  *   3. Seconds = quarters × 60 / tempoBpm. Main notes sound on the beat for their full duration.
  *   4. Grace notes: rules/grace-timing.ts (O10) — before their main note, spaced by Δ, clamped at 0.
  *   5. Same string: rules/same-string.ts (O9) — merge equal (string, tOn), cut the previous ringing event.
- *   6. systemTimes from Score systems; hand copied from each note.
+ *   6. systemTimes from Score systems.
  *   7. Melody (F16): the same seconds; pitchMidi as written (playback sounds it in the instrument tuning,
  *      playback/schedule/window.ts voiceHz). Voice grace notes use the same rule as
  *      step 4 against the voice's own onsets. Overlaps are kept (the sopilka is polyphonic).
@@ -48,7 +48,6 @@ export function buildTimeline(score: Score, instrument: Instrument): Timeline {
     noteId: note.id,
     tOn,
     tOff,
-    ...(note.hand ? { hand: note.hand } : {}),
     grace: !!note.grace,
   });
 

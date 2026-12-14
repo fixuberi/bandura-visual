@@ -48,9 +48,6 @@ describe('keyAction', () => {
   it('editing keys only in «Редагувати», without modifiers', () => {
     expect(keyAction(k('Delete'), true)).toBe('delete');
     expect(keyAction(k('Backspace'), true)).toBe('delete');
-    expect(keyAction(k('L'), true)).toBe('hand-left');
-    expect(keyAction(k('к'), true)).toBe('hand-right');
-    expect(keyAction(k('0'), true)).toBe('hand-none');
     expect(keyAction(k('g'), true)).toBe('grace');
     expect(keyAction(k('Escape'), true)).toBe('clear-selection');
     expect(keyAction(k('Delete'), false)).toBeNull();
@@ -95,13 +92,13 @@ describe('EditSession', () => {
   it('a playing piece keeps playing after an edit', async () => {
     session.togglePlay();
     await Promise.resolve();
-    edit.apply({ kind: 'hand', ids: [idOf(score(), 74)], hand: 'L' });
+    edit.apply({ kind: 'delete', ids: [idOf(score(), 74)] });
     await Promise.resolve();
     expect(session.playing()).toBe(true);
   });
 
   it('an edit that changes nothing is not in the history', () => {
-    expect(edit.apply({ kind: 'hand', ids: [idOf(score(), 62)], hand: 'L' })).toBe(false); // already «л.р.»
+    expect(edit.apply({ kind: 'move', ids: [idOf(score(), 62)], by: Fraction.of(0), strings: 0 })).toBe(false);
     expect(edit.canUndo()).toBe(false);
   });
 
@@ -138,13 +135,9 @@ describe('EditSession', () => {
     expect(edit.selection().size).toBe(0);
   });
 
-  it('keys act on the selection: hand, grace (back with one grid step), Esc', () => {
+  it('keys act on the selection: grace (back with one grid step), Esc', () => {
     const d5 = idOf(score(), 74);
     edit.select([d5]);
-    edit.key('hand-left');
-    expect(score().notes.find((n) => n.id === d5)!.hand).toBe('L');
-    edit.key('hand-none');
-    expect(score().notes.find((n) => n.id === d5)!.hand).toBeUndefined();
     edit.grid.set(GRIDS[2]); // 1/16
     edit.key('grace');
     expect(score().notes.find((n) => n.id === d5)!.grace).toBeDefined();

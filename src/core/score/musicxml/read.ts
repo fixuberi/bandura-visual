@@ -1,5 +1,5 @@
 import { Fraction } from '../model/fraction';
-import type { Hand, Spelling, Staff, Step } from '../model/score';
+import type { Spelling, Staff, Step } from '../model/score';
 
 /**
  * MusicXML (partwise) → raw measures in document order, times local to each measure.
@@ -24,16 +24,9 @@ export interface RawNote {
   scanBox?: { page: number; bbox: [number, number, number, number] };
 }
 
-export interface RawHandMark {
-  staffNo: number;
-  at: Fraction;
-  hand: Hand;
-}
-
 export interface RawMeasure {
   length: Fraction;
   notes: RawNote[];
-  hands: RawHandMark[];
   timeSig?: { at: Fraction; beats: number; beatType: number };
   newSystem: boolean;
   newPage: boolean;
@@ -83,16 +76,6 @@ export const TYPE_QUARTERS: Record<string, Fraction> = {
   '256th': Fraction.of(1, 64),
 };
 
-const HAND_WORDS: [RegExp, Hand][] = [
-  [/^пр\.?р\.?$/, 'R'],
-  [/^л\.?р\.?$/, 'L'],
-];
-
-export function handFromWords(text: string): Hand | undefined {
-  const t = text.toLowerCase().replace(/\s+/g, '');
-  return HAND_WORDS.find(([re]) => re.test(t))?.[1];
-}
-
 const kids = (el: Element, tag?: string) =>
   Array.from(el.children).filter((c) => !tag || c.tagName === tag);
 const kid = (el: Element | undefined, tag: string) => (el ? kids(el, tag)[0] : undefined);
@@ -137,7 +120,6 @@ function readPart(partEl: Element, onTempo: (bpm: number) => void) {
     const m: RawMeasure = {
       length: Fraction.ZERO,
       notes: [],
-      hands: [],
       newSystem: false,
       newPage: false,
       forwardRepeat: false,
@@ -184,11 +166,6 @@ function readPart(partEl: Element, onTempo: (bpm: number) => void) {
           break;
         case 'direction': {
           readTempo(kid(el, 'sound'), el, onTempo);
-          const staffNo = num(el, 'staff') ?? 1;
-          for (const w of el.getElementsByTagName('words')) {
-            const hand = handFromWords(w.textContent ?? '');
-            if (hand) m.hands.push({ staffNo, at: cursor, hand });
-          }
           break;
         }
         case 'backup':

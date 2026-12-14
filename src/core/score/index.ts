@@ -9,11 +9,11 @@
  *   MusicXML text ─ musicxml/read.ts ─► raw written measures ─ linearize/assemble.ts ─► Score
  *                                       (divisions, backup/forward,   (repeats.ts: |: :| and voltas,
  *                                        chords, voices, staves,       ties.ts: tie → one note,
- *                                        tuplets, graces, words,       hands: «пр.р.»/«л.р.» until next word,
+ *                                        tuplets, graces, words,
  *                                        tempo, <print> layout)        systems from <print>, role from lyrics)
  *   MIDI bytes ─ midi/read.ts (quantise ticks → fractions, role bandura, one system) ─► Score
  *
- *   Score ─ musicxml/write.ts ─► MusicXML (hands as <words>, round-trips with import)
+ *   Score ─ musicxml/write.ts ─► MusicXML (round-trips with import)
  *   Score ─ midi/write.ts ─► MIDI bytes
  *   Score ⇄ json/score-json.ts ⇄ plain JSON { schemaVersion: 1, … }, fractions as "n/d" (storage: core/library)
  *
@@ -34,7 +34,7 @@ import { writeMidi } from './midi/write';
 
 export { Fraction };
 export { SCORE_SCHEMA_VERSION, scoreFromJson, scoreToJson, type ScoreJson } from './json/score-json';
-export type { Hand, Note, Part, PartRole, Score, ScoreSource, Spelling, Staff, Step, System, TimeSig } from './model/score';
+export type { Note, Part, PartRole, Score, ScoreSource, Spelling, Staff, Step, System, TimeSig } from './model/score';
 
 /** Partwise MusicXML text → linear Score. Throws on invalid XML or timewise files. */
 export function importMusicXml(text: string): Score {

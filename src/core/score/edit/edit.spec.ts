@@ -35,7 +35,7 @@ describe('score edits', () => {
   const base = () =>
     score([
       note('n1', 62, q(0), q(1)),
-      note('n2', 64, q(1), q(1), { hand: 'R' }),
+      note('n2', 64, q(1), q(1)),
       note('n3', 50, q(2), q(1), { staff: 'bass', voice: 5 }),
       note('n4', 66, q(4), q(1)),
     ]);
@@ -135,14 +135,6 @@ describe('score edits', () => {
     expect(frac(byId(out, 'next').start)).toBe('5');
   });
 
-  it('sets and clears the hand', () => {
-    const s = base();
-    const left = edit(s, { kind: 'hand', ids: ['n1', 'n2'], hand: 'L' });
-    expect(left.notes.slice(0, 2).map((n) => n.hand)).toEqual(['L', 'L']);
-    expect('hand' in byId(edit(s, { kind: 'hand', ids: ['n2'], hand: null }), 'n2')).toBe(false);
-    expect(edit(s, { kind: 'hand', ids: ['n2'], hand: 'R' })).toBe(s);
-  });
-
   it('G turns notes into graces of the next main note, and back', () => {
     const s = score([note('a', 62, q(1, 2), q(1, 2), { tuplet: { actual: 3, normal: 2 } }), note('m', 65, q(1), q(1))]);
     const graced = edit(s, { kind: 'grace', ids: ['a'], duration: q(1, 4) });
@@ -188,9 +180,7 @@ describe('score edits', () => {
     let s = importMusicXml(fixture('musicxml/grace-and-tuplets.musicxml'));
     s = edit(s, { kind: 'add', stringId: 's9', start: q(1), duration: q(1, 3) });
     s = edit(s, { kind: 'delete', ids: [s.notes[0].id] });
-    s = edit(s, { kind: 'hand', ids: s.notes.map((n) => n.id), hand: 'L' });
     const again = importMusicXml(exportMusicXml(s));
     expect(again.notes.length).toBe(s.notes.length);
-    expect(again.notes.every((n) => n.hand === 'L')).toBe(true);
   });
 });

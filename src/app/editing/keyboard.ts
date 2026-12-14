@@ -3,9 +3,6 @@ export type KeyAction =
   | 'undo'
   | 'redo'
   | 'delete'
-  | 'hand-left'
-  | 'hand-right'
-  | 'hand-none'
   | 'grace'
   | 'clear-selection'
   | 'shift-earlier'
@@ -23,7 +20,7 @@ export interface KeyPress {
 /**
  * Keys of the editor. Undo / redo work whenever there is something to undo (also after a manual string choice in
  * the «поза строєм» panel); the rest only in «Редагувати» mode, without modifiers (Ctrl+R etc. stay the browser's).
- *   Ctrl+Z undo · Ctrl+Shift+Z / Ctrl+Y redo · Delete / Backspace delete · L / R / 0 hand · G grace · Esc deselect
+ *   Ctrl+Z undo · Ctrl+Shift+Z / Ctrl+Y redo · Delete / Backspace delete · G grace · Esc deselect
  *   [ / ] «зсунути далі» на крок сітки назад / вперед · A «вирівняти з іншим станом» (M3b)
  */
 export function keyAction(e: KeyPress, editing: boolean): KeyAction | null {
@@ -45,14 +42,6 @@ export function keyAction(e: KeyPress, editing: boolean): KeyAction | null {
   }
   if (e.shiftKey) return null;
   switch (key) {
-    case 'l':
-    case 'д':
-      return 'hand-left';
-    case 'r':
-    case 'к':
-      return 'hand-right';
-    case '0':
-      return 'hand-none';
     case 'g':
     case 'п':
       return 'grace';

@@ -22,35 +22,35 @@ Every story has the same format: heading `### BV-NN (Linear BV-N) Title`, a fiel
 ## E0 Checks of existing work
 
 ### BV-00 (Linear BV-1) Check existing features before refactoring
-- **Status:** ⬜ · **Priority:** High · **Estimate:** 2 · **Assignee:** owner:me · **Depends on:** —
+- **Status:** ✅ · **Priority:** High · **Estimate:** 2 · **Assignee:** owner:me · **Depends on:** —
 - **What:** go through the UI checks that are not done yet, so the refactoring has a baseline.
 - **Done when:**
-  - [ ] MV.3 — scan "Pro Supruna": voice visible and audible, can be turned off, volume adjustable
-  - [ ] M3a′ — edits on the scan: shift, string, duration, grace note, undo, autosave after a restart (hands not checked, D22)
-  - [ ] M3b′ — the «Скан» (Scan) panel: boxes on the heads, click strip ↔ scan, «За грою» (Follow playback), «Зсунути далі» (Shift later), «Вирівняти з іншим станом» (Align with other staff), undo; by ear the staves are together
-  - [ ] MR.3′ — «Калібрування» (Calibration) → `strings-1-21.wav` → «Зберегти» (Save); «Відкрити запис…» (Open recording…) → `chords.wav` → notes, play; after a restart the recording is in the library
+  - [x] MV.3 — scan "Pro Supruna": voice visible and audible, can be turned off, volume adjustable
+  - [x] M3a′ — edits on the scan: shift, string, duration, grace note, undo, autosave after a restart (hands not checked, D22)
+  - [x] M3b′ — the «Скан» (Scan) panel: boxes on the heads, click strip ↔ scan, «За грою» (Follow playback), «Зсунути далі» (Shift later), «Вирівняти з іншим станом» (Align with other staff), undo; by ear the staves are together
+  - [x] MR.3′ — «Калібрування» (Calibration) → `strings-1-21.wav` → «Зберегти» (Save); «Відкрити запис…» (Open recording…) → `chords.wav` → notes, play; after a restart the recording is in the library
 
 ## E1 Refactoring: remove hands (D22)
 
 Other refactoring stories are added by the refactoring-sessions workflow.
 
 ### BV-01 (Linear BV-2) Remove hands from the core
-- **Status:** ⬜ · **Priority:** High · **Estimate:** 2 · **Assignee:** agent:sonnet · **Depends on:** BV-00
-- **What:** remove `Note.hand` and everything that reads or writes it in `src/core/`.
+- **Status:** ✅ · **Priority:** High · **Estimate:** 2 · **Assignee:** agent:sonnet · **Depends on:** BV-00
+- **What:** remove `Note.hand` and everything that reads or writes it: `src/core/`, plus the app code that stops compiling without it (highlight and piano-roll models, `hand-l` / `hand-r` classes in `paint-strings`, `setHand`, keys L / R / 0). Plan: [remove-hands/plan.md](../remove-hands/plan.md).
 - **Done when:**
-  - [ ] The Score model has no hand
-  - [ ] MusicXML import does not parse «пр.р.» / «л.р.» (r.h. / l.h.) and the "[" brackets; export does not write hands
-  - [ ] `applyEdit` without a hand edit; timeline without a hand
-  - [ ] Old library records with a `hand` field open without errors
-  - [ ] Tests, `ng build`, `electron:compile` green
+  - [x] The Score model has no hand
+  - [x] MusicXML import does not parse «пр.р.» / «л.р.» (r.h. / l.h.) and the "[" brackets; export does not write hands
+  - [x] `applyEdit` without a hand edit; timeline without a hand; no hand data in the app (keys L / R / 0 gone)
+  - [x] Old library records with a `hand` field open without errors
+  - [x] Tests, `ng build`, `electron:compile` green
 
 ### BV-02 (Linear BV-3) Remove hands from the UI
-- **Status:** ⬜ · **Priority:** High · **Estimate:** 1 · **Assignee:** agent:sonnet · **Depends on:** BV-01
-- **What:** hand colors in the bandura and piano-roll highlighting, legend items, keys L / R / 0, `--bv-hand-*` tokens.
+- **Status:** ✅ · **Priority:** High · **Estimate:** 1 · **Assignee:** agent:sonnet · **Depends on:** BV-01
+- **What:** what is left after BV-01 is the look: legend items in `app.html`, `.hand-l` / `.hand-r` in `bandura-view.scss`, `handLeft` / `handRight` in `roll-colors.ts`, `--bv-hand-*` tokens.
 - **Done when:**
-  - [ ] Highlighting — only «зараз» (now) / «наступна» (next) / «поза строєм» (out of tuning) / «цикл» (loop)
-  - [ ] No `hand` tokens in `colors.scss` or in the code
-  - [ ] You: UI check
+  - [x] Highlighting — only «зараз» (now) / «наступна» (next) / «поза строєм» (out of tuning) / «цикл» (loop)
+  - [x] No `hand` tokens in `colors.scss` or in the code
+  - [x] You: UI check
 
 ## E2 Pages and redesign (D24, D29, D30)
 

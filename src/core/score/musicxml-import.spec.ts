@@ -69,12 +69,8 @@ describe('importMusicXml: voice above a 2-staff bandura', () => {
     expect(of(score, 'P2').find((n) => n.pitchMidi === 66)!.spelling).toEqual({ step: 'F', alter: 1, octave: 4 });
   });
 
-  it('hand words apply on their staff until the next word (per note)', () => {
-    const hand = (midi: number) => of(score, 'P2').find((n) => n.pitchMidi === midi)!.hand;
-    expect([62, 65, 69].map(hand)).toEqual(['L', 'L', 'L']);
-    expect([66, 74].map(hand)).toEqual(['R', 'R']);
-    expect([38, 45, 50, 55].map(hand)).toEqual(['R', 'R', 'R', 'R']);
-    expect(of(score, 'P1').every((n) => n.hand === undefined)).toBe(true);
+  it('hand words in the file are ignored: no note has a `hand` property', () => {
+    expect(score.notes.every((n) => !('hand' in n))).toBe(true);
   });
 
   it('one system, unique ids, sorted by start', () => {

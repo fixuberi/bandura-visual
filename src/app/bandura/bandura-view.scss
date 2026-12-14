@@ -63,7 +63,7 @@ svg {
   stroke-width: 5;
 }
 
-// ---- strings: idle / next / now; coloured by hand when the notes say which hand
+// ---- strings: idle / next / now
 .string {
   color: var(--bv-now);
 
@@ -117,14 +117,6 @@ svg {
       stroke-width: 9;
       opacity: 0.75;
     }
-  }
-
-  &.hand-l {
-    color: var(--bv-hand-left);
-  }
-
-  &.hand-r {
-    color: var(--bv-hand-right);
   }
 }
 

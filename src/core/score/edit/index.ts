@@ -17,7 +17,6 @@
  *               lands on string k, moved down stays; a note that changes string gets that string's written pitch,
  *               a new spelling and loses `stringOverride`
  *     duration  main notes only (graces keep 0); tuplet mark follows the value (rules/note-values.ts tupletFor)
- *     hand      'L' | 'R' | null (no hand)
  *     grace     toggle: all selected are graces → normal notes of `duration` in place; else the non-graces become
  *               graces of their next main note (rules/grace-groups.ts makeGraces)
  *     string    `stringOverride` set (manual string for a note without one) / cleared (null)
@@ -35,7 +34,7 @@
  */
 import type { Instrument, StringDef } from '../../instrument';
 import { Fraction } from '../model/fraction';
-import type { Hand, Note, Part, Score } from '../model/score';
+import type { Note, Part, Score } from '../model/score';
 import { spell } from '../model/spelling';
 import { groupIds, makeGraces, renumberGroups } from './rules/grace-groups';
 import { nextNoteId, staffFor, tupletFor, voiceFor } from './rules/note-values';
@@ -48,11 +47,10 @@ export { systemAt } from './rules/system-bounds';
 export { ALIGN_TOLERANCE, referenceStaff, type AlignReference } from './repair/align-staves';
 
 export type ScoreEdit =
-  | { kind: 'add'; stringId: string; start: Fraction; duration: Fraction; hand?: Hand; /** default: next free */ id?: string }
+  | { kind: 'add'; stringId: string; start: Fraction; duration: Fraction; /** default: next free */ id?: string }
   | { kind: 'delete'; ids: readonly string[] }
   | { kind: 'move'; ids: readonly string[]; by: Fraction; strings: number }
   | { kind: 'duration'; ids: readonly string[]; duration: Fraction }
-  | { kind: 'hand'; ids: readonly string[]; hand: Hand | null }
   | { kind: 'grace'; ids: readonly string[]; /** length of graces turned back into notes */ duration: Fraction }
   | { kind: 'string'; ids: readonly string[]; stringId: string | null }
   | { kind: 'shift-rest'; ids: readonly string[]; by: Fraction }
@@ -99,7 +97,6 @@ export function applyEdit(score: Score, edit: ScoreEdit, instrument: Instrument)
         start: edit.start,
         duration,
         ...(tuplet ? { tuplet } : {}),
-        ...(edit.hand ? { hand: edit.hand } : {}),
       };
       notes = [...score.notes, note];
       touched = new Set([id]);
@@ -155,17 +152,6 @@ export function applyEdit(score: Score, edit: ScoreEdit, instrument: Instrument)
         const { tuplet: _old, ...rest } = n;
         const tuplet = tupletFor(edit.duration, n.tuplet);
         return { ...rest, duration: edit.duration, ...(tuplet ? { tuplet } : {}) };
-      });
-      break;
-    }
-
-    case 'hand': {
-      const ids = new Set(edit.ids);
-      notes = score.notes.map((n) => {
-        if (!ids.has(n.id) || (n.hand ?? null) === edit.hand) return n;
-        touched.add(n.id);
-        const { hand: _old, ...rest } = n;
-        return edit.hand ? { ...rest, hand: edit.hand } : rest;
       });
       break;
     }

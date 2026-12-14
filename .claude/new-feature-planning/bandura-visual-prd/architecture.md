@@ -92,7 +92,6 @@ classDiagram
     duration: Fraction
     grace?: group, index
     tuplet?: ratio
-    hand?: L|R
     stringOverride?
     scanBox?: page, bbox
   }
@@ -108,7 +107,6 @@ classDiagram
     noteId
     tOn: sec  // at 100% tempo
     tOff: sec
-    hand?: L|R
     grace: bool
   }
   class MelodyEvent {
@@ -133,7 +131,7 @@ Rules:
 - **Measures are optional** (O1). The structural unit is the **system** (a line of notes). A loop is a selected range on the piano-roll or a system. The metronome — ♩ beats.
 - **Systems are sync points** (O7): staves within a system are aligned to the same length, the error does not carry further.
 - **Note → string** by the MIDI number of the written note (O15); `stringOverride` overrides. No string → `missing`.
-- **Hand is a note property** (O5). Import: notes under a bracket «[» with a mark get its hand; text marks from MusicXML (`<words>пр.р.</words>`; «пр.р.» = right hand) — until the next mark on the staff. No data → no hand colour. Export — as `<words>`.
+- ~~**Hand is a note property** (O5).~~ **Removed 2026-12-14 (D22, story BV-01):** Score, Timeline and edits have no hand; MusicXML hand words are ignored on import and not written. Original rule: Import: notes under a bracket «[» with a mark get its hand; text marks from MusicXML (`<words>пр.р.</words>`; «пр.р.» = right hand) — until the next mark on the staff. No data → no hand colour. Export — as `<words>`.
 - **Ties** are merged on import into a single note (O9). **Repeats and volta endings** are expanded on import — Score is linear (O15).
 - **Grace notes** (O10): the k-th of n in a group sounds (n−k)·Δ before the main note, Δ = min(60 ms, gap to the previous / n); the main note — on the beat.
 - **Edits (M3a, D16/D18):** pure functions Score → Score; time — fractions on the system grid (from its start); shift — within its own system; extending a note past the system edge extends the system and shifts the following ones (system = longest staff); new string → its written pitch, `stringOverride` is cleared; undo — a stack of whole Scores in app. *(proposed)*
@@ -185,7 +183,7 @@ sequenceDiagram
   UI->>P: merge by systems → Score, tempo from the user
   P->>P: note boxes (scanBox) → staff alignment within a system by head x (D20, edit with undo)
   UI->>E: Score + scans
-  U->>E: edit (click on a note ↔ highlight on the scan), hands, grace notes
+  U->>E: edit (click on a note ↔ highlight on the scan), grace notes
   opt complex rhythm
     E->>U: export MusicXML → MuseScore → import back
   end

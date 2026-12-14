@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Voice with lyrics above a 2-staff bandura: chords, backup, two voices on the bass staff,
-     hand words per staff, and a chromatic F#4 the bandura has no string for. -->
+     hand words per staff (kept on purpose: import ignores them since D22), and a chromatic F#4 the bandura has no string for. -->
 <score-partwise version="4.0">
   <part-list>
     <score-part id="P1"><part-name>Голос</part-name></score-part>

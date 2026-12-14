@@ -3,11 +3,9 @@
 :root {
   --bv-paper: #f6f0e3; // background, like the drawing's paper
   --bv-ink: #2b261f; // line art, text
-  --bv-note: #6f6658; // piano-roll note without a hand mark
+  --bv-note: #6f6658; // piano-roll note
   --bv-now: #e4572e; // string sounding now
   --bv-next: #e0a526; // string coming up within ~1.5 s
-  --bv-hand-left: #2c6ccf; // «л.р.»
-  --bv-hand-right: #c8324a; // «пр.р.»
   --bv-missing: #8e44ad; // notes the bandura has no string for
   --bv-loop: #2f8a57; // loop range
   --bv-voice: #2f8a57; // voice lane in the piano-roll (same hex as the loop, kept separate)

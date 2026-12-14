@@ -147,8 +147,6 @@ function drawNotes(ctx: CanvasRenderingContext2D, { model, win, now, colors: c }
 
 function noteColor(n: RollNote, c: RollColors): string {
   if (n.missing) return c.missing;
-  if (n.hand === 'L') return c.handLeft;
-  if (n.hand === 'R') return c.handRight;
   return c.note;
 }
 

@@ -11,15 +11,14 @@ const ev = (stringId: string, tOn: number, tOff: number, extra: Partial<StringEv
 });
 
 describe('createHighlighter', () => {
-  const events = [ev('s1', 0, 1), ev('s2', 0.5, 2, { hand: 'L' }), ev('s3', 1.2, 1.5, { hand: 'R' }), ev('s1', 1.8, 2.5), ev('s4', 9, 10)];
+  const events = [ev('s1', 0, 1), ev('s2', 0.5, 2), ev('s3', 1.2, 1.5), ev('s1', 1.8, 2.5), ev('s4', 9, 10)];
   const at = createHighlighter(events);
 
   it('marks sounding strings «now» and upcoming ones «next» with approach', () => {
     const h = at(0.6, 1.5);
     expect(h.get('s1')).toEqual({ phase: 'now', approach: 1 });
-    expect(h.get('s2')).toEqual({ phase: 'now', hand: 'L', approach: 1 });
+    expect(h.get('s2')).toEqual({ phase: 'now', approach: 1 });
     expect(h.get('s3')?.phase).toBe('next');
-    expect(h.get('s3')?.hand).toBe('R');
     expect(h.get('s3')?.approach).toBeCloseTo(1 - 0.6 / 1.5);
     expect(h.has('s4')).toBe(false);
   });

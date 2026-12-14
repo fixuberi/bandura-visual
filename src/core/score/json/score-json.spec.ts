@@ -13,10 +13,10 @@ describe('Score ↔ JSON (schema 1)', () => {
     });
   }
 
-  it('keeps voice part, lyrics, hands, graces, tuplets and systems', () => {
+  it('keeps voice part, lyrics, graces, tuplets and systems', () => {
     const voice = importMusicXml(fixture('musicxml/voice-and-bandura.musicxml'));
     expect(voice.parts.some((p) => p.role === 'voice')).toBe(true);
-    expect(voice.notes.some((n) => n.lyric) && voice.notes.some((n) => n.hand)).toBe(true);
+    expect(voice.notes.some((n) => n.lyric)).toBe(true);
     expect(viaText(voice)).toEqual(voice);
 
     const graces = importMusicXml(fixture('musicxml/grace-and-tuplets.musicxml'));
@@ -49,7 +49,15 @@ describe('Score ↔ JSON (schema 1)', () => {
     expect(json.notes.every((n) => /^-?\d+(\/\d+)?$/.test(n.start))).toBe(true);
     expect(json.notes.some((n) => n.start.includes('/'))).toBe(true);
     expect(JSON.stringify(json)).not.toContain('undefined');
-    expect('hand' in json.notes.find((n) => !n.hand)!).toBe(false);
+    expect('stringOverride' in json.notes[0]).toBe(false);
+  });
+
+  it('an old record with `hand` loads and the field is gone', () => {
+    const json = scoreToJson(importMusicXml(fixture('musicxml/no-time-signature.musicxml')));
+    const old = { ...json, notes: json.notes.map((n, i) => (i === 0 ? { ...n, hand: 'L' } : n)) };
+    let back: Score | undefined;
+    expect(() => (back = scoreFromJson(JSON.parse(JSON.stringify(old))))).not.toThrow();
+    expect(back!.notes.every((n) => !('hand' in n))).toBe(true);
   });
 
   it('is canonical: same score → same text regardless of key order', () => {
