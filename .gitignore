@@ -49,3 +49,7 @@ Thumbs.db
 
 # OMR-рушії (великі бінарники, див. engines/*/README.md)
 engines/*/runtime/
+
+# Local secrets and per-machine Claude settings
+.claude/settings.local.json
+.env*
