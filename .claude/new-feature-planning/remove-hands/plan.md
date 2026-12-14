@@ -1,6 +1,6 @@
 # Plan — remove hands from the core (story BV-01, Linear BV-2)
 
-Status: **approved, ready to execute** · 2026-12-14 · branch `refactor/remove-hands`
+Status: **executed** (BV-01 done; merge of the branch pending) · 2026-12-14 · branch `refactor/remove-hands`
 Basis: decision D22 ([v2 plan](../v2-redesign-and-replan/plan.md)); story BV-01 in [stories.md](../v2-redesign-and-replan/stories.md). Follow-up: BV-02 (Linear BV-3), UI.
 
 ## Goal
@@ -70,12 +70,12 @@ Plan check, 2026-12-14: the first draft had a "core" chunk then an "app" chunk. 
 - [x] 2.7 D1: update the comment in `fixtures/musicxml/voice-and-bandura.musicxml`
 - [x] 2.8 `grep -rn -E "\bHand\b|\.hand\b|kind: 'hand'" src` → nothing; "hand" remains only in the BV-02 look files and unrelated words ("handle", "by hand")
 
-### Chunk 3 — docs and tracking (me) 🔄 `← next`
+### Chunk 3 — docs and tracking (me) ✅
 
 - [x] 3.1 `architecture.md` §3 / §4: mark hands as removed (D22), don't rewrite the history
 - [x] 3.2a `stories.md`: BV-01 → ✅; `CLAUDE.md` hand rule updated
-- [ ] 3.2b Linear BV-2 → Done, with a comment (after the commit)
-- [ ] 3.3 Commit message for you (you commit)
+- [x] 3.2b Linear BV-2 → Done, with a comment
+- [x] 3.3 Commit message for you (you commit)
 
 ## Verification
 
@@ -93,3 +93,4 @@ Plan check, 2026-12-14: the first draft had a "core" chunk then an "app" chunk. 
 | 2026-12-14 | Q1, Q2, Q4 approved. Plan check: chunks reordered (readers → model) so each one is green. Stories BV-01 / BV-02 reworded per Q1 |
 | 2026-12-14 | Chunk 1 done (Sonnet agent), re-verified: 319/319 tests (−1 deleted hand test), build, electron:compile green; 16 files, −94/+28. Spec edits: hand edits replaced by `delete` / no-op `move`. Waiting for review |
 | 2026-12-14 | Chunk 1 committed `dd904a3`. Chunk 2 done (Sonnet agent), re-verified: 319/319, build, electron:compile green; 10 files, −106/+26; old-record test added. Chunk 3 docs done; waiting for review/commit |
+| 2026-12-14 | Chunk 2 + docs committed `b65e9b3`; Linear BV-2 → Done with comment. Next: BV-02 (Linear BV-3) or merge |
