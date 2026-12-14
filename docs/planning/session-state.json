@@ -1,41 +1,105 @@
 {
   "schemaVersion": "1.0.0",
   "session": {
-    "id": null,
-    "startedAt": null,
-    "lastActivity": null,
-    "status": "inactive",
-    "focus": null,
-    "endedAt": null
+    "id": "session-2026-12-14-2133",
+    "startedAt": "2026-12-14T21:33:45+02:00",
+    "lastActivity": "2026-12-14T22:08:30+02:00",
+    "status": "ended",
+    "focus": "refactoring",
+    "endedAt": "2026-12-14T22:08:30+02:00"
   },
   "work": {
-    "currentTask": null,
+    "currentTask": {
+      "title": "Page wireframes",
+      "issueId": "BV-4",
+      "storyRef": "BV-10"
+    },
     "inProgress": [],
-    "completed": [],
-    "blocked": []
+    "completed": [
+      {
+        "title": "Check existing features before refactoring",
+        "issueId": "BV-1",
+        "storyRef": "BV-00"
+      },
+      {
+        "title": "Remove hands from the core",
+        "issueId": "BV-2",
+        "storyRef": "BV-01",
+        "commits": [
+          "dd904a3",
+          "b65e9b3"
+        ]
+      },
+      {
+        "title": "Remove hands from the UI",
+        "issueId": "BV-3",
+        "storyRef": "BV-02",
+        "commits": [
+          "97cfc3b"
+        ]
+      }
+    ],
+    "blocked": [
+      {
+        "title": "Kobzar recording (samples, spike S4, notes)",
+        "issueId": "BV-17",
+        "reason": "waiting for kobzar recording samples (D33); BV-18, BV-19 depend on it"
+      }
+    ]
   },
   "git": {
-    "branch": null,
+    "branch": "main",
     "uncommittedAtStart": 0,
-    "commitsThisSession": 0,
-    "lastCommit": null
+    "commitsThisSession": 4,
+    "lastCommit": "cf51aff"
   },
   "blockers": [],
-  "decisions": [],
-  "notes": [],
+  "decisions": [
+    {
+      "description": "Q1: BV-01 = hand data incl. app compile fixes and keys; BV-02 = look only",
+      "rationale": "core removal breaks the app build otherwise",
+      "relatedTask": "BV-2"
+    },
+    {
+      "description": "Q2: old records with hand read lazily, no Dexie migration",
+      "rationale": "small personal library; duplicate on re-import accepted",
+      "relatedTask": "BV-2"
+    },
+    {
+      "description": "Chunks ordered readers → model so each is green",
+      "rationale": "plan check found the core-first chunk could not build",
+      "relatedTask": "BV-2"
+    }
+  ],
+  "notes": [
+    "Linear IDs (BV-1…26) differ from story refs (BV-00…72); mapping in stories.md headings.",
+    "E1 complete, PR #1 merged (cf51aff).",
+    "Next: BV-4 wireframes (owner:me + agent:opus), then BV-5 routing.",
+    "CI review workflows fail: no ANTHROPIC_API_KEY secret.",
+    "Merged branch refactor/remove-hands can be deleted (local + origin)."
+  ],
   "mcpConnections": {
-    "taskManagement": false,
-    "documentation": false
+    "taskManagement": true,
+    "documentation": true
   },
   "project": {
-    "name": null,
-    "type": null,
-    "variant": null
+    "name": "bandura-visual",
+    "type": "angular-electron",
+    "variant": "angular-electron"
   },
   "integrations": {
-    "linear": { "teamName": null, "projectName": null },
-    "coda": { "docName": null, "pageName": null },
-    "github": { "owner": null, "repo": null }
+    "linear": {
+      "teamName": "BV",
+      "projectName": "Bandura Visual"
+    },
+    "coda": {
+      "docName": "bandura-visual — Requirements",
+      "pageName": "Requirements"
+    },
+    "github": {
+      "owner": "fixuberi",
+      "repo": "fixuberi/bandura-visual"
+    }
   },
   "testAccounts": []
 }
