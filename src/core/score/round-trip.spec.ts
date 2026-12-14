@@ -22,7 +22,6 @@ function shape(score: Score, opts: { voice?: boolean } = {}) {
           Fraction.toString(n.duration),
           n.grace ? `g${groups.get(n.grace.group)}.${n.grace.index}` : '',
           n.tuplet ? `${n.tuplet.actual}:${n.tuplet.normal}` : '',
-          n.hand ?? '',
           n.lyric ?? '',
         ].join(' ');
       })
@@ -39,20 +38,12 @@ describe('MusicXML round trip (import → export → import)', () => {
     });
   }
 
-  it('writes hands as <words> and splits notes across bars with ties', () => {
+  it('writes no <words> and splits notes across bars with ties', () => {
     const xml = exportMusicXml(importMusicXml(fixture('musicxml/voice-and-bandura.musicxml')));
-    expect(xml).toContain('<words>л.р.</words>');
-    expect(xml).toContain('<words>пр.р.</words>');
+    expect(xml).not.toContain('<words>');
     const tied = exportMusicXml(importMusicXml(fixture('musicxml/tie-and-repeat.musicxml')));
     expect(tied).toContain('<tie type="start"/>');
     expect(tied).toContain('<time><beats>2</beats><beat-type>4</beat-type></time>');
-  });
-
-  it('writes the hand change inside a measure and keeps hands per staff', () => {
-    const score = importMusicXml(fixture('musicxml/no-time-signature.musicxml'));
-    score.notes.forEach((n, i) => (n.hand = i < 2 ? 'L' : 'R'));
-    const again = importMusicXml(exportMusicXml(score));
-    expect(again.notes.map((n) => n.hand)).toEqual(['L', 'L', 'R', 'R', 'R']);
   });
 });
 

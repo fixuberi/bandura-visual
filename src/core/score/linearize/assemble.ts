@@ -1,16 +1,16 @@
 import { Fraction } from '../model/fraction';
-import { DEFAULT_TEMPO, newId, type Hand, type Note, type Part, type Score, type System, type TimeSig } from '../model/score';
+import { DEFAULT_TEMPO, newId, type Note, type Part, type Score, type System, type TimeSig } from '../model/score';
 import type { RawNote, RawScore } from '../musicxml/read';
 import { expandRepeats } from './repeats';
 import { mergeTies } from './ties';
 
-/** Played note before ids: still knows its staff number (hands) and tie flags. */
-type Placed = RawNote & { partId: string; graceId?: string; hand?: Hand };
+/** Played note before ids: still knows its staff number (for ordering) and tie flags. */
+type Placed = RawNote & { partId: string; graceId?: string };
 
 /**
  * Raw written measures → linear Score:
  * expand repeats → place measures on one time axis (measure length = longest part) →
- * systems from layout → hands from words → merge ties → ids.
+ * systems from layout → merge ties → ids.
  */
 export function assembleScore(raw: RawScore): Score {
   const count = Math.max(0, ...raw.parts.map((p) => p.measures.length));
@@ -71,12 +71,10 @@ export function assembleScore(raw: RawScore): Score {
   const placed: Placed[] = [];
   for (const p of raw.parts) {
     const own: Placed[] = [];
-    const marks: { staffNo: number; at: Fraction; hand: Hand }[] = [];
     order.forEach((m, pos) => {
       const meas = p.measures[m];
       if (!meas) return;
       const groups = new Map<number, string>();
-      for (const h of meas.hands) marks.push({ ...h, at: Fraction.add(offsets[pos], h.at) });
       for (const n of meas.notes) {
         let graceId: string | undefined;
         if (n.grace) {
@@ -86,7 +84,6 @@ export function assembleScore(raw: RawScore): Score {
         own.push({ ...n, partId: p.id, start: Fraction.add(offsets[pos], n.start), graceId });
       }
     });
-    assignHands(own, marks);
     placed.push(...mergeTies(own));
   }
 
@@ -112,7 +109,6 @@ export function assembleScore(raw: RawScore): Score {
     duration: n.duration,
     ...(n.graceId ? { grace: { group: n.graceId, index: n.grace!.index } } : {}),
     ...(n.tuplet ? { tuplet: n.tuplet } : {}),
-    ...(n.hand ? { hand: n.hand } : {}),
     ...(n.lyric ? { lyric: n.lyric } : {}),
     ...(n.scanBox ? { scanBox: n.scanBox } : {}),
   }));
@@ -127,18 +123,4 @@ export function assembleScore(raw: RawScore): Score {
     notes,
     source: 'musicxml',
   };
-}
-
-/** A hand word applies on its staff until the next word on that staff (O5, text marks only). */
-function assignHands(notes: Placed[], marks: { staffNo: number; at: Fraction; hand: Hand }[]) {
-  if (!marks.length) return;
-  const sorted = marks.map((m, i) => ({ ...m, i })).sort((a, b) => Fraction.cmp(a.at, b.at) || a.i - b.i);
-  for (const n of notes) {
-    let hand: Hand | undefined;
-    for (const m of sorted) {
-      if (Fraction.cmp(m.at, n.start) > 0) break;
-      if (m.staffNo === n.staffNo) hand = m.hand;
-    }
-    if (hand) n.hand = hand;
-  }
 }

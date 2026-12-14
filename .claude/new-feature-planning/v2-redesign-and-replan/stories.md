@@ -35,14 +35,14 @@ Every story has the same format: heading `### BV-NN (Linear BV-N) Title`, a fiel
 Other refactoring stories are added by the refactoring-sessions workflow.
 
 ### BV-01 (Linear BV-2) Remove hands from the core
-- **Status:** ⬜ · **Priority:** High · **Estimate:** 2 · **Assignee:** agent:sonnet · **Depends on:** BV-00
+- **Status:** ✅ · **Priority:** High · **Estimate:** 2 · **Assignee:** agent:sonnet · **Depends on:** BV-00
 - **What:** remove `Note.hand` and everything that reads or writes it: `src/core/`, plus the app code that stops compiling without it (highlight and piano-roll models, `hand-l` / `hand-r` classes in `paint-strings`, `setHand`, keys L / R / 0). Plan: [remove-hands/plan.md](../remove-hands/plan.md).
 - **Done when:**
-  - [ ] The Score model has no hand
-  - [ ] MusicXML import does not parse «пр.р.» / «л.р.» (r.h. / l.h.) and the "[" brackets; export does not write hands
-  - [ ] `applyEdit` without a hand edit; timeline without a hand; no hand data in the app (keys L / R / 0 gone)
-  - [ ] Old library records with a `hand` field open without errors
-  - [ ] Tests, `ng build`, `electron:compile` green
+  - [x] The Score model has no hand
+  - [x] MusicXML import does not parse «пр.р.» / «л.р.» (r.h. / l.h.) and the "[" brackets; export does not write hands
+  - [x] `applyEdit` without a hand edit; timeline without a hand; no hand data in the app (keys L / R / 0 gone)
+  - [x] Old library records with a `hand` field open without errors
+  - [x] Tests, `ng build`, `electron:compile` green
 
 ### BV-02 (Linear BV-3) Remove hands from the UI
 - **Status:** ⬜ · **Priority:** High · **Estimate:** 1 · **Assignee:** agent:sonnet · **Depends on:** BV-01

@@ -1,5 +1,5 @@
 import { Fraction } from '../model/fraction';
-import type { Hand, Note, Part, Score, System, TimeSig } from '../model/score';
+import type { Note, Part, Score, System, TimeSig } from '../model/score';
 import { TYPE_QUARTERS } from './read';
 
 /**
@@ -7,7 +7,6 @@ import { TYPE_QUARTERS } from './read';
  *
  * Bars: one measure per system unless the Score has time signatures (then their bars, also split at systems).
  * Notes crossing a bar are split and tied (import merges them back). Bandura parts get 2 staves (treble/bass).
- * Hands: `<words>` «пр.р.» / «л.р.» on the staff whenever the hand changes there (O5, O15).
  */
 export function writeMusicXml(score: Score): string {
   const end = score.notes.reduce(
@@ -84,7 +83,6 @@ function writePart(ctx: Ctx, part: Part, withTempo: boolean): string[] {
   const staffNo = (n: Note) => (isVoice || n.staff === 'treble' ? 1 : 2);
   const notes = score.notes.filter((n) => n.partId === part.id);
   const maxVoice = Math.max(1, ...notes.map((n) => n.voice));
-  const marks = handMarks(notes, staffNo);
   const out = [`  <part id="${esc(part.id)}">`];
   const measureCount = Math.max(1, bars.length - 1);
   let needLyric = isVoice && !notes.some((n) => n.lyric);
@@ -129,18 +127,6 @@ function writePart(ctx: Ctx, part: Part, withTempo: boolean): string[] {
       );
     }
 
-    // Hand words, positioned with <forward>, then back to the bar start.
-    let cur = a;
-    for (const m of marks.filter((m) => inside(m.at))) {
-      if (Fraction.cmp(m.at, cur) > 0) out.push(`      <forward><duration>${dur(Fraction.sub(m.at, cur))}</duration></forward>`);
-      cur = Fraction.max(cur, m.at);
-      out.push(
-        '      <direction placement="above"><direction-type>' +
-          `<words>${m.hand === 'R' ? 'пр.р.' : 'л.р.'}</words></direction-type><staff>${m.staffNo}</staff></direction>`,
-      );
-    }
-    if (Fraction.cmp(cur, a) > 0) out.push(`      <backup><duration>${dur(Fraction.sub(cur, a))}</duration></backup>`);
-
     // Voices: chords and grace groups packed into non-overlapping lanes per (staff, voice).
     const lanes = buildLanes(notes, a, b, inside, staffNo, maxVoice);
     if (!lanes.length && Fraction.cmp(b, a) > 0) out.push(restXml(dur(Fraction.sub(b, a)), 1, 1, Fraction.sub(b, a)));
@@ -169,19 +155,6 @@ function writePart(ctx: Ctx, part: Part, withTempo: boolean): string[] {
 
 function systemAt(systems: System[], t: Fraction) {
   return systems.find((s) => Fraction.eq(s.start, t));
-}
-
-function handMarks(notes: Note[], staffNo: (n: Note) => number) {
-  const marks: { staffNo: number; at: Fraction; hand: Hand }[] = [];
-  const current = new Map<number, Hand>();
-  for (const n of [...notes].sort((x, y) => Fraction.cmp(x.start, y.start))) {
-    const s = staffNo(n);
-    if (n.hand && current.get(s) !== n.hand) {
-      current.set(s, n.hand);
-      marks.push({ staffNo: s, at: n.start, hand: n.hand });
-    }
-  }
-  return marks.sort((x, y) => Fraction.cmp(x.at, y.at));
 }
 
 function buildLanes(

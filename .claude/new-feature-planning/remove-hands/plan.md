@@ -59,21 +59,22 @@ Plan check, 2026-12-14: the first draft had a "core" chunk then an "app" chunk. 
 - [x] 1.4 `app/piano-roll/`: no `RollNote.hand`; `noteColor` = missing or note (+ `piano-roll.spec`). `roll-colors` fields stay (BV-02)
 - [x] 1.5 `app/editing/`: remove `setHand`, actions `hand-left/right/none`, keys L / R / 0 (+ Cyrillic); update the key list in the `keyboard.ts` header (+ `editing.spec`). In `library-session.spec`, replace the hand edit with another edit that changes the doc
 
-### Chunk 2 — model: score, import, export, storage ⬜ `← next`
+### Chunk 2 — model: score, import, export, storage ✅
 
-- [ ] 2.1 `score/model/score.ts`: remove `Hand` and `Note.hand`; `score/index.ts`: stop exporting `Hand`, update the header diagram
-- [ ] 2.2 `musicxml/read.ts`: remove `HAND_WORDS`, `handFromWords`, `RawHandMark`, `RawMeasure.hands` and the `<words>` loop (keep `readTempo` in `direction`)
-- [ ] 2.3 `linearize/assemble.ts`: remove `Placed.hand`, `marks`, `assignHands`; update the header line "hands from words"
-- [ ] 2.4 `musicxml/write.ts`: remove `handMarks` and `<words>` writing; update the header
-- [ ] 2.5 `json/score-json.ts`: remove `hand` from `ScoreJson`, write and read (Q2: old `hand` ignored)
-- [ ] 2.6 Specs: delete hand tests in `musicxml-import.spec` and `round-trip.spec`. Turn the hand checks in `score-json.spec` into one test: "an old record with `hand` loads, and the field is gone". Add an import test: `voice-and-bandura.musicxml` gives notes without `hand`
-- [ ] 2.7 D1: update the comment in `fixtures/musicxml/voice-and-bandura.musicxml`
-- [ ] 2.8 `grep -rn -E "\bHand\b|\.hand\b|kind: 'hand'" src` → nothing; "hand" remains only in the BV-02 look files and unrelated words ("handle", "by hand")
+- [x] 2.1 `score/model/score.ts`: remove `Hand` and `Note.hand`; `score/index.ts`: stop exporting `Hand`, update the header diagram
+- [x] 2.2 `musicxml/read.ts`: remove `HAND_WORDS`, `handFromWords`, `RawHandMark`, `RawMeasure.hands` and the `<words>` loop (keep `readTempo` in `direction`)
+- [x] 2.3 `linearize/assemble.ts`: remove `Placed.hand`, `marks`, `assignHands`; update the header line "hands from words"
+- [x] 2.4 `musicxml/write.ts`: remove `handMarks` and `<words>` writing; update the header
+- [x] 2.5 `json/score-json.ts`: remove `hand` from `ScoreJson`, write and read (Q2: old `hand` ignored)
+- [x] 2.6 Specs: delete hand tests in `musicxml-import.spec` and `round-trip.spec`. Turn the hand checks in `score-json.spec` into one test: "an old record with `hand` loads, and the field is gone". Add an import test: `voice-and-bandura.musicxml` gives notes without `hand`
+- [x] 2.7 D1: update the comment in `fixtures/musicxml/voice-and-bandura.musicxml`
+- [x] 2.8 `grep -rn -E "\bHand\b|\.hand\b|kind: 'hand'" src` → nothing; "hand" remains only in the BV-02 look files and unrelated words ("handle", "by hand")
 
-### Chunk 3 — docs and tracking (me) ⬜
+### Chunk 3 — docs and tracking (me) 🔄 `← next`
 
-- [ ] 3.1 `architecture.md` §3 / §4: mark hands as removed (D22), don't rewrite the history
-- [ ] 3.2 `stories.md`: BV-01 → ✅. Linear BV-2 → Done, with a comment
+- [x] 3.1 `architecture.md` §3 / §4: mark hands as removed (D22), don't rewrite the history
+- [x] 3.2a `stories.md`: BV-01 → ✅; `CLAUDE.md` hand rule updated
+- [ ] 3.2b Linear BV-2 → Done, with a comment (after the commit)
 - [ ] 3.3 Commit message for you (you commit)
 
 ## Verification
@@ -91,3 +92,4 @@ Plan check, 2026-12-14: the first draft had a "core" chunk then an "app" chunk. 
 | 2026-12-14 | BV-00 done (UI baseline checked) → Q3 closed; BV-2 unblocked |
 | 2026-12-14 | Q1, Q2, Q4 approved. Plan check: chunks reordered (readers → model) so each one is green. Stories BV-01 / BV-02 reworded per Q1 |
 | 2026-12-14 | Chunk 1 done (Sonnet agent), re-verified: 319/319 tests (−1 deleted hand test), build, electron:compile green; 16 files, −94/+28. Spec edits: hand edits replaced by `delete` / no-op `move`. Waiting for review |
+| 2026-12-14 | Chunk 1 committed `dd904a3`. Chunk 2 done (Sonnet agent), re-verified: 319/319, build, electron:compile green; 10 files, −106/+26; old-record test added. Chunk 3 docs done; waiting for review/commit |

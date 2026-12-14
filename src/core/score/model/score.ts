@@ -1,8 +1,5 @@
 import type { Fraction } from './fraction';
 
-/** Which hand plucks the note (O5). Absent = unknown, the UI shows no hand colour. */
-export type Hand = 'L' | 'R';
-
 export type PartRole = 'voice' | 'bandura';
 export type Staff = 'treble' | 'bass';
 /** `recording`: the user's own playing transcribed (F15, free time at 60 BPM); `audio`: someone else's recording (v1). */
@@ -71,7 +68,6 @@ export interface Note {
   grace?: { group: string; index: number };
   /** Combined time-modification, e.g. 3:2 triplet, 5:4 quintuplet, 9:4 nested triplet. */
   tuplet?: { actual: number; normal: number };
-  hand?: Hand;
   /** Explicit string id; beats `mapPitch` (F5 duplicates choice). */
   stringOverride?: string;
   /** Where the note is on the scan (OMR, M3b). */

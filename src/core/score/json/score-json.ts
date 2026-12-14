@@ -6,7 +6,7 @@
  * a later format migrate old documents; an unknown version is rejected rather than misread.
  */
 import { Fraction } from '../model/fraction';
-import type { Hand, Note, Part, PartRole, Score, ScoreSource, Staff, Step, System, TimeSig } from '../model/score';
+import type { Note, Part, PartRole, Score, ScoreSource, Staff, Step, System, TimeSig } from '../model/score';
 
 export const SCORE_SCHEMA_VERSION = 1;
 
@@ -35,7 +35,6 @@ export interface NoteJson {
   duration: string;
   grace?: { group: string; index: number };
   tuplet?: { actual: number; normal: number };
-  hand?: Hand;
   stringOverride?: string;
   scanBox?: { page: number; bbox: [number, number, number, number] };
   lyric?: string;
@@ -86,7 +85,6 @@ function noteToJson(n: Note): NoteJson {
     duration: frac(n.duration),
     ...(n.grace ? { grace: { group: n.grace.group, index: n.grace.index } } : {}),
     ...(n.tuplet ? { tuplet: { actual: n.tuplet.actual, normal: n.tuplet.normal } } : {}),
-    ...(n.hand ? { hand: n.hand } : {}),
     ...(n.stringOverride !== undefined ? { stringOverride: n.stringOverride } : {}),
     ...(n.scanBox ? { scanBox: { page: n.scanBox.page, bbox: [...n.scanBox.bbox] as [number, number, number, number] } } : {}),
     ...(n.lyric !== undefined ? { lyric: n.lyric } : {}),
@@ -114,7 +112,6 @@ function noteFromJson(v: unknown, i: number): Note {
     const t = obj(o['tuplet'], 'tuplet');
     note.tuplet = { actual: num(t['actual'], 'tuplet.actual'), normal: num(t['normal'], 'tuplet.normal') };
   }
-  if (o['hand'] !== undefined) note.hand = str(o['hand'], 'hand') as Hand;
   if (o['stringOverride'] !== undefined) note.stringOverride = str(o['stringOverride'], 'stringOverride');
   if (o['scanBox'] !== undefined) {
     const b = obj(o['scanBox'], 'scanBox');
