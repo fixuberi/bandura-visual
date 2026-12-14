@@ -45,12 +45,12 @@ Other refactoring stories are added by the refactoring-sessions workflow.
   - [x] Tests, `ng build`, `electron:compile` green
 
 ### BV-02 (Linear BV-3) Remove hands from the UI
-- **Status:** ⬜ · **Priority:** High · **Estimate:** 1 · **Assignee:** agent:sonnet · **Depends on:** BV-01
+- **Status:** ✅ · **Priority:** High · **Estimate:** 1 · **Assignee:** agent:sonnet · **Depends on:** BV-01
 - **What:** what is left after BV-01 is the look: legend items in `app.html`, `.hand-l` / `.hand-r` in `bandura-view.scss`, `handLeft` / `handRight` in `roll-colors.ts`, `--bv-hand-*` tokens.
 - **Done when:**
-  - [ ] Highlighting — only «зараз» (now) / «наступна» (next) / «поза строєм» (out of tuning) / «цикл» (loop)
-  - [ ] No `hand` tokens in `colors.scss` or in the code
-  - [ ] You: UI check
+  - [x] Highlighting — only «зараз» (now) / «наступна» (next) / «поза строєм» (out of tuning) / «цикл» (loop)
+  - [x] No `hand` tokens in `colors.scss` or in the code
+  - [x] You: UI check
 
 ## E2 Pages and redesign (D24, D29, D30)
 

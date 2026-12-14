@@ -64,7 +64,7 @@
     <rect class="nut" x="215" y="262" width="80" height="12" />
   </g>
 
-  <!-- Strings: one <g data-string> each; the frame loop toggles is-now / is-next / hand-l / hand-r on it. -->
+  <!-- Strings: one <g data-string> each; the frame loop toggles is-now / is-next on it. -->
   @for (s of strings; track s.def.id) {
     <g class="string" [attr.data-string]="s.def.id" [attr.data-group]="s.def.group">
       <title>{{ s.def.order }} · {{ s.def.name }}</title>

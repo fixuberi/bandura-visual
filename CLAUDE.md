@@ -72,7 +72,7 @@ Each module's `index.ts` is its entry point: its header comment explains how the
 - Deep modules: small public surface in `index.ts`, behaviour behind it. Keep `src/core` free of the framework.
 - Angular: standalone components, signals, built-in control flow, `inject()`, zoneless (no zone.js). Component files `name.ts/.html/.scss/.spec.ts`.
 - Specs sit next to the code. Core logic is unit-tested without Web Audio or Electron.
-- Hands are removed (D22): the Score has no `hand`, MusicXML hand words are ignored. The leftover `--bv-hand-*` look goes in story BV-02; don't use it.
+- Hands are removed (D22): no `hand` in the Score, the highlighting or the colour tokens; MusicXML hand words are ignored on import.
 - Design mockups are the source of truth for appearance. Don't invent colours; add tokens to `colors.scss` only when approved.
 - UI checks are done by the user, not by agents.
 

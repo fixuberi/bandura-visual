@@ -4,8 +4,6 @@ export interface RollColors {
   ink: string;
   note: string;
   now: string;
-  handLeft: string;
-  handRight: string;
   missing: string;
   loop: string;
   voice: string;
@@ -19,8 +17,6 @@ export function readRollColors(el: Element): RollColors {
     ink: token('--bv-ink'),
     note: token('--bv-note'),
     now: token('--bv-now'),
-    handLeft: token('--bv-hand-left'),
-    handRight: token('--bv-hand-right'),
     missing: token('--bv-missing'),
     loop: token('--bv-loop'),
     voice: token('--bv-voice'),

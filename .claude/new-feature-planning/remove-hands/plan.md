@@ -1,6 +1,6 @@
 # Plan — remove hands from the core (story BV-01, Linear BV-2)
 
-Status: **executed** (BV-01 done; merge of the branch pending) · 2026-12-14 · branch `refactor/remove-hands`
+Status: **executed** (BV-01 and BV-02 done; merge of the branch pending) · 2026-12-14 · branch `refactor/remove-hands`
 Basis: decision D22 ([v2 plan](../v2-redesign-and-replan/plan.md)); story BV-01 in [stories.md](../v2-redesign-and-replan/stories.md). Follow-up: BV-02 (Linear BV-3), UI.
 
 ## Goal
@@ -94,3 +94,5 @@ Plan check, 2026-12-14: the first draft had a "core" chunk then an "app" chunk. 
 | 2026-12-14 | Chunk 1 done (Sonnet agent), re-verified: 319/319 tests (−1 deleted hand test), build, electron:compile green; 16 files, −94/+28. Spec edits: hand edits replaced by `delete` / no-op `move`. Waiting for review |
 | 2026-12-14 | Chunk 1 committed `dd904a3`. Chunk 2 done (Sonnet agent), re-verified: 319/319, build, electron:compile green; 10 files, −106/+26; old-record test added. Chunk 3 docs done; waiting for review/commit |
 | 2026-12-14 | Chunk 2 + docs committed `b65e9b3`; Linear BV-2 → Done with comment. Next: BV-02 (Linear BV-3) or merge |
+| 2026-12-14 | BV-02 code done by me (small: legend, `.hand-l/r` SCSS, `roll-colors`, `--bv-hand-*`, plus the «L / R / 0 — рука» hint in `piano-roll.html` that the inventory missed). 319/319, build, electron:compile green. Waiting for your UI check |
+| 2026-12-14 | UI check passed (you); BV-02 done, Linear BV-3 → Done. E1 complete |
