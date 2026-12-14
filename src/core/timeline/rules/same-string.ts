@@ -5,7 +5,7 @@ const EPS = 1e-6;
 
 /**
  * O9: one string can't be plucked twice at once or ring through its next pluck.
- * 1. Same (string, tOn) → one event (longest tOff; non-grace wins; first hand kept).
+ * 1. Same (string, tOn) → one event (longest tOff; non-grace wins).
  * 2. A ringing event is cut at the next tOn on the same string.
  * Input must be sorted by tOn; output stays sorted.
  */
@@ -17,7 +17,6 @@ export function resolveSameString(events: StringEvent[]): StringEvent[] {
     if (prev && Math.abs(prev.tOn - e.tOn) < EPS) {
       prev.tOff = Math.max(prev.tOff, e.tOff);
       prev.grace = prev.grace && e.grace;
-      prev.hand ??= e.hand;
       continue;
     }
     if (prev && prev.tOff > e.tOn) prev.tOff = e.tOn;

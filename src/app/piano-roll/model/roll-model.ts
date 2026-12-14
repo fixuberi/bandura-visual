@@ -1,5 +1,5 @@
 import type { Instrument, StringGroup } from '../../../core/instrument';
-import { Fraction, type Hand, type Score } from '../../../core/score';
+import { Fraction, type Score } from '../../../core/score';
 import type { Timeline } from '../../../core/timeline';
 import { buildVoiceLane, type VoiceLane } from './voice-lane';
 
@@ -17,7 +17,6 @@ export interface RollNote {
   /** Composition seconds at 100 % tempo. */
   t0: number;
   t1: number;
-  hand?: Hand;
   grace: boolean;
   /** No string on this bandura: drawn in the «поза строєм» row. */
   missing: boolean;
@@ -56,7 +55,6 @@ export function buildRollModel(instrument: Instrument, piece: { score: Score; ti
         row: rowOf.get(e.stringId) ?? missingRow,
         t0: e.tOn,
         t1: e.tOff,
-        ...(e.hand ? { hand: e.hand } : {}),
         grace: e.grace,
         missing: false,
       }),

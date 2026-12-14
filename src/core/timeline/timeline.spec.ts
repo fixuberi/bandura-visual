@@ -31,7 +31,7 @@ function score(notes: (Partial<Note> & Pick<Note, 'pitchMidi' | 'start'>)[]): Sc
 }
 
 describe('buildTimeline from MusicXML', () => {
-  it('skips the voice part, sends chromatic notes to missing, copies hands, uses tempo', () => {
+  it('skips the voice part, sends chromatic notes to missing, uses tempo', () => {
     const s = importMusicXml(fixture('musicxml/voice-and-bandura.musicxml'));
     const t = buildTimeline(s, myBandura);
     const voiceIds = new Set(s.notes.filter((n) => n.partId === 'P1').map((n) => n.id));
@@ -40,8 +40,7 @@ describe('buildTimeline from MusicXML', () => {
     expect(t.events.length).toBe(8);
 
     const d4 = t.events.find((e) => e.stringId === 's7')!; // D4, ♩=80 → 0.75 s per quarter
-    expect([d4.tOn, d4.tOff, d4.hand, d4.grace]).toEqual([0, 0.75, 'L', false]);
-    expect(t.events.find((e) => e.stringId === 's1')!.hand).toBe('R'); // D2 on the bass staff
+    expect([d4.tOn, d4.tOff, d4.grace]).toEqual([0, 0.75, false]);
     expect(t.duration).toBe(3);
   });
 
@@ -104,11 +103,11 @@ describe('buildTimeline rules', () => {
     const t = buildTimeline(
       score([
         { pitchMidi: 62, start: F(0), duration: F(1) },
-        { pitchMidi: 62, start: F(0), duration: F(2), staff: 'bass', hand: 'R' },
+        { pitchMidi: 62, start: F(0), duration: F(2), staff: 'bass' },
       ]),
       myBandura,
     );
-    expect(t.events).toEqual([{ stringId: 's7', noteId: 'n1', tOn: 0, tOff: 2, hand: 'R', grace: false }]);
+    expect(t.events).toEqual([{ stringId: 's7', noteId: 'n1', tOn: 0, tOff: 2, grace: false }]);
   });
 
   it('a ringing string is cut at its next pluck', () => {

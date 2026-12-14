@@ -16,7 +16,7 @@ describe('roll model', () => {
     expect(notes).toEqual([]);
   });
 
-  it('places events on their string row, missing notes in seconds on the last row, hands kept', () => {
+  it('places events on their string row, missing notes in seconds on the last row', () => {
     const score = importMusicXml(fixture('musicxml/voice-and-bandura.musicxml'));
     const timeline = buildTimeline(score, myBandura);
     const model = buildRollModel(myBandura, { score, timeline });
@@ -26,7 +26,6 @@ describe('roll model', () => {
     expect(missing[0].row).toBe(21);
     expect(missing[0].t0).toBeCloseTo(0.75); // 2nd quarter at ♩ = 80
     expect(model.notes.filter((n) => !n.missing).every((n) => n.row < 21)).toBe(true);
-    expect(model.notes.some((n) => n.hand === 'L')).toBe(true);
     expect(model.notes.map((n) => n.t0)).toEqual([...model.notes.map((n) => n.t0)].sort((a, b) => a - b));
   });
 

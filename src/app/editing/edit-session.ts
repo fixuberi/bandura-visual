@@ -1,5 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { Fraction, type Hand, type Score } from '../../core/score';
+import { Fraction, type Score } from '../../core/score';
 import { applyEdit, type AlignReference, type ScoreEdit } from '../../core/score/edit';
 import { LibrarySession } from '../library/library-session';
 import { PlayerSession } from '../session/player-session';
@@ -113,11 +113,6 @@ export class EditSession {
     return ids.length > 0 && this.apply({ kind: 'delete', ids });
   }
 
-  setHand(hand: Hand | null): boolean {
-    const ids = [...this.selection()];
-    return ids.length > 0 && this.apply({ kind: 'hand', ids, hand });
-  }
-
   /** Graces ↔ notes; a grace turned back into a note gets one grid step. */
   toggleGrace(): boolean {
     const ids = [...this.selection()];
@@ -151,12 +146,6 @@ export class EditSession {
         return this.redo();
       case 'delete':
         return this.deleteSelection();
-      case 'hand-left':
-        return this.setHand('L');
-      case 'hand-right':
-        return this.setHand('R');
-      case 'hand-none':
-        return this.setHand(null);
       case 'grace':
         return this.toggleGrace();
       case 'shift-earlier':

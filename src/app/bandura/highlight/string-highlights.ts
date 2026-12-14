@@ -1,11 +1,9 @@
-import type { Hand } from '../../../core/score';
 import type { StringEvent } from '../../../core/timeline';
 
 export type StringPhase = 'now' | 'next';
 
 export interface StringHighlight {
   phase: StringPhase;
-  hand?: Hand;
   /** 'next' only: 0 when the pluck is a whole window away → 1 when it is due. */
   approach: number;
 }
@@ -33,18 +31,18 @@ export function createHighlighter(events: readonly StringEvent[]) {
       if (e.tOn <= now) {
         if (now < Math.max(e.tOff, e.tOn + MIN_NOW_S) && e.tOn >= (nowOn.get(e.stringId) ?? -Infinity)) {
           nowOn.set(e.stringId, e.tOn);
-          result.set(e.stringId, highlight('now', e.hand, 1));
+          result.set(e.stringId, highlight('now', 1));
         }
       } else if (!result.has(e.stringId)) {
-        result.set(e.stringId, highlight('next', e.hand, 1 - (e.tOn - now) / lookahead));
+        result.set(e.stringId, highlight('next', 1 - (e.tOn - now) / lookahead));
       }
     }
     return result;
   };
 }
 
-function highlight(phase: StringPhase, hand: Hand | undefined, approach: number): StringHighlight {
-  return hand ? { phase, hand, approach } : { phase, approach };
+function highlight(phase: StringPhase, approach: number): StringHighlight {
+  return { phase, approach };
 }
 
 /** First index with tOn ≥ t. */

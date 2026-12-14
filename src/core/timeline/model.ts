@@ -1,4 +1,4 @@
-import type { Hand, Note } from '../score';
+import type { Note } from '../score';
 
 /** One pluck: string `stringId` sounds from tOn to tOff (seconds at 100 % tempo). */
 export interface StringEvent {
@@ -6,7 +6,6 @@ export interface StringEvent {
   noteId: string;
   tOn: number;
   tOff: number;
-  hand?: Hand;
   grace: boolean;
 }
 
