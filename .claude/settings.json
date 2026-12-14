@@ -1,0 +1,30 @@
+{
+  "enabledPlugins": {
+    "linear@claude-plugins-official": true
+  },
+  "project": {
+    "variant": "angular-electron"
+  },
+  "projectMetadata": {
+    "github": {
+      "repo": "fixuberi/bandura-visual",
+      "owner": "fixuberi",
+      "name": "bandura-visual"
+    },
+    "linear": {
+      "teamId": "8644a292-e48b-45ea-a7f2-22068a6ed2de",
+      "teamName": "BV",
+      "teamKey": "BV",
+      "projectId": "2b14a11e-74eb-434a-823c-7522131d8ee4",
+      "projectName": "Bandura Visual",
+      "projectIdentifier": "P-BV-2"
+    },
+    "coda": {
+      "docId": "e0jNU1rSui",
+      "docName": "bandura-visual — Requirements",
+      "pageId": "section-gR4oXNFxWE",
+      "pageName": "Requirements",
+      "docUrl": "https://docs.superhuman.com/d/_de0jNU1rSui"
+    }
+  }
+}
