@@ -1,6 +1,6 @@
 # The «Бібліотека» page — plan (BV-21, Linear BV-10)
 
-Status: **approved for execution** · 2026-12-15 · branch `feat/bv-10-library-page` (from `feat/bv-9-library-scans`, PR #3)
+Status: **done** (waiting for PR) · 2026-12-15 · branch `feat/bv-10-library-page` (from `feat/bv-9-library-scans`, PR #3)
 Story: [stories.md → BV-21](../v2-redesign-and-replan/stories.md) · Wireframe: [library.html](../page-wireframes/wireframes/library.html) (D38, W6, W10, W12–W15) · Model: [library-scans/plan.md](../library-scans/plan.md)
 
 ## Decisions
@@ -53,8 +53,8 @@ Story: [stories.md → BV-21](../v2-redesign-and-replan/stories.md) · Wireframe
   - versions dialog, scan pages dialog, «Відкрити ▾» (B1), «Показати файл» (B4); specs
 - [x] Review: tests 375 ✅, build ✅ (595.1 kB of 600 — little headroom left), electron tsc ✅
 - [x] Smoke (`BANDURA_SMOKE=1`, userData copy): ok, no problems
-- [ ] You: UI check (also B11–B16) ← next
-- [ ] Story BV-21 ✅, Linear BV-10 Done
+- [x] You: UI check (also B11–B16) ✅
+- [x] Story BV-21 ✅, Linear BV-10 Done
 
 ## Log
 
@@ -64,3 +64,4 @@ Story: [stories.md → BV-21](../v2-redesign-and-replan/stories.md) · Wireframe
 | 2026-12-15 | Chunk 1: `versionCount` in every read, `recordings:show-file` (validated in electron/audio-files.ts); 347 tests |
 | 2026-12-15 | Chunk 2: page, `ui/confirm`, `ui/menu`, shelf / trash folders, old panel and `Library.list()` removed; B11–B16; 361 tests, bundle 581.5 kB |
 | 2026-12-15 | Chunk 3: versions and scan pages dialogs, «Відкрити ▾» (`OpenActions`; `onPicked` callbacks in ScanImport / RecordingRecognizer → navigate once a file is picked), «Показати файл»; menu got `trigger` / `primary` / `align`; 375 tests, bundle 595.1 kB |
+| 2026-12-15 | Smoke ok; UI check passed (B11–B16 kept) |
