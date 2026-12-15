@@ -3,17 +3,25 @@
   "session": {
     "id": "session-2026-12-15-0914",
     "startedAt": "2026-12-15T09:14:27+02:00",
-    "lastActivity": "2026-12-15T08:07:42.241Z",
-    "status": "active",
-    "focus": "general"
+    "lastActivity": "2026-12-15T10:41:38.311Z",
+    "status": "ended",
+    "focus": "general",
+    "endedAt": "2026-12-15T10:41:38.311Z"
   },
   "work": {
     "currentTask": {
-      "title": "Routing: «Бібліотека», «Композиція», «Інструменти»",
-      "issueId": "BV-5",
-      "storyRef": "BV-11"
+      "title": "Redesign of the «Композиція» page",
+      "issueId": "BV-7",
+      "storyRef": "BV-13",
+      "alternative": "BV-11 Multiple banduras → BV-15 «Інструменти»"
     },
-    "inProgress": [],
+    "inProgress": [
+      {
+        "title": "The «Бібліотека» page — PR #4 waiting for merge",
+        "issueId": "BV-10",
+        "storyRef": "BV-21"
+      }
+    ],
     "completed": [
       {
         "title": "Check existing features before refactoring",
@@ -40,7 +48,43 @@
       {
         "title": "Page wireframes",
         "issueId": "BV-4",
-        "storyRef": "BV-10"
+        "storyRef": "BV-10",
+        "commits": [
+          "06882b7"
+        ]
+      },
+      {
+        "title": "Routing: «Бібліотека», «Композиція», «Інструменти»",
+        "issueId": "BV-5",
+        "storyRef": "BV-11",
+        "commits": [
+          "9fcb3de"
+        ],
+        "pr": 2
+      },
+      {
+        "title": "Model: scans, type, groups",
+        "issueId": "BV-9",
+        "storyRef": "BV-20",
+        "commits": [
+          "d7900c4",
+          "d03e1a4"
+        ],
+        "pr": 3
+      },
+      {
+        "title": "The «Бібліотека» page",
+        "issueId": "BV-10",
+        "storyRef": "BV-21",
+        "commits": [
+          "4d6fb35",
+          "9c10586",
+          "9ca19b4",
+          "ab0b8b9",
+          "988dc89",
+          "feffb3c"
+        ],
+        "pr": 4
       }
     ],
     "blocked": [
@@ -52,10 +96,10 @@
     ]
   },
   "git": {
-    "branch": "main",
+    "branch": "feat/bv-10-library-page",
     "uncommittedAtStart": 0,
-    "commitsThisSession": 0,
-    "lastCommit": "5c07413"
+    "commitsThisSession": 11,
+    "lastCommit": "feffb3c"
   },
   "blockers": [],
   "decisions": [
@@ -78,14 +122,40 @@
       "description": "D38: wireframes — «Композиція» variant B (icon rail); W6 «вправи» = scans only; W7 tuner ink only; W8 nav-only rail on library/instruments",
       "rationale": "user choice 2026-12-15",
       "relatedTask": "BV-4"
+    },
+    {
+      "description": "D39: always 21 strings; BV-12 canceled, BV-13/BV-14 trimmed",
+      "rationale": "user answer to R5",
+      "relatedTask": "BV-12"
+    },
+    {
+      "description": "G1–G7 routing: path URLs, eager routes, rail in BV-5, playback continues across pages, budget 600 kB",
+      "rationale": "routing/plan.md",
+      "relatedTask": "BV-5"
+    },
+    {
+      "description": "L1–L7 library scans: same pages = same scan; no duplicate content; scan trashed with its last composition; trashed scan restored on re-open",
+      "rationale": "library-scans/plan.md, critic 16 objections",
+      "relatedTask": "BV-9"
+    },
+    {
+      "description": "B1–B16 library page: «Відкрити ▾» menu until BV-6, type switch in ⋯, «Зараз відкрито» without time, IPC recordings:show-file",
+      "rationale": "library-page/plan.md",
+      "relatedTask": "BV-10"
+    },
+    {
+      "description": "PRs target main; check the previous PR is merged before choosing a base",
+      "rationale": "PR #3 was wrongly opened against a merged branch",
+      "relatedTask": "BV-9"
     }
   ],
   "notes": [
     "Linear IDs (BV-1…26) differ from story refs (BV-00…72); mapping in stories.md headings.",
-    "E1 complete, PR #1 merged (cf51aff).",
-    "Next: BV-4 wireframes (owner:me + agent:opus), then BV-5 routing.",
+    "Real dev library is on Dexie schema 4; builds before BV-9 cannot open it.",
+    "Bundle 595.1 kB of 600 kB budget — next page will likely hit it.",
+    "Next: BV-7 «Композиція» redesign (unblocked) or BV-11 banduras → BV-15 «Інструменти».",
     "CI review workflows fail: no ANTHROPIC_API_KEY secret.",
-    "Merged branch refactor/remove-hands can be deleted (local + origin)."
+    "Merged branches to delete: refactor/remove-hands, feat/bv-5-routing, feat/bv-9-library-scans."
   ],
   "mcpConnections": {
     "taskManagement": true,
