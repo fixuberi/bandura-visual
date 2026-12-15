@@ -1,6 +1,6 @@
 /**
  * What the library stores (IndexedDB rows) and what it hands out. Field names match the future Supabase tables
- * (`compositions`, `score_versions`), so M2b sync is a transport on top, not a migration.
+ * (`scans`, `compositions`, `score_versions`), so M2b sync is a transport on top, not a migration.
  */
 import type { RecordingCalibration } from '../../recognition/recording';
 import type { Score, ScoreJson, ScoreSource } from '../../score';
@@ -18,6 +18,9 @@ export type VersionReason =
   /** Current state, written by `restoreVersion` before it replaces the doc. */
   | 'before-restore';
 
+/** What a scan is used as (L2: editable later). Only a filter: in the player an exercise is a composition (D31). */
+export type ScanType = 'composition' | 'exercise';
+
 /** A list row: everything but the document. */
 export interface CompositionInfo {
   readonly id: string;
@@ -30,6 +33,9 @@ export interface CompositionInfo {
   readonly deletedAt: number | null;
   /** Local change counter, +1 on every change of the row (doc, title, trash). Sync base for M2b. */
   readonly rev: number;
+  /** The scan it was recognized from; null for files and recordings. */
+  readonly scanId: string | null;
+  /** Pages of its scan (0 without a scan or for a scan without stored pages). */
   readonly pageCount: number;
   /** The audio file a transcribed recording came from (F15); the audio itself is not stored (MR.4 reads it from disk). */
   readonly recording?: RecordingRef;
@@ -52,6 +58,39 @@ export interface CalibrationInfo {
   readonly createdAt: number;
   /** File name of the calibration take. */
   readonly sourceName: string;
+}
+
+/** A scanned set of pages (BV-20). Owns the pages and the type; compositions recognized from it point at it. */
+export interface ScanInfo {
+  readonly id: string;
+  readonly title: string;
+  readonly type: ScanType;
+  readonly pageCount: number;
+  readonly createdAt: number;
+  /** Bumped on rename, type, trash, restore and when a composition is added to or removed from it. */
+  readonly updatedAt: number;
+  readonly deletedAt: number | null;
+  readonly rev: number;
+}
+
+/** A scan with the compositions shown under it. */
+export interface ScanEntry extends ScanInfo {
+  readonly compositions: readonly CompositionInfo[];
+}
+
+/** The active library, grouped (W12–W14). Newest change first in every list. */
+export interface Shelf {
+  readonly scans: readonly ScanEntry[];
+  /** MusicXML / MIDI. */
+  readonly files: readonly CompositionInfo[];
+  /** Transcribed recordings and audio. */
+  readonly recordings: readonly CompositionInfo[];
+}
+
+/** The trash: trashed scans with the compositions that went with them, and compositions trashed alone. Newest deletion first. */
+export interface Trash {
+  readonly scans: readonly ScanEntry[];
+  readonly compositions: readonly CompositionInfo[];
 }
 
 export interface StoredCalibration extends CalibrationInfo {
@@ -83,7 +122,7 @@ export interface ScanPageInput {
 }
 
 export interface ScanPage extends Omit<ScanPageInput, 'png'> {
-  readonly compositionId: string;
+  readonly scanId: string;
   /** 0-based page order. */
   readonly index: number;
   readonly png: Blob;
@@ -93,8 +132,12 @@ export interface CreateResult {
   readonly id: string;
   /** The stored title (an existing entry keeps its own, e.g. after a rename). */
   readonly title: string;
-  /** true = the same content was already in the library (not in the trash); nothing new was written. */
+  /** true = the same content was already in the library (not in the trash); no new composition was written. */
   readonly existing: boolean;
+  /** The composition's scan (null for files and recordings). */
+  readonly scanId: string | null;
+  /** true = the composition went under a scan that already existed, or (`existing`) moved under a scan (L5). */
+  readonly addedToScan: boolean;
 }
 
 export interface SaveResult {
@@ -124,7 +167,10 @@ export interface CompositionRow {
   rev: number;
   /** SHA-256 of the musical content (no id / title), see content/content-hash.ts. */
   contentHash: string;
-  pageCount: number;
+  /** Its scan (`scans.id`); null for files and recordings. */
+  scanId: string | null;
+  /** 'scan' = trashed together with its scan (`scanToTrash`, L6): `restoreScan` brings it back. null otherwise. */
+  trashedWith: 'scan' | null;
   /** createdAt of the newest version — the 5-minute rule reads it without scanning versions. */
   lastVersionAt: number;
   recording?: RecordingRef;
@@ -141,9 +187,23 @@ export interface VersionRow {
   reason: VersionReason;
 }
 
+export interface ScanRow {
+  /** A migrated scan keeps the id of the composition it came from (v3 upgrade). */
+  id: string;
+  title: string;
+  type: ScanType;
+  pageCount: number;
+  /** SHA-256 over the per-page SHA-256 (content/pages-hash.ts); null = no pages, or not backfilled yet. */
+  pagesHash: string | null;
+  createdAt: number;
+  updatedAt: number;
+  deletedAt: number | null;
+  rev: number;
+}
+
 /** Bytes, not Blob: survives every IndexedDB implementation; Chromium moves large values out of line anyway. */
-export interface ScanPageRow {
-  compositionId: string;
+export interface PageRow {
+  scanId: string;
   index: number;
   fileName: string;
   png: ArrayBuffer;

@@ -47,7 +47,7 @@ Each module's `index.ts` is its entry point: its header comment explains how the
 
 ## Library (Dexie)
 
-- `core/library` = IndexedDB through Dexie, in the renderer (`openDb` in `store/database.ts`, DB `bandura-visual-library`). Tables: `compositions`, `versions`, `scanPages`, `calibrations`.
+- `core/library` = IndexedDB through Dexie, in the renderer (`openDb` in `store/database.ts`, DB `bandura-visual-library`). Tables (schema 4): `scans` (pages owner, type composition / exercise), `compositions` (`scanId`), `versions`, `pages`, `calibrations`. Groups «Скани» / «Файли» / «Записи» are derived (`shelf()`, `trash()`).
 - Every operation is one Dexie transaction. A schema change is a new `dexie.version(n)` with an upgrade, never an edit of an old version.
 - Score ⇄ stored JSON goes through `core/score` `scoreToJson` / `scoreFromJson` (schemaVersion 1). Duplicates are detected by `contentHash`.
 - Rows carry `rev` and `deletedAt` for the planned Supabase sync (stories BV-50…52).

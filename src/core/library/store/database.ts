@@ -1,13 +1,16 @@
 import Dexie, { type Table } from 'dexie';
-import type { CalibrationRow, CompositionRow, ScanPageRow, VersionRow } from '../model/records';
+import type { CalibrationRow, CompositionRow, PageRow, ScanRow, VersionRow } from '../model/records';
+import { backfillScans } from './migration/backfill-scans';
+import { upgradeToScans } from './migration/v3-scans';
 
 export const DEFAULT_DB_NAME = 'bandura-visual-library';
 
 export interface LibraryDb {
   readonly dexie: Dexie;
+  readonly scans: Table<ScanRow, string>;
   readonly compositions: Table<CompositionRow, string>;
   readonly versions: Table<VersionRow, string>;
-  readonly scanPages: Table<ScanPageRow, [string, number]>;
+  readonly pages: Table<PageRow, [string, number]>;
   readonly calibrations: Table<CalibrationRow, string>;
 }
 
@@ -34,11 +37,22 @@ export function openDb(opts: DbOptions = {}): LibraryDb {
   });
   // 2 (MR.3): string calibrations of the instruments; nothing to migrate.
   dexie.version(2).stores({ calibrations: 'id, instrumentId, createdAt' });
+  // 3 (BV-20): scans own the pages and the type; compositions point at them. `pages` is a new table because a primary
+  // key cannot change in place.
+  dexie
+    .version(3)
+    .stores({ scans: 'id, pagesHash', compositions: 'id, contentHash, updatedAt, scanId', pages: '[scanId+index], scanId' })
+    .upgrade(upgradeToScans);
+  // 4: the old pages are copied by 3.
+  dexie.version(4).stores({ scanPages: null });
+  // Sticky: runs on every open of this instance. Dexie holds every other query until the returned promise settles.
+  dexie.on('ready', (vip) => backfillScans(vip).catch((e) => console.error('[library] scan backfill failed; scans stay unmerged', e)), true);
   return {
     dexie,
+    scans: dexie.table('scans'),
     compositions: dexie.table('compositions'),
     versions: dexie.table('versions'),
-    scanPages: dexie.table('scanPages'),
+    pages: dexie.table('pages'),
     calibrations: dexie.table('calibrations'),
   };
 }

@@ -440,11 +440,13 @@ async function smokeStorage(mode: 'write' | 'read'): Promise<Record<string, unkn
   out['databases'] = names;
   if (names.includes('bandura-visual-library')) {
     const lib = await open('bandura-visual-library');
-    const all = (store: string) => req(lib.transaction(store).objectStore(store).getAll()) as Promise<Record<string, any>[]>;
+    const all = (store: string) =>
+      (lib.objectStoreNames.contains(store) ? req(lib.transaction(store).objectStore(store).getAll()) : Promise.resolve([])) as Promise<Record<string, any>[]>;
     out['library'] = {
-      compositions: (await all('compositions')).map((c) => ({ title: c['title'], source: c['source'], rev: c['rev'], pageCount: c['pageCount'], notes: c['doc'].notes.length, deleted: c['deletedAt'] !== null })),
+      scans: (await all('scans')).map((s) => ({ title: s['title'], type: s['type'], pageCount: s['pageCount'], hashed: s['pagesHash'] !== null, deleted: s['deletedAt'] !== null })),
+      compositions: (await all('compositions')).map((c) => ({ title: c['title'], source: c['source'], rev: c['rev'], scan: c['scanId'] ?? null, notes: c['doc'].notes.length, deleted: c['deletedAt'] !== null })),
       versions: (await all('versions')).length,
-      pages: (await all('scanPages')).map((p) => ({ index: p['index'], width: p['width'], height: p['height'], scale: p['scale'], bytes: p['png'].byteLength })),
+      pages: [...(await all('pages')), ...(await all('scanPages'))].map((p) => ({ index: p['index'], width: p['width'], height: p['height'], scale: p['scale'], bytes: p['png'].byteLength })),
     };
     lib.close();
   }
@@ -466,7 +468,14 @@ app.whenReady().then(() => {
     protocol.handle(SCHEME, serveApp);
   }
   const win = createWindow();
-  if (isSmoke) void runSmoke(win);
+  if (isSmoke) {
+    // A crashed driver must still print SMOKE and exit, not hang until the caller's timeout.
+    runSmoke(win).catch((e: unknown) => {
+      const why = e instanceof Error ? e.message : JSON.stringify(e);
+      console.log('SMOKE ' + JSON.stringify({ ok: false, problems: ['smoke crashed: ' + why] }));
+      app.exit(1);
+    });
+  }
 });
 
 app.on('window-all-closed', () => app.quit());
