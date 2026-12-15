@@ -52,8 +52,8 @@ Story: [stories.md → BV-21](../v2-redesign-and-replan/stories.md) · Wireframe
 - [x] Chunk 3 — dialogs + «Відкрити ▾» (angular-specialist, Sonnet) ✅
   - versions dialog, scan pages dialog, «Відкрити ▾» (B1), «Показати файл» (B4); specs
 - [x] Review: tests 375 ✅, build ✅ (595.1 kB of 600 — little headroom left), electron tsc ✅
-- [ ] Smoke (`BANDURA_SMOKE=1`) ← next
-- [ ] You: UI check (also B11–B16)
+- [x] Smoke (`BANDURA_SMOKE=1`, userData copy): ok, no problems
+- [ ] You: UI check (also B11–B16) ← next
 - [ ] Story BV-21 ✅, Linear BV-10 Done
 
 ## Log
