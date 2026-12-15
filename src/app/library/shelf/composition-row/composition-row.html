@@ -13,6 +13,11 @@
   <button type="button" (click)="versions.emit(c)">Версії ({{ c.versionCount }})</button>
   <app-menu>
     <button type="button" (click)="renaming.set(true)">Перейменувати</button>
+    @if (c.recording?.path; as path) {
+      @if (lib.canShowFile) {
+        <button type="button" (click)="lib.showFile(path)">Показати файл</button>
+      }
+    }
     <hr />
     <button type="button" class="danger" (click)="toTrash()">У кошик</button>
   </app-menu>

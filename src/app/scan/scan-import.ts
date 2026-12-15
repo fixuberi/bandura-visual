@@ -34,20 +34,28 @@ export class ScanImport {
     return p.phase === 'prepare' ? `Готую сторінку ${p.page} з ${p.total}…` : `Розпізнаю сторінку ${p.page} з ${p.total}…`;
   });
 
+  private picked: (() => void) | null = null;
+
   constructor() {
     if (this.api) {
-      const off = this.api.onRecognizeProgress((p) => this.progress.set(p));
+      const off = this.api.onRecognizeProgress((p) => {
+        this.progress.set(p);
+        this.firePicked(); // progress only comes after the pages were chosen
+      });
       inject(DestroyRef).onDestroy(off);
     }
   }
 
-  async open(): Promise<void> {
+  /** `onPicked`: called once when pages were chosen (not when the dialog was cancelled), before recognition ends. */
+  async open(onPicked?: () => void): Promise<void> {
     if (!this.api || this.busy()) return;
     this.busy.set(true);
     this.progress.set(null);
+    this.picked = onPicked ?? null;
     try {
       const result = await this.api.recognizeScan();
       if (!result) return; // діалог закрито
+      this.firePicked();
       if (!result.ok) {
         if (result.error.kind !== 'cancelled') this.session.error.set(describeError(result.error));
         return;
@@ -73,7 +81,14 @@ export class ScanImport {
     } finally {
       this.busy.set(false);
       this.progress.set(null);
+      this.picked = null;
     }
+  }
+
+  private firePicked(): void {
+    const cb = this.picked;
+    this.picked = null;
+    cb?.();
   }
 
   cancel(): void {

@@ -11,6 +11,20 @@
   line-height: 1.2;
 }
 
+// a text trigger keeps the normal button look
+.bv-menu .bv-menu-button.primary {
+  padding: revert;
+  font-size: inherit;
+  line-height: inherit;
+  border: 1px solid var(--bv-ink);
+  background: var(--bv-ink);
+  color: var(--bv-paper);
+}
+
+.bv-menu.align-start .bv-menu-list {
+  position-area: bottom span-right;
+}
+
 .bv-menu .bv-menu-list {
   // top layer: placed under the button by anchor positioning, right edges aligned; flips up near the bottom
   inset: auto;
@@ -43,6 +57,11 @@
     &.danger {
       color: var(--bv-error);
     }
+  }
+
+  .dim {
+    margin-left: auto;
+    opacity: 0.6;
   }
 
   > hr {

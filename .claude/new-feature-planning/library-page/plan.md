@@ -49,10 +49,11 @@ Story: [stories.md → BV-21](../v2-redesign-and-replan/stories.md) · Wireframe
   - `recordings:show-file`: type in `desktop-api.ts`, preload, `ipcMain.handle` in `main.ts` with validation (reuse the audio extensions of `audio:open`)
 - [x] Chunk 2 — page: session, groups, filter, trash, menus, confirm (angular-specialist, Opus) ✅
   - `LibrarySession` on `shelf()` / `trash()` + scan ops; `ui/confirm`, `ui/menu`; page header, «Зараз відкрито», columns, scan card, rows, rename, trash; old panel removed; `list()` removed if unused; specs
-- [ ] Chunk 3 — dialogs + «Відкрити ▾» (angular-specialist, Sonnet) 🔄 running
+- [x] Chunk 3 — dialogs + «Відкрити ▾» (angular-specialist, Sonnet) ✅
   - versions dialog, scan pages dialog, «Відкрити ▾» (B1), «Показати файл» (B4); specs
-- [ ] Review: tests, build, electron tsc; smoke (`BANDURA_SMOKE=1`) still passes
-- [ ] You: UI check
+- [x] Review: tests 375 ✅, build ✅ (595.1 kB of 600 — little headroom left), electron tsc ✅
+- [ ] Smoke (`BANDURA_SMOKE=1`) ← next
+- [ ] You: UI check (also B11–B16)
 - [ ] Story BV-21 ✅, Linear BV-10 Done
 
 ## Log
@@ -62,3 +63,4 @@ Story: [stories.md → BV-21](../v2-redesign-and-replan/stories.md) · Wireframe
 | 2026-12-15 | B1–B4 answered; plan |
 | 2026-12-15 | Chunk 1: `versionCount` in every read, `recordings:show-file` (validated in electron/audio-files.ts); 347 tests |
 | 2026-12-15 | Chunk 2: page, `ui/confirm`, `ui/menu`, shelf / trash folders, old panel and `Library.list()` removed; B11–B16; 361 tests, bundle 581.5 kB |
+| 2026-12-15 | Chunk 3: versions and scan pages dialogs, «Відкрити ▾» (`OpenActions`; `onPicked` callbacks in ScanImport / RecordingRecognizer → navigate once a file is picked), «Показати файл»; menu got `trigger` / `primary` / `align`; 375 tests, bundle 595.1 kB |

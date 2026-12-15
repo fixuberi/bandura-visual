@@ -25,7 +25,7 @@ export class CompositionRow {
   /** «Версії (N)»: the versions dialog of this composition. */
   readonly versions = output<CompositionInfo>();
 
-  private readonly lib = inject(LibrarySession);
+  protected readonly lib = inject(LibrarySession);
   private readonly confirm = inject(Confirm);
   private readonly router = inject(Router);
 

@@ -129,8 +129,8 @@ export class RecordingRecognizer {
     this.pending.set(null);
   }
 
-  /** «Відкрити запис…»: pick a file, then transcribe it. */
-  async openAndTranscribe(): Promise<void> {
+  /** «Відкрити запис…»: pick a file, then transcribe it. `onPicked` runs once a file was chosen (not when cancelled). */
+  async openAndTranscribe(onPicked?: () => void): Promise<void> {
     if (this.busy()) return;
     await this.load();
     if (!this.active()) {
@@ -138,7 +138,9 @@ export class RecordingRecognizer {
       return;
     }
     const take = await this.pickFile('recording');
-    if (take) await this.transcribe(take);
+    if (!take) return;
+    onPicked?.();
+    await this.transcribe(take);
   }
 
   /** «Розпізнати»: take → notes → player → library. */

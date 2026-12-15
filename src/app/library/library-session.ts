@@ -160,6 +160,22 @@ export class LibrarySession {
     return (await this.guard('прочитати сторінки скану', () => this.library!.pages(id))) ?? [];
   }
 
+  /** Whether «Показати файл» can work: only in Electron. */
+  get canShowFile(): boolean {
+    return !!window.banduraDesktop;
+  }
+
+  /** «Показати файл»: reveals a recording's audio file in the file manager. */
+  async showFile(path: string): Promise<void> {
+    const api = window.banduraDesktop;
+    if (!api) return;
+    try {
+      if (!(await api.showRecordingFile(path))) this.session.error.set('Файл запису не знайдено.');
+    } catch (e) {
+      this.session.error.set(`Не вдалося показати файл: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+
   async history(id: string): Promise<VersionInfo[]> {
     return (await this.guard('прочитати версії', () => this.library!.history(id))) ?? [];
   }

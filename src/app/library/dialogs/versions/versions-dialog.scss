@@ -1,0 +1,86 @@
+dialog {
+  width: min(560px, 94vw);
+  max-height: 80vh;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--bv-ink) 40%, transparent);
+  border-radius: 10px;
+  background: var(--bv-paper);
+  color: var(--bv-ink);
+  box-shadow: 0 10px 40px color-mix(in srgb, var(--bv-ink) 25%, transparent);
+
+  &::backdrop {
+    background: color-mix(in srgb, var(--bv-ink) 30%, transparent);
+  }
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid color-mix(in srgb, var(--bv-ink) 22%, transparent);
+}
+
+h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.close {
+  border: 0;
+  background: none;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.body {
+  padding: 14px 18px 18px;
+}
+
+.save {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 10px;
+}
+
+.dim {
+  opacity: 0.6;
+}
+
+.status {
+  margin: 0 0 10px;
+}
+
+.error {
+  margin: 0 0 10px;
+  color: var(--bv-error);
+  font-weight: 600;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  text-align: left;
+  font-weight: 600;
+  opacity: 0.75;
+}
+
+th,
+td {
+  padding: 6px 8px;
+  border-bottom: 1px solid color-mix(in srgb, var(--bv-ink) 15%, transparent);
+}
+
+td:last-child {
+  text-align: right;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}

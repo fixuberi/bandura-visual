@@ -33,4 +33,21 @@ describe('Menu', () => {
     list.click(); // padding, not an item
     expect(hide).toHaveBeenCalledTimes(1);
   });
+
+  it('a text trigger with the primary style and start alignment', async () => {
+    @Component({
+      imports: [Menu],
+      template: '<app-menu trigger="Відкрити ▾" label="Відкрити" align="start" [primary]="true"><button type="button">А</button></app-menu>',
+      changeDetection: ChangeDetectionStrategy.OnPush,
+    })
+    class TextHost {}
+    const f = TestBed.createComponent(TextHost);
+    await f.whenStable();
+    const el = f.nativeElement as HTMLElement;
+    const trigger = el.querySelector<HTMLButtonElement>('.bv-menu-button')!;
+    expect(trigger.textContent?.trim()).toBe('Відкрити ▾');
+    expect(trigger.classList.contains('primary')).toBe(true);
+    expect(trigger.getAttribute('aria-label')).toBe('Відкрити');
+    expect(el.querySelector('app-menu')!.classList.contains('align-start')).toBe(true);
+  });
 });

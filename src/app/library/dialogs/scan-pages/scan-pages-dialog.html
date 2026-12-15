@@ -1,0 +1,18 @@
+<dialog #dialog aria-labelledby="pages-title" (close)="closed.emit()">
+  <header>
+    <h2 id="pages-title">Скан — {{ scan().title }}</h2>
+    <button type="button" title="Зменшити" (click)="zoomOut()">−</button>
+    <button type="button" (click)="zoom.set(1)">По ширині</button>
+    <button type="button" title="Збільшити" (click)="zoomIn()">+</button>
+    <button type="button" class="close" title="Закрити" aria-label="Закрити" (click)="close()">×</button>
+  </header>
+  <div class="sheets">
+    @for (s of sheets(); track s.url) {
+      <img [src]="s.url" [alt]="s.alt" [style.width.%]="widthPercent()" />
+    } @empty {
+      @if (loaded()) {
+        <p class="dim">Сторінок немає.</p>
+      }
+    }
+  </div>
+</dialog>

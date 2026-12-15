@@ -1,13 +1,14 @@
 <button
   type="button"
   class="bv-menu-button"
+  [class.primary]="primary()"
   aria-haspopup="true"
   [attr.popovertarget]="id"
   [attr.aria-label]="label()"
   [title]="label()"
   [style.anchor-name]="anchor"
 >
-  ⋯
+  {{ trigger() }}
 </button>
 <div #list class="bv-menu-list" popover="auto" [id]="id" [attr.aria-label]="label()" [style.position-anchor]="anchor" (click)="chosen($event)">
   <ng-content />

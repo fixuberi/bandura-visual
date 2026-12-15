@@ -1,7 +1,18 @@
 <header class="head">
   <h1>Бібліотека</h1>
   <div class="toolbar">
-    <!-- «Відкрити ▾» (B1) goes first in this toolbar -->
+    <app-menu trigger="Відкрити ▾" label="Відкрити" align="start" [primary]="true">
+      @if (open.desktop) {
+        <button type="button" (click)="open.scan()">Скан…</button>
+      }
+      <button type="button" (click)="fileInput.click()">Файл… <span class="dim">MusicXML, MIDI</span></button>
+      @if (open.desktop) {
+        <button type="button" (click)="open.recording()">Запис… <span class="dim">WAV</span></button>
+      }
+      <hr />
+      <button type="button" (click)="open.demo()">Демо</button>
+    </app-menu>
+    <input #fileInput type="file" hidden accept=".musicxml,.xml,.mid,.midi" (change)="openFile(fileInput)" />
     <div class="seg" role="group" aria-label="Тип">
       @for (f of filters; track f.value) {
         <button type="button" [attr.aria-pressed]="filter() === f.value" [disabled]="showTrash()" (click)="filter.set(f.value)">
@@ -34,5 +45,11 @@
 @if (showTrash()) {
   <app-trash />
 } @else {
-  <app-shelf [filter]="filter()" />
+  <app-shelf [filter]="filter()" (versions)="versionsFor.set($event)" (viewScan)="scanOpen.set($event)" />
+}
+@if (versionsFor(); as c) {
+  <app-versions-dialog [composition]="c" (closed)="versionsFor.set(null)" />
+}
+@if (scanOpen(); as s) {
+  <app-scan-pages-dialog [scan]="s" (closed)="scanOpen.set(null)" />
 }
