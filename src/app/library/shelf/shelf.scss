@@ -1,0 +1,22 @@
+:host {
+  display: block;
+}
+
+// three groups side by side: the wide screen (W1) shows them all at once
+.groups {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+h2 {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.dim {
+  margin: 0;
+  opacity: 0.6;
+}

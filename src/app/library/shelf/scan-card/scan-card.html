@@ -1,0 +1,26 @@
+@let s = scan();
+<div class="title-row">
+  @if (renaming()) {
+    <app-rename-field [value]="s.title" (renamed)="rename($event)" (cancelled)="renaming.set(false)" />
+  } @else {
+    <h3>{{ s.title }}</h3>
+  }
+  <span class="tag" [class.solid]="s.type === 'exercise'">{{ typeLabel[s.type] }}</span>
+  <span class="actions">
+    @if (s.pageCount) {
+      <button type="button" (click)="viewScan.emit(s)">Переглянути скан</button>
+    }
+    <app-menu>
+      <button type="button" (click)="renaming.set(true)">Перейменувати</button>
+      <button type="button" (click)="switchType()">{{ switchLabel[s.type] }}</button>
+      <hr />
+      <button type="button" class="danger" (click)="toTrash()">У кошик</button>
+    </app-menu>
+  </span>
+</div>
+<div class="meta">{{ meta() }}</div>
+<ul class="items" aria-label="Композиції">
+  @for (c of s.compositions; track c.id) {
+    <li><app-composition-row kind="scan" [composition]="c" (versions)="versions.emit($event)" /></li>
+  }
+</ul>

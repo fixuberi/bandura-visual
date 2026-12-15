@@ -34,7 +34,7 @@ describe('Library (Dexie on fake-indexeddb)', () => {
     expect(c.score).toEqual({ ...s, id, title: 'Пісня' });
     const history = await lib.history(id);
     expect(history.map((v) => [v.reason, v.rev])).toEqual([['create', 1]]);
-    expect((await lib.list()).map((x) => x.id)).toEqual([id]);
+    expect((await lib.shelf()).files.map((x) => x.id)).toEqual([id]);
   });
 
   it('versionCount follows create, snapshot and restoreVersion; shelf() and trash() carry it', async () => {
@@ -50,7 +50,6 @@ describe('Library (Dexie on fake-indexeddb)', () => {
     const n = (await lib.history(id)).length;
     expect(n).toBe(2);
     expect(restored.versionCount).toBe(n);
-    expect((await lib.list()).map((x) => x.versionCount)).toEqual([n]);
     expect((await lib.shelf()).files.map((x) => x.versionCount)).toEqual([n]);
     await lib.moveToTrash(id);
     expect((await lib.trash()).compositions.map((x) => x.versionCount)).toEqual([n]);
@@ -67,7 +66,7 @@ describe('Library (Dexie on fake-indexeddb)', () => {
     const a = await lib.create(score(), { title: 'Перше' });
     const b = await lib.create(score(), { title: 'Друге' }); // a fresh import: new score id, same music
     expect(b).toEqual({ id: a.id, title: 'Перше', existing: true, scanId: null, addedToScan: false });
-    expect(await lib.list()).toHaveLength(1);
+    expect((await lib.shelf()).files).toHaveLength(1);
 
     await lib.moveToTrash(a.id);
     const c = await lib.create(score());
@@ -145,17 +144,19 @@ describe('Library (Dexie on fake-indexeddb)', () => {
     await expect(lib.rename(id, ' ')).rejects.toThrow(/порожня/);
   });
 
-  it('trash: move, list, restore, purge with versions and pages', async () => {
+  it('trash: move, read, restore, purge with versions and pages', async () => {
     const a = await lib.create(score('voice-and-bandura'), { title: 'A', pages: [page('a.png')] });
     clock += MIN;
     const b = await lib.create(score('grace-and-tuplets'), { title: 'B' });
-    expect((await lib.list()).map((x) => x.title)).toEqual(['B', 'A']);
+    const shelf = await lib.shelf();
+    expect([shelf.scans.flatMap((e) => e.compositions).map((x) => x.title), shelf.files.map((x) => x.title)]).toEqual([['A'], ['B']]);
 
     clock += MIN;
     await lib.moveToTrash(a.id);
-    expect((await lib.list()).map((x) => x.title)).toEqual(['B']);
-    const trash = await lib.list('trash');
-    expect(trash.map((x) => [x.title, x.deletedAt, x.rev])).toEqual([['A', clock, 2]]);
+    const after = await lib.shelf();
+    expect([after.scans, after.files.map((x) => x.title)]).toEqual([[], ['B']]);
+    const trash = await lib.trash(); // the scan's last composition took the scan along (L6)
+    expect(trash.scans.flatMap((e) => e.compositions).map((x) => [x.title, x.deletedAt, x.rev])).toEqual([['A', clock, 2]]);
 
     await lib.restoreFromTrash(a.id);
     expect((await lib.get(a.id))!.deletedAt).toBeNull();
@@ -164,7 +165,7 @@ describe('Library (Dexie on fake-indexeddb)', () => {
     await lib.purge(b.id);
     expect(await lib.get(b.id)).toBeNull();
     expect(await lib.history(b.id)).toEqual([]);
-    expect(await lib.list('trash')).toEqual([]);
+    expect(await lib.trash()).toEqual({ scans: [], compositions: [] });
     expect(await lib.pages(a.id)).toHaveLength(1);
   });
 
@@ -209,7 +210,7 @@ describe('Library (Dexie on fake-indexeddb)', () => {
     const recording = { fileName: 'гра.wav', path: 'C:\\Записи\\гра.wav', sampleRate: 48000, duration: 56.1 };
     const { id } = await lib.create({ ...score(), source: 'recording' }, { recording });
     expect((await lib.get(id))?.recording).toEqual(recording);
-    expect((await lib.list())[0]).toMatchObject({ source: 'recording', recording });
+    expect((await lib.shelf()).recordings[0]).toMatchObject({ source: 'recording', recording });
     const other = await lib.create(score());
     expect((await lib.get(other.id))?.recording).toBeUndefined();
   });

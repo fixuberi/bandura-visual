@@ -46,3 +46,19 @@ button {
 input[type='range'] {
   accent-color: var(--bv-ink);
 }
+
+// Button variants shared by the pages: the main action of a row / card, and destructive actions.
+button.primary {
+  background: var(--bv-ink);
+  color: var(--bv-paper);
+  border-color: var(--bv-ink);
+
+  &:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--bv-ink) 85%, var(--bv-paper));
+  }
+}
+
+button.danger {
+  color: var(--bv-error);
+  border-color: var(--bv-error);
+}

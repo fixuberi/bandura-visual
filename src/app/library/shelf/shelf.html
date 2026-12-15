@@ -1,0 +1,29 @@
+@if (empty()) {
+  <p class="dim">Поки порожньо. Відкриті файли й скани зберігаються сюди самі.</p>
+} @else {
+  @let v = view();
+  <div class="groups">
+    <section aria-labelledby="shelf-scans">
+      <h2 id="shelf-scans">Скани ({{ v.scans.length }})</h2>
+      @for (s of v.scans; track s.id) {
+        <app-scan-card [scan]="s" (viewScan)="viewScan.emit($event)" (versions)="versions.emit($event)" />
+      }
+    </section>
+    @if (v.files; as files) {
+      <section aria-labelledby="shelf-files">
+        <h2 id="shelf-files">Файли ({{ files.length }})</h2>
+        @for (c of files; track c.id) {
+          <app-composition-row kind="file" [composition]="c" (versions)="versions.emit($event)" />
+        }
+      </section>
+    }
+    @if (v.recordings; as recordings) {
+      <section aria-labelledby="shelf-recordings">
+        <h2 id="shelf-recordings">Записи ({{ recordings.length }})</h2>
+        @for (c of recordings; track c.id) {
+          <app-composition-row kind="recording" [composition]="c" (versions)="versions.emit($event)" />
+        }
+      </section>
+    }
+  </div>
+}

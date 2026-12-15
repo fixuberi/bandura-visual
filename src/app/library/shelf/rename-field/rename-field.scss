@@ -1,0 +1,16 @@
+:host {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+input {
+  flex: 1;
+  min-width: 160px;
+  border: 1px solid color-mix(in srgb, var(--bv-ink) 40%, transparent);
+  background: color-mix(in srgb, var(--bv-ink) 4%, var(--bv-paper));
+  border-radius: 6px;
+  padding: 4px 10px;
+}

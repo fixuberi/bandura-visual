@@ -1,2 +1,38 @@
-<h1>Бібліотека</h1>
-<app-library-panel />
+<header class="head">
+  <h1>Бібліотека</h1>
+  <div class="toolbar">
+    <!-- «Відкрити ▾» (B1) goes first in this toolbar -->
+    <div class="seg" role="group" aria-label="Тип">
+      @for (f of filters; track f.value) {
+        <button type="button" [attr.aria-pressed]="filter() === f.value" [disabled]="showTrash()" (click)="filter.set(f.value)">
+          {{ f.label }}
+        </button>
+      }
+    </div>
+    <button type="button" class="trash-toggle" [attr.aria-pressed]="showTrash()" (click)="showTrash.set(!showTrash())">
+      Кошик ({{ lib.trashCount() }})
+    </button>
+  </div>
+</header>
+
+@if (session.error(); as error) {
+  <p class="error" role="alert">{{ error }}</p>
+}
+
+@if (session.piece(); as piece) {
+  <div class="now">
+    <span>
+      Зараз відкрито: <strong>{{ piece.name }}</strong>
+      @if (!piece.compositionId) {
+        <span class="dim">· демо (не зберігається)</span>
+      }
+    </span>
+    <button type="button" class="go" (click)="toComposition()">До «Композиції» →</button>
+  </div>
+}
+
+@if (showTrash()) {
+  <app-trash />
+} @else {
+  <app-shelf [filter]="filter()" />
+}

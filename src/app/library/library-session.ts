@@ -1,5 +1,5 @@
 import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
-import { openLibrary, type CompositionInfo, type Library, type RecordingRef, type ScanPage, type ScanPageInput, type ScanType, type SnapshotResult, type VersionInfo } from '../../core/library';
+import { openLibrary, type Library, type RecordingRef, type ScanPage, type ScanPageInput, type ScanType, type Shelf, type SnapshotResult, type Trash, type VersionInfo } from '../../core/library';
 import type { Score } from '../../core/score';
 import { PlayerSession } from '../session/player-session';
 import { Autosave } from './autosave';
@@ -12,6 +12,9 @@ export const LIBRARY = new InjectionToken<Library | null>('LIBRARY', {
 
 const LAST_KEY = 'bandura.lastComposition';
 
+const EMPTY_SHELF: Shelf = { scans: [], files: [], recordings: [] };
+const EMPTY_TRASH: Trash = { scans: [], compositions: [] };
+
 /**
  * «Бібліотека» in the app: what is saved and which entry is playing. Opened files and scans are loaded into the
  * player first (nothing waits for storage), then saved (core/library dedups same content) and the piece is marked
@@ -20,6 +23,8 @@ const LAST_KEY = 'bandura.lastComposition';
  * Edits (M3a, app/editing) arrive through `edited`: a library entry gets a 'before-edit' version and a debounced save
  * (autosave.ts); the demo and pieces not (yet) saved are edited in memory only. Pending edits are written before
  * opening another entry, restoring a version, «Зберегти версію» and when the page hides.
+ * What the «Бібліотека» page shows: `shelf` (scans with their compositions, files, recordings) and `trashed`, both
+ * re-read after every change. Composition ops take a composition id, scan ops (`…Scan`) a scan id.
  * Errors go to PlayerSession.error, like every other error of the toolbar.
  */
 @Injectable({ providedIn: 'root' })
@@ -28,8 +33,14 @@ export class LibrarySession {
   private readonly library = inject(LIBRARY);
 
   readonly available = !!this.library;
-  readonly items = signal<CompositionInfo[]>([]);
-  readonly trash = signal<CompositionInfo[]>([]);
+  private readonly shelfRead = signal<Shelf>(EMPTY_SHELF);
+  private readonly trashRead = signal<Trash>(EMPTY_TRASH);
+  /** The active library, grouped (core/library `shelf()`). */
+  readonly shelf = this.shelfRead.asReadonly();
+  /** The trash (core/library `trash()`). */
+  readonly trashed = this.trashRead.asReadonly();
+  /** Entries in the trash: scans (with what went along) + compositions trashed alone. */
+  readonly trashCount = computed(() => this.trashed().scans.length + this.trashed().compositions.length);
   readonly currentId = computed(() => this.session.piece()?.compositionId ?? null);
   private readonly autosave = this.library
     ? new Autosave(this.library, (what, e) => this.session.error.set(`Бібліотека: не вдалося ${what}: ${e instanceof Error ? e.message : String(e)}`))
@@ -53,9 +64,9 @@ export class LibrarySession {
   async refresh(): Promise<void> {
     if (!this.library) return;
     await this.guard('прочитати бібліотеку', async () => {
-      const [items, trash] = await Promise.all([this.library!.list('active'), this.library!.list('trash')]);
-      this.items.set(items);
-      this.trash.set(trash);
+      const [shelf, trashed] = await Promise.all([this.library!.shelf(), this.library!.trash()]);
+      this.shelfRead.set(shelf);
+      this.trashRead.set(trashed);
     });
   }
 
@@ -108,25 +119,39 @@ export class LibrarySession {
     });
   }
 
-  async moveToTrash(id: string): Promise<void> {
-    await this.guard('перемістити в кошик', async () => {
-      await this.library!.moveToTrash(id);
-      await this.refresh();
-    });
+  moveToTrash(id: string): Promise<void> {
+    return this.change('перемістити в кошик', () => this.library!.moveToTrash(id));
   }
 
-  async restoreFromTrash(id: string): Promise<void> {
-    await this.guard('відновити з кошика', async () => {
-      await this.library!.restoreFromTrash(id);
-      await this.refresh();
-    });
+  restoreFromTrash(id: string): Promise<void> {
+    return this.change('відновити з кошика', () => this.library!.restoreFromTrash(id));
   }
 
-  async purge(id: string): Promise<void> {
-    await this.guard('видалити назавжди', async () => {
-      await this.library!.purge(id);
-      await this.refresh();
-    });
+  purge(id: string): Promise<void> {
+    return this.change('видалити назавжди', () => this.library!.purge(id));
+  }
+
+  renameScan(scanId: string, title: string): Promise<void> {
+    return this.change('перейменувати скан', () => this.library!.renameScan(scanId, title));
+  }
+
+  /** «Зробити вправою» / «Зробити композицією». */
+  setScanType(scanId: string, type: ScanType): Promise<void> {
+    return this.change('змінити тип скану', () => this.library!.setScanType(scanId, type));
+  }
+
+  /** The scan with its active compositions. */
+  scanToTrash(scanId: string): Promise<void> {
+    return this.change('перемістити скан у кошик', () => this.library!.scanToTrash(scanId));
+  }
+
+  restoreScan(scanId: string): Promise<void> {
+    return this.change('відновити скан з кошика', () => this.library!.restoreScan(scanId));
+  }
+
+  /** The scan, its pages, all its compositions and their versions. */
+  purgeScan(scanId: string): Promise<void> {
+    return this.change('видалити скан назавжди', () => this.library!.purgeScan(scanId));
   }
 
   /** Stored scan pages of an entry (PNG Blobs, as Audiveris saw them); [] for files and without a library. */
@@ -159,6 +184,15 @@ export class LibrarySession {
         return this.library!.snapshot(id, 'manual');
       })) ?? null
     );
+  }
+
+  /** A change of the library, then the lists are read again. */
+  private async change(what: string, work: () => Promise<void>): Promise<void> {
+    if (!this.library) return;
+    await this.guard(what, async () => {
+      await work();
+      await this.refresh();
+    });
   }
 
   private async guard<T>(what: string, work: () => Promise<T>): Promise<T | undefined> {

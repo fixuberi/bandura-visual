@@ -25,7 +25,7 @@
  *   scanToTrash / restoreScan         the scan with its active compositions / with those that went with it
  *   purgeScan               scan, pages, all its compositions and their versions
  *   Any change of a scan's composition set bumps the scan's rev and updatedAt.
- *   shelf(), trash()        grouped reads for the library page (views/groups.ts); list(view) = flat, until BV-21
+ *   shelf(), trash()        grouped reads for the library page (views/groups.ts)
  *   get(id), history(id), pages(id)   reads; pages are the composition's scan's
  *   saveCalibration / latestCalibration / calibrations   string calibrations per instrument (F15), append-only;
  *                           the newest is the active one. Recordings keep only a reference to their audio file
@@ -101,8 +101,6 @@ export interface CreateOptions {
 }
 
 export interface Library {
-  /** Flat: active (newest change first) or the trash (newest deletion first). Goes with BV-21. */
-  list(view?: 'active' | 'trash'): Promise<CompositionInfo[]>;
   /** The active library grouped: scans with their compositions, files, recordings. */
   shelf(): Promise<Shelf>;
   /** Trashed scans with the compositions that went with them, and compositions trashed alone. */
@@ -254,18 +252,6 @@ export function openLibrary(opts: LibraryOptions = {}): Library {
   }
 
   return {
-    list(view = 'active') {
-      return read(async () => {
-        const [rows, scans, counts] = await Promise.all([db.compositions.toArray(), db.scans.toArray(), versionCounts()]);
-        const byId = new Map(scans.map((s) => [s.id, s]));
-        const trash = view === 'trash';
-        return rows
-          .filter((r) => (r.deletedAt !== null) === trash)
-          .sort((a, b) => (trash ? b.deletedAt! - a.deletedAt! : b.updatedAt - a.updatedAt))
-          .map((r) => compositionInfo(r, r.scanId ? byId.get(r.scanId) : undefined, counts.get(r.id) ?? 0));
-      });
-    },
-
     shelf() {
       return read(async () => shelfOf(await db.scans.toArray(), await db.compositions.toArray(), await versionCounts()));
     },

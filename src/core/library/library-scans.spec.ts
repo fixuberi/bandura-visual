@@ -79,7 +79,8 @@ describe('Library scans (Dexie on fake-indexeddb)', () => {
       const a = await lib.create(omr(1), { title: 'Скан', pages: P });
       expect(await lib.create(omr(1))).toEqual({ id: a.id, title: 'Скан', existing: true, scanId: a.scanId, addedToScan: false });
       expect(await lib.create(omr(1), { pages: [page('other.png', [8])] })).toEqual({ ...a, existing: true });
-      expect((await lib.list()).length).toBe(1);
+      const shelf = await lib.shelf();
+      expect([shelf.scans.flatMap((e) => e.compositions).length, shelf.files.length]).toEqual([1, 0]);
     });
 
     it('L5: same content without a scan + pages of a known scan → it moves under that scan', async () => {
@@ -187,7 +188,6 @@ describe('Library scans (Dexie on fake-indexeddb)', () => {
       expect(trash.scans.map(shape)).toEqual([['A', ['C', 'B']]]);
       expect(trash.scans[0].compositions.every((x) => x.deletedAt === clock)).toBe(true);
       expect(trash.compositions.map((x) => x.id)).toEqual([a.id]);
-      expect((await lib.list('trash')).length).toBe(3);
 
       await lib.restoreScan(scanId);
       expect((await lib.shelf()).scans.map(shape)).toEqual([['A', ['C', 'B']]]);
@@ -268,7 +268,7 @@ describe('Library scans (Dexie on fake-indexeddb)', () => {
       shelf = await lib.shelf();
       expect(shelf.scans.map((x) => x.title)).toEqual(['Скан', 'Скан 2']);
       expect(shelf.scans[0].rev).toBe(1); // a composition edit is not a scan change
-      expect((await lib.list()).map((c) => [c.title, c.scanId, c.pageCount])[0]).toEqual(['Скан', s.scanId, 2]);
+      expect(shelf.scans[0].compositions.map((c) => [c.title, c.scanId, c.pageCount])[0]).toEqual(['Скан', s.scanId, 2]);
     });
 
     it('renameScan / setScanType: rev+1 and updatedAt; same type is a no-op; errors', async () => {

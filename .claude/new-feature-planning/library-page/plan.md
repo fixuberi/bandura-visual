@@ -16,6 +16,12 @@ Story: [stories.md → BV-21](../v2-redesign-and-replan/stories.md) · Wireframe
 | B7 | «Версії (N)» | Needs a count: `CompositionInfo.versionCount` filled by `shelf()` / `trash()` (one read of `versions` by `compositionId`) | default |
 | B8 | Trash view | `trash()` as given: a trashed scan = a card with its compositions (titles only), «Відновити» / «Видалити назавжди» act on the whole scan; compositions trashed alone = rows | default |
 | B9 | Dialogs and menus | Native `<dialog>` (modal) and the `popover` attribute — no CDK. One shared confirm dialog and one «⋯» menu component, reused later by «Інструменти» (BV-34) | default |
+| B11 | Column counts | Count what the filter shows | default (chunk 2) — check at UI check |
+| B12 | Filter in the trash view | Disabled (it does not apply there) | default (chunk 2) |
+| B13 | Trash meta of a composition trashed alone | Its source: «MusicXML», «MIDI», «запис», «композиція зі скану» (new wording) | default (chunk 2) — check at UI check |
+| B14 | «Зараз відкрито» without a library id | «· демо (не зберігається)» (also when the library is unavailable) | default (chunk 2) |
+| B15 | «змінено» under a scan | Only when it differs from «розпізнано» at minute resolution | default (chunk 2) |
+| B16 | Library errors | Shown on the page (`session.error`), as on «Інструменти» | default (chunk 2) |
 | B10 | Colours | Only `--bv-*` tokens and `color-mix` of `--bv-ink` / `--bv-paper`, as the current panel does. A missing colour → ask, no new tokens | default |
 
 ## Design
@@ -38,12 +44,12 @@ Story: [stories.md → BV-21](../v2-redesign-and-replan/stories.md) · Wireframe
 
 ## Steps
 
-- [ ] Chunk 1 — core + IPC (code-writer, Sonnet) 🔄 running
+- [x] Chunk 1 — core + IPC (code-writer, Sonnet) ✅
   - `CompositionInfo.versionCount` in `shelf()` / `trash()` (and `get` if cheap), specs
   - `recordings:show-file`: type in `desktop-api.ts`, preload, `ipcMain.handle` in `main.ts` with validation (reuse the audio extensions of `audio:open`)
-- [ ] Chunk 2 — page: session, groups, filter, trash, menus, confirm (angular-specialist, Opus) ← next
+- [x] Chunk 2 — page: session, groups, filter, trash, menus, confirm (angular-specialist, Opus) ✅
   - `LibrarySession` on `shelf()` / `trash()` + scan ops; `ui/confirm`, `ui/menu`; page header, «Зараз відкрито», columns, scan card, rows, rename, trash; old panel removed; `list()` removed if unused; specs
-- [ ] Chunk 3 — dialogs + «Відкрити ▾» (angular-specialist, Sonnet)
+- [ ] Chunk 3 — dialogs + «Відкрити ▾» (angular-specialist, Sonnet) 🔄 running
   - versions dialog, scan pages dialog, «Відкрити ▾» (B1), «Показати файл» (B4); specs
 - [ ] Review: tests, build, electron tsc; smoke (`BANDURA_SMOKE=1`) still passes
 - [ ] You: UI check
@@ -55,3 +61,4 @@ Story: [stories.md → BV-21](../v2-redesign-and-replan/stories.md) · Wireframe
 |---|---|
 | 2026-12-15 | B1–B4 answered; plan |
 | 2026-12-15 | Chunk 1: `versionCount` in every read, `recordings:show-file` (validated in electron/audio-files.ts); 347 tests |
+| 2026-12-15 | Chunk 2: page, `ui/confirm`, `ui/menu`, shelf / trash folders, old panel and `Library.list()` removed; B11–B16; 361 tests, bundle 581.5 kB |

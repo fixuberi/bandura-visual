@@ -1,0 +1,11 @@
+<input
+  #field
+  type="text"
+  maxlength="200"
+  aria-label="Нова назва"
+  [value]="value()"
+  (keydown.enter)="submit(field.value)"
+  (keydown.escape)="escape($event)"
+/>
+<button type="button" (click)="submit(field.value)">Зберегти</button>
+<button type="button" (click)="cancelled.emit()">Скасувати</button>

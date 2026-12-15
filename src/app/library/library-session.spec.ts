@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
+import { provideRouter } from '@angular/router';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { openLibrary, type Library } from '../../core/library';
 import { fixture } from '../../core/fixtures/load';
@@ -9,10 +9,9 @@ import { PlayerSession } from '../session/player-session';
 import { SilentTransport } from '../transport/silent-transport';
 import { TRANSPORT } from '../transport/transport.token';
 import { LIBRARY, LibrarySession } from './library-session';
-import { LibraryPanel } from './panel/library-panel';
-import { formatDate, pagesLabel } from './panel/wording';
 
 const xmlFile = (name = 'Пісня.musicxml', file = 'voice-and-bandura') => new File([fixture(`musicxml/${file}.musicxml`)], name);
+const page = (fileName: string, bytes: number[]) => ({ fileName, png: new Uint8Array(bytes), width: 100, height: 200, scale: 1 });
 
 describe('LibrarySession', () => {
   let library: Library;
@@ -41,12 +40,12 @@ describe('LibrarySession', () => {
     const id = lib.currentId()!;
     expect(id).toBeTruthy();
     expect(session.piece()?.name).toBe('Пісня');
-    expect(lib.items().map((c) => [c.title, c.source])).toEqual([['Пісня', 'musicxml']]);
+    expect(lib.shelf().files.map((c) => [c.title, c.source])).toEqual([['Пісня', 'musicxml']]);
     expect(localStorage.getItem('bandura.lastComposition')).toBe(id);
 
     await lib.openFile(xmlFile('копія.musicxml'));
     expect(lib.currentId()).toBe(id);
-    expect(lib.items()).toHaveLength(1);
+    expect(lib.shelf().files).toHaveLength(1);
     expect(session.piece()?.name).toBe('Пісня'); // the stored title wins
   });
 
@@ -54,7 +53,7 @@ describe('LibrarySession', () => {
     setup();
     session.load('Демо', importMusicXml(fixture('musicxml/no-time-signature.musicxml')));
     expect(lib.currentId()).toBeNull();
-    expect(await library.list()).toEqual([]);
+    expect(await library.shelf()).toEqual({ scans: [], files: [], recordings: [] });
   });
 
   it('reopens the last composition on start; trashed or unknown → demo', async () => {
@@ -71,7 +70,8 @@ describe('LibrarySession', () => {
     await lib.moveToTrash(id);
     await lib.reopenLast();
     expect(demo).toHaveBeenCalledTimes(1);
-    expect(lib.trash().map((c) => c.id)).toEqual([id]);
+    expect(lib.trashed().compositions.map((c) => c.id)).toEqual([id]);
+    expect(lib.trashCount()).toBe(1);
 
     localStorage.setItem('bandura.lastComposition', 'gone');
     await lib.reopenLast();
@@ -83,7 +83,7 @@ describe('LibrarySession', () => {
     await lib.openFile(xmlFile());
     await lib.rename(lib.currentId()!, ' Нова ');
     expect(session.piece()?.name).toBe('Нова');
-    expect(lib.items()[0].title).toBe('Нова');
+    expect(lib.shelf().files[0].title).toBe('Нова');
   });
 
   it('saveVersion and restoreVersion (the playing piece reloads)', async () => {
@@ -134,67 +134,44 @@ describe('LibrarySession', () => {
     expect(session.error()).toBeNull();
   });
 
-  it('panel lists compositions, moves one to the trash and deletes it forever', async () => {
+  it('scan ops: rename, type, to the trash with its compositions, restore, delete forever; the lists follow', async () => {
+    setup();
+    const score = importMusicXml(fixture('musicxml/voice-and-bandura.musicxml'));
+    await lib.keep({ ...score, source: 'omr' }, 'Скан', { pages: [page('p1.png', [1, 2])] });
+    const [entry] = lib.shelf().scans;
+    expect([entry.title, entry.type, entry.compositions.map((c) => c.title)]).toEqual(['Скан', 'composition', ['Скан']]);
+
+    await lib.renameScan(entry.id, ' Етюди ');
+    await lib.setScanType(entry.id, 'exercise');
+    expect(lib.shelf().scans.map((x) => [x.title, x.type])).toEqual([['Етюди', 'exercise']]);
+
+    await lib.scanToTrash(entry.id);
+    expect(lib.shelf().scans).toEqual([]);
+    expect(lib.trashed().scans.map((x) => [x.title, x.compositions.length])).toEqual([['Етюди', 1]]);
+    expect(lib.trashCount()).toBe(1);
+
+    await lib.restoreScan(entry.id);
+    expect(lib.shelf().scans.map((x) => x.compositions.length)).toEqual([1]);
+    expect(lib.trashCount()).toBe(0);
+
+    await lib.scanToTrash(entry.id);
+    await lib.purgeScan(entry.id);
+    expect(lib.trashed()).toEqual({ scans: [], compositions: [] });
+    expect(await library.get(entry.compositions[0].id)).toBeNull();
+    expect(session.error()).toBeNull();
+  });
+
+  it('a failing operation ends in PlayerSession.error, the lists stay as they were', async () => {
     setup();
     await lib.openFile(xmlFile());
-    const f = TestBed.createComponent(LibraryPanel);
-    const el = f.nativeElement as HTMLElement;
-    const click = async (text: string) => {
-      const b = [...el.querySelectorAll('button')].find((x) => x.textContent?.trim().startsWith(text));
-      if (!b) throw new Error(`no button «${text}»`);
-      b.click();
-      await f.whenStable();
-      await new Promise((r) => setTimeout(r, 30)); // IndexedDB round trips
-      await f.whenStable();
-    };
-    await f.whenStable();
-    expect(el.querySelector('.list .title')?.textContent).toBe('Пісня');
-    expect(el.querySelector('.meta')?.textContent).toContain('MusicXML');
-    expect(el.querySelector('.current')?.textContent).toContain('Пісня');
+    const before = lib.shelf();
+    await lib.renameScan('missing', 'Х');
+    expect(session.error()).toMatch(/^Бібліотека: не вдалося перейменувати скан: скан не знайдено/);
+    expect(lib.shelf()).toBe(before);
 
-    await click('Версії');
-    expect(el.querySelectorAll('.versions li')).toHaveLength(1);
-    expect(el.querySelector('.versions')?.textContent).toContain('перша версія');
-
-    await click('У кошик');
-    expect(el.querySelector('.list .title')).toBeNull();
-    await click('Кошик');
-    expect(el.querySelector('.list .title')?.textContent).toBe('Пісня');
-    await click('Видалити назавжди');
-    await click('Так');
-    expect(lib.trash()).toEqual([]);
-    expect(await library.list('trash')).toEqual([]);
-  });
-
-  it('opening from the list navigates to /composition', async () => {
-    setup();
-    await lib.openFile(xmlFile());
-    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-    const f = TestBed.createComponent(LibraryPanel);
-    await f.whenStable();
-    await new Promise((r) => setTimeout(r, 30));
-    await f.whenStable();
-    const open = [...(f.nativeElement as HTMLElement).querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Відкрити');
-    open!.click();
-    await new Promise((r) => setTimeout(r, 30));
-    expect(navigate).toHaveBeenCalledWith(['/composition']);
-  });
-});
-
-describe('library wording', () => {
-  it('agrees «сторінка» with the number', () => {
-    expect([1, 2, 5, 11, 21, 22, 14].map(pagesLabel)).toEqual([
-      '1 сторінка',
-      '2 сторінки',
-      '5 сторінок',
-      '11 сторінок',
-      '21 сторінка',
-      '22 сторінки',
-      '14 сторінок',
-    ]);
-  });
-
-  it('formats dates as dd.mm.yyyy hh:mm in local time', () => {
-    expect(formatDate(new Date(2026, 10, 2, 9, 5).getTime())).toBe('02.11.2026 09:05');
+    vi.spyOn(library, 'shelf').mockRejectedValueOnce(new Error('диск'));
+    await lib.refresh();
+    expect(session.error()).toBe('Бібліотека: не вдалося прочитати бібліотеку: диск');
+    expect(lib.shelf()).toBe(before);
   });
 });
