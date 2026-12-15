@@ -53,6 +53,8 @@ export interface BanduraDesktopApi {
   saveRecording(fileName: string, wav: ArrayBuffer): Promise<{ path: string }>;
   /** Opens that folder in the system file manager. */
   showRecordingsFolder(): Promise<void>;
+  /** Reveals one audio file (absolute path of an existing wav/flac/mp3/ogg/m4a) in the system file manager. false = refused or missing. */
+  showRecordingFile(path: string): Promise<boolean>;
   /**
    * Dialog «open an audio file» (WAV, FLAC, MP3, OGG, M4A; starts in the recordings folder) → its bytes and path.
    * null = closed. `purpose` only changes the dialog title.

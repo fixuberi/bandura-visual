@@ -38,10 +38,10 @@ Story: [stories.md → BV-21](../v2-redesign-and-replan/stories.md) · Wireframe
 
 ## Steps
 
-- [ ] Chunk 1 — core + IPC (code-writer, Sonnet) ← next
+- [ ] Chunk 1 — core + IPC (code-writer, Sonnet) 🔄 running
   - `CompositionInfo.versionCount` in `shelf()` / `trash()` (and `get` if cheap), specs
   - `recordings:show-file`: type in `desktop-api.ts`, preload, `ipcMain.handle` in `main.ts` with validation (reuse the audio extensions of `audio:open`)
-- [ ] Chunk 2 — page: session, groups, filter, trash, menus, confirm (angular-specialist, Opus)
+- [ ] Chunk 2 — page: session, groups, filter, trash, menus, confirm (angular-specialist, Opus) ← next
   - `LibrarySession` on `shelf()` / `trash()` + scan ops; `ui/confirm`, `ui/menu`; page header, «Зараз відкрито», columns, scan card, rows, rename, trash; old panel removed; `list()` removed if unused; specs
 - [ ] Chunk 3 — dialogs + «Відкрити ▾» (angular-specialist, Sonnet)
   - versions dialog, scan pages dialog, «Відкрити ▾» (B1), «Показати файл» (B4); specs
@@ -54,3 +54,4 @@ Story: [stories.md → BV-21](../v2-redesign-and-replan/stories.md) · Wireframe
 | Date | Event |
 |---|---|
 | 2026-12-15 | B1–B4 answered; plan |
+| 2026-12-15 | Chunk 1: `versionCount` in every read, `recordings:show-file` (validated in electron/audio-files.ts); 347 tests |

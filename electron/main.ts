@@ -16,7 +16,8 @@
  *    because the playback AudioWorklet is loaded from a Blob URL.
  *  - Microphone (F15): only `media` permission, audio only, only for the app/dev origin (installPermissions());
  *    everything else is denied. The capture AudioWorklet is a Blob URL too (script-src/worker-src blob:).
- *    Recordings are saved through ipc `recordings:save` / `recordings:show-folder` (electron/recordings.ts).
+ *    Recordings are saved through ipc `recordings:save` / `recordings:show-folder` (electron/recordings.ts)
+ *    and `recordings:show-file` (reveal one audio file in Explorer; validated in electron/audio-files.ts).
  *  - Recording → notes (F15, MR.3): ipc `audio:open` = dialog for one audio file → bytes + path (electron/audio-files.ts);
  *    calibration and transcription run in the renderer (a Web Worker from the app bundle: worker-src 'self').
  *  - Scan recognition (M1.5): ipc `recognize:scan` / `recognize:cancel`, event `recognize:progress`
@@ -45,7 +46,7 @@ import { app, BrowserWindow, ipcMain, Menu, net, protocol, session, shell } from
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { openAudioFile, smokeAudioPaths } from './audio-files';
+import { openAudioFile, showRecordingFile, smokeAudioPaths } from './audio-files';
 import { cancelRecognize, pickScanFiles, recognizeFiles, smokeScanPaths } from './recognition';
 import { saveRecording, showRecordingsFolder } from './recordings';
 
@@ -141,6 +142,10 @@ function installIpc(): void {
   ipcMain.handle('recordings:show-folder', (e) => {
     trusted(e);
     return showRecordingsFolder();
+  });
+  ipcMain.handle('recordings:show-file', (e, file: unknown) => {
+    trusted(e);
+    return showRecordingFile(file);
   });
   ipcMain.handle('audio:open', (e, purpose: unknown) => {
     trusted(e);

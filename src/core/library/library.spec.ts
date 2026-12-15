@@ -37,6 +37,25 @@ describe('Library (Dexie on fake-indexeddb)', () => {
     expect((await lib.list()).map((x) => x.id)).toEqual([id]);
   });
 
+  it('versionCount follows create, snapshot and restoreVersion; shelf() and trash() carry it', async () => {
+    const { id } = await lib.create(score(), { title: 'Пісня' });
+    expect((await lib.get(id))!.versionCount).toBe(1);
+    clock += MIN;
+    await lib.save(id, edited(score()));
+    await lib.snapshot(id);
+    expect((await lib.get(id))!.versionCount).toBe(2);
+    expect((await lib.snapshot(id)).created).toBe(false); // same content: no new version
+    const first = (await lib.history(id)).find((v) => v.reason === 'create')!;
+    const restored = await lib.restoreVersion(id, first.id); // writes 'before-restore' only if the content differs from the newest version
+    const n = (await lib.history(id)).length;
+    expect(n).toBe(2);
+    expect(restored.versionCount).toBe(n);
+    expect((await lib.list()).map((x) => x.versionCount)).toEqual([n]);
+    expect((await lib.shelf()).files.map((x) => x.versionCount)).toEqual([n]);
+    await lib.moveToTrash(id);
+    expect((await lib.trash()).compositions.map((x) => x.versionCount)).toEqual([n]);
+  });
+
   it('persists across reopening the database', async () => {
     const { id } = await lib.create(score());
     lib.close();

@@ -37,6 +37,8 @@ export interface CompositionInfo {
   readonly scanId: string | null;
   /** Pages of its scan (0 without a scan or for a scan without stored pages). */
   readonly pageCount: number;
+  /** Stored versions of the composition (history size). */
+  readonly versionCount: number;
   /** The audio file a transcribed recording came from (F15); the audio itself is not stored (MR.4 reads it from disk). */
   readonly recording?: RecordingRef;
 }
