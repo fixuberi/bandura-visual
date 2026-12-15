@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8" />
+<title>Композиція — варіант A (каркас)</title>
+<link rel="stylesheet" href="wireframe.css" />
+<script src="wireframe.js" defer></script>
+<style>
+  .app {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) auto 400px auto;
+    height: 100vh;
+  }
+
+  /* ---- left panel: nav + labelled groups */
+  .panel {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 12px 14px;
+    border-right: 1px solid var(--line-strong);
+    background: var(--shade);
+    overflow: auto;
+  }
+
+  .group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+
+  .group > h2 {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    opacity: 0.65;
+  }
+
+  .piece h1 {
+    font-size: 18px;
+  }
+
+  .piece .dim {
+    font-size: 12px;
+  }
+
+  .wide {
+    width: 100%;
+  }
+
+  .play {
+    height: 52px;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .seek {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 10px;
+    align-items: stretch;
+  }
+
+  .seek input {
+    writing-mode: vertical-lr;
+    height: 300px;
+    width: 28px;
+  }
+
+  .seek .marks {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-size: 12px;
+  }
+
+  .edit-tools {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  body:not(.editing) .edit-tools {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+  }
+
+  /* ---- stage: the bandura at full height, chords + legend in the free space next to it */
+  .stage {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    min-height: 0;
+    padding: 16px 24px 8px;
+  }
+
+  .bandura {
+    height: 100%;
+    width: auto;
+  }
+
+  .side {
+    width: 320px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    overflow: auto;
+  }
+
+  /* ---- «Звук» row above the piano-roll */
+  .sound {
+    grid-column: 2;
+    grid-row: 2;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding: 8px 14px;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .sound h2 {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    opacity: 0.65;
+  }
+
+  .roll {
+    grid-column: 2;
+    grid-row: 3;
+  }
+
+  .hint {
+    grid-column: 2;
+    grid-row: 4;
+  }
+
+  body.editing .hint.view,
+  body:not(.editing) .hint.edit {
+    display: none;
+  }
+
+  .scan {
+    grid-column: 3;
+    grid-row: 1 / -1;
+    width: 680px;
+  }
+
+  .icon.fill {
+    fill: currentColor;
+    stroke: none;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ================= left panel ================= -->
+  <aside class="panel">
+    <nav class="nav" aria-label="Сторінки">
+      <a href="library.html" title="Бібліотека"><svg class="icon"><use href="#i-lib" /></svg></a>
+      <a href="composition-a.html" title="Композиція" aria-current="page"><svg class="icon"><use href="#i-comp" /></svg></a>
+      <a href="instruments.html" title="Інструменти"><svg class="icon"><use href="#i-inst" /></svg></a>
+    </nav>
+
+    <div class="piece">
+      <h1>Про Супруна</h1>
+      <span class="dim">скан · 7 сторінок · грає на «Моя бандура»</span>
+    </div>
+
+    <div class="menu">
+      <button class="wide" data-menu>Відкрити ▾</button>
+      <div class="pop down">
+        <button class="item">Скан…</button>
+        <button class="item">Файл… <span class="dim">MusicXML, MIDI</span></button>
+        <button class="item">Запис… <span class="dim">WAV</span></button>
+        <hr />
+        <button class="item">З бібліотеки…</button>
+        <button class="item">Демо</button>
+      </div>
+    </div>
+    <p class="wf-note">Кожен пункт відкриває один діалог «Відкрити» (BV-12) на потрібній вкладці.</p>
+
+    <section class="group" aria-label="Відтворення">
+      <h2>Відтворення</h2>
+      <button class="play primary"><svg class="icon fill"><use href="#i-play" /></svg> Грати</button>
+      <div class="num">0:42.3 / 2:15.0</div>
+      <div class="seek">
+        <input type="range" min="0" max="135" value="42" aria-label="Позиція" />
+        <div class="marks num dim"><span>0:00</span><span>1:07</span><span>2:15</span></div>
+      </div>
+      <div class="row">
+        <label><input type="checkbox" checked /> Цикл</label>
+        <span class="dim num">0:04–0:10</span>
+        <button>Скинути</button>
+      </div>
+      <p class="wf-note">Вертикальний seek: верх — початок, низ — кінець.</p>
+    </section>
+
+    <section class="group" aria-label="Вигляд">
+      <div class="menu">
+        <button class="wide" data-menu>Вигляд ▾</button>
+        <div class="pop down">
+          <div class="stack">
+            <label><input type="checkbox" checked /> Назви струн</label>
+            <label><input type="checkbox" data-toggle="scan-open" /> Панель «Скан»</label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="group" aria-label="Редагування">
+      <h2>Редагування</h2>
+      <label><input type="checkbox" data-toggle="editing" /> Редагувати</label>
+      <div class="edit-tools">
+        <label>Сітка <select><option>1/16</option></select></label>
+        <span class="dim">виділено: 2</span>
+        <div class="row">Зсунути далі <button>←</button><button>→</button></div>
+        <button>Вирівняти з іншим станом</button>
+        <div class="row">
+          <label>опора <select><option>авто</option></select></label>
+          <button>усі системи</button>
+        </div>
+      </div>
+      <div class="row"><button>Скасувати</button><button>Повторити</button></div>
+    </section>
+
+    <section class="group" aria-label="Запис">
+      <h2>Запис</h2>
+      <label>Мікрофон <select><option>Типовий пристрій</option></select></label>
+      <button class="wide">● Записати</button>
+      <input type="text" placeholder="запис РРРР-ММ-ДД ГГ-хх-сс" aria-label="Назва" />
+      <button class="wide" disabled>Розпізнати</button>
+      <p class="wf-note">«Калібрувати за цим записом» переходить на сторінку «Інструменти».</p>
+    </section>
+  </aside>
+
+  <!-- ================= stage ================= -->
+  <main class="stage">
+    <img class="bandura" src="bandura.svg" alt="Бандура" />
+    <div class="side">
+      <section class="chords">
+        <h2>Акорди</h2>
+        <ol>
+          <li><b>1</b> ре мінор<div class="strings"><span>Ре<sub>1</sub></span><span>ре<sub>4</sub></span><span>ля<sub>6</sub></span><span>фа<sub>9</sub></span><span>ля<sub>11</sub></span></div></li>
+          <li><b>2</b> соль мінор<div class="strings"><span>Соль<sub>2</sub></span><span>соль<sub>5</sub></span><span>ре<sub>7</sub></span><span>соль<sub>10</sub></span><span>сі♭<sub>12</sub></span></div></li>
+          <li><b>3</b> ля мінор<div class="strings"><span>Ля<sub>3</sub></span><span>ля<sub>6</sub></span><span>мі<sub>8</sub></span><span>ля<sub>11</sub></span><span>до<sub>13</sub></span></div></li>
+          <li><b>4</b> ре мінор, від 4-го баса<div class="strings"><span>ре<sub>4</sub></span><span>ре<sub>7</sub></span><span>фа<sub>9</sub></span><span>ля<sub>11</sub></span><span>ре<sub>14</sub></span></div></li>
+        </ol>
+      </section>
+      <section class="missing">
+        <h2>2 ноти поза строєм</h2>
+        <ul>
+          <li><button><span class="num">0:12.4</span> <b>до♯4</b></button></li>
+          <li><button><span class="num">1:48.0</span> <b>мі♭5</b></button></li>
+        </ul>
+      </section>
+      <ul class="legend" aria-label="Позначення">
+        <li><i style="background: var(--bv-now)"></i>зараз</li>
+        <li><i style="background: var(--bv-next)"></i>наступна</li>
+        <li><i style="background: var(--bv-missing)"></i>поза строєм</li>
+        <li><i style="background: var(--bv-loop)"></i>цикл</li>
+      </ul>
+      <p class="wf-note">Бандура — на всю висоту сцени. «Акорди», «поза строєм» і позначення — у вільному місці праворуч від малюнка (W4).</p>
+    </div>
+  </main>
+
+  <!-- ================= «Звук» ================= -->
+  <section class="sound" aria-label="Звук">
+    <h2>Звук</h2>
+    <label>Темп <input type="range" min="25" max="150" value="100" /> <output class="num">100 %</output></label>
+    <label><input type="checkbox" /> Метроном</label>
+    <label><input type="checkbox" checked /> Голос</label>
+    <label>Гучність голосу <input type="range" min="0" max="150" value="100" /> <output class="num">100 %</output></label>
+    <div class="menu">
+      <button data-menu title="Ще">▾</button>
+      <div class="pop down">
+        <div class="stack">
+          <label title="Зсуває підсвітку відносно звуку; для Bluetooth-навушників зазвичай +150…+250 мс">Затримка звуку <input type="range" min="-300" max="300" value="0" /> <output class="num">0 мс</output></label>
+        </div>
+      </div>
+    </div>
+    <span class="wf-note">Варіант A: «Звук» — рядок над стрічкою.</span>
+  </section>
+
+  <div class="roll" data-roll></div>
+  <p class="hint view">Клік — перейти до місця · протягнути — виділити фрагмент для циклу · коліщатко — масштаб</p>
+  <p class="hint edit">Клік — виділити ноту (Ctrl/Shift — додати) · тягнути ноту — зсунути · правий край — тривалість · подвійний клік — нова нота · Delete — видалити · G — форшлаг · [ / ] — зсунути далі · A — вирівняти · Esc — зняти виділення</p>
+
+  <!-- ================= «Скан» (W3) ================= -->
+  <aside class="scan" aria-label="Скан">
+    <header class="bar">
+      <strong>Скан</strong>
+      <button>−</button><button>По ширині</button><button>+</button>
+      <label><input type="checkbox" checked /> За грою</label>
+      <button class="close" data-toggle="scan-open" title="Закрити панель">×</button>
+    </header>
+    <div class="pages">
+      <div class="page"><span class="box" style="left: 38%; top: 9%"></span><span class="box" style="left: 41%; top: 15%"></span></div>
+      <div class="page"></div>
+    </div>
+  </aside>
+</div>
+
+<nav class="wf-switch">
+  <a href="index.html">Огляд</a>
+  <a href="composition-a.html" aria-current="page">Композиція A</a>
+  <a href="composition-b.html">Композиція B</a>
+  <a href="library.html">Бібліотека</a>
+  <a href="instruments.html">Інструменти</a>
+  <a href="#" data-toggle="show-notes" onclick="event.preventDefault()">Нотатки</a>
+</nav>
+</body>
+</html>

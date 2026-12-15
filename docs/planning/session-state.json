@@ -1,18 +1,17 @@
 {
   "schemaVersion": "1.0.0",
   "session": {
-    "id": "session-2026-12-14-2133",
-    "startedAt": "2026-12-14T21:33:45+02:00",
-    "lastActivity": "2026-12-14T22:08:30+02:00",
-    "status": "ended",
-    "focus": "refactoring",
-    "endedAt": "2026-12-14T22:08:30+02:00"
+    "id": "session-2026-12-15-0914",
+    "startedAt": "2026-12-15T09:14:27+02:00",
+    "lastActivity": "2026-12-15T08:07:42.241Z",
+    "status": "active",
+    "focus": "general"
   },
   "work": {
     "currentTask": {
-      "title": "Page wireframes",
-      "issueId": "BV-4",
-      "storyRef": "BV-10"
+      "title": "Routing: «Бібліотека», «Композиція», «Інструменти»",
+      "issueId": "BV-5",
+      "storyRef": "BV-11"
     },
     "inProgress": [],
     "completed": [
@@ -37,6 +36,11 @@
         "commits": [
           "97cfc3b"
         ]
+      },
+      {
+        "title": "Page wireframes",
+        "issueId": "BV-4",
+        "storyRef": "BV-10"
       }
     ],
     "blocked": [
@@ -50,8 +54,8 @@
   "git": {
     "branch": "main",
     "uncommittedAtStart": 0,
-    "commitsThisSession": 4,
-    "lastCommit": "cf51aff"
+    "commitsThisSession": 0,
+    "lastCommit": "5c07413"
   },
   "blockers": [],
   "decisions": [
@@ -69,6 +73,11 @@
       "description": "Chunks ordered readers → model so each is green",
       "rationale": "plan check found the core-first chunk could not build",
       "relatedTask": "BV-2"
+    },
+    {
+      "description": "D38: wireframes — «Композиція» variant B (icon rail); W6 «вправи» = scans only; W7 tuner ink only; W8 nav-only rail on library/instruments",
+      "rationale": "user choice 2026-12-15",
+      "relatedTask": "BV-4"
     }
   ],
   "notes": [

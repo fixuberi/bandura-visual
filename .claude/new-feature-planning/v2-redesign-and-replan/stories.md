@@ -55,13 +55,13 @@ Other refactoring stories are added by the refactoring-sessions workflow.
 ## E2 Pages and redesign (D24, D29, D30)
 
 ### BV-10 (Linear BV-4) Page wireframes
-- **Status:** ⬜ · **Priority:** High · **Estimate:** 2 · **Assignee:** agent:opus + owner:me · **Depends on:** —
-- **What:** HTML wireframes: «Композиція» (Composition) — 2 variants; «Бібліотека» (Library) and «Інструменти» (Instruments) — one each. Colors — only from `colors.scss`.
+- **Status:** ✅ · **Priority:** High · **Estimate:** 2 · **Assignee:** agent:opus + owner:me · **Depends on:** —
+- **What:** HTML wireframes ([page-wireframes/plan.md](../page-wireframes/plan.md)): «Композиція» (Composition) — 2 variants; «Бібліотека» (Library) and «Інструменти» (Instruments) — one each. Colors — only from `colors.scss`.
 - **Done when:**
-  - [ ] «Композиція»: vertical panel on the left (buttons, seek, ▶ / ⏸), groups per D29, the bandura at full height, the «Акорди» (Chords) cheat sheet next to the drawing, «Звук» (Sound) next to the horizontal piano-roll
-  - [ ] «Бібліотека»: groups «Скани» (Scans) with compositions, «Файли» (Files), «Записи» (Recordings); filter «композиції / вправи» (compositions / exercises); versions under the composition
-  - [ ] «Інструменти»: list of banduras, strings, calibration history, tuner
-  - [ ] You: chose a variant, edits made
+  - [x] «Композиція»: vertical panel on the left (buttons, seek, ▶ / ⏸), groups per D29, the bandura at full height, the «Акорди» (Chords) cheat sheet next to the drawing, «Звук» (Sound) next to the horizontal piano-roll
+  - [x] «Бібліотека»: groups «Скани» (Scans) with compositions, «Файли» (Files), «Записи» (Recordings); filter «композиції / вправи» (compositions / exercises); versions under the composition
+  - [x] «Інструменти»: list of banduras, strings, calibration history, tuner
+  - [x] You: chose a variant, edits made (variant B, D38)
 
 ### BV-11 (Linear BV-5) Routing: «Бібліотека», «Композиція», «Інструменти»
 - **Status:** ⬜ · **Priority:** High · **Estimate:** 2 · **Assignee:** agent:sonnet · **Depends on:** BV-10
@@ -83,12 +83,12 @@ Other refactoring stories are added by the refactoring-sessions workflow.
 
 ### BV-13 (Linear BV-7) Redesign of the «Композиція» page
 - **Status:** ⬜ · **Priority:** High · **Estimate:** 5 · **Assignee:** agent:opus · **Depends on:** BV-10, BV-11, BV-02
-- **What:** layout per the chosen wireframe.
+- **What:** layout per the chosen wireframe: [composition-b.html](../page-wireframes/wireframes/composition-b.html) (D38). Dashed annotation blocks in the wireframes are notes, not UI — do not build them.
 - **Done when:**
   - [ ] Vertical panel on the left: «Відкрити ▾» (Open ▾), «Відтворення» (Playback) (▶ / ⏸, vertical seek, loop), «Вигляд ▾» (View ▾) (string labels, the «Скан» panel), «Редагування» (Editing), «Запис» (Recording) (microphone, ●, «Розпізнати» (Recognize))
   - [ ] The bandura takes the whole available height
   - [ ] The «Акорди» cheat sheet — in free space next to the drawing
-  - [ ] «Звук» next to the piano-roll: tempo, metronome, «Голос» (Voice) + volume; sound latency — in ▾
+  - [ ] «Звук» — one row above the piano-roll, the roll keeps the full width (D38): tempo, metronome, «Голос» (Voice) + volume, sound latency — all on that row, no ▾
   - [ ] Piano-roll horizontal, under the bandura
   - [ ] You: UI check
 
@@ -112,11 +112,12 @@ Other refactoring stories are added by the refactoring-sessions workflow.
 
 ### BV-21 (Linear BV-10) The «Бібліотека» page
 - **Status:** ⬜ · **Priority:** High · **Estimate:** 5 · **Assignee:** agent:opus · **Depends on:** BV-10, BV-11, BV-20
-- **What:** a separate page instead of the «Бібліотека» dialog.
+- **What:** a separate page instead of the «Бібліотека» dialog, per [library.html](../page-wireframes/wireframes/library.html) (D38). Dashed annotation blocks in the wireframes are notes, not UI — do not build them.
 - **Done when:**
   - [ ] Groups «Скани» (with compositions under each), «Файли», «Записи»; filter «усі / композиції / вправи» (all / compositions / exercises)
-  - [ ] Open, rename, to trash, restore, delete forever
-  - [ ] Versions expand under the composition: «Відновити» (Restore), «Зберегти версію» (Save version)
+  - [ ] Open, rename, to trash, restore, delete forever; on a row only «Відкрити» and «Версії (N)» are visible, the rest is in a «⋯» menu; «У кошик» and «Видалити назавжди» ask in a confirm dialog (D38)
+  - [ ] A scan card has no thumbnail; «Переглянути скан» (View scan) opens its pages in a dialog (D38)
+  - [ ] Versions: the row's «Версії (N)» button opens a dialog with «Зберегти версію» (Save version) and the list with «Відновити» (Restore) (D38)
   - [ ] The old «Бібліотека» dialog is removed
   - [ ] You: UI check
 
@@ -160,9 +161,9 @@ Other refactoring stories are added by the refactoring-sessions workflow.
 
 ### BV-34 (Linear BV-15) The «Інструменти» page
 - **Status:** ⬜ · **Priority:** High · **Estimate:** 3 · **Assignee:** agent:sonnet · **Depends on:** BV-10, BV-11, BV-30
-- **What:** the list of banduras and the calibration history; the «Калібрування» dialog moves here.
+- **What:** the list of banduras and the calibration history; the «Калібрування» dialog moves here. Per [instruments.html](../page-wireframes/wireframes/instruments.html) (D38). Dashed annotation blocks in the wireframes are notes, not UI — do not build them.
 - **Done when:**
-  - [ ] Banduras: make active, rename, delete, recalibrate
+  - [ ] Banduras as horizontal tabs; make active, rename, delete, recalibrate in the tab's «⋯» menu; delete asks in a confirm dialog (D38)
   - [ ] Strings of the active one: note, Hz, deviation in cents
   - [ ] Calibration history: date, notes, Hz; «Зробити поточним» (Make current) for an earlier one
   - [ ] You: UI check

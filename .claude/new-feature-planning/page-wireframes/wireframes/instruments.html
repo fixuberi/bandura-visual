@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8" />
+<title>Інструменти (каркас)</title>
+<link rel="stylesheet" href="wireframe.css" />
+<script src="wireframe.js" defer></script>
+<style>
+  .cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 560px;
+    gap: 32px;
+    align-items: start;
+    margin-top: 16px;
+  }
+
+  .cols > section > h2,
+  .block > h2 {
+    margin-bottom: 12px;
+  }
+
+  /* ---- banduras as horizontal tabs; actions behind «⋯» */
+  .tabs {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    margin-top: 16px;
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .tab {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 8px 8px 14px;
+    border: 1px solid var(--line);
+    border-bottom: 0;
+    border-radius: 8px 8px 0 0;
+    background: var(--shade);
+    cursor: pointer;
+    margin-bottom: -1px;
+  }
+
+  .tab[aria-selected='true'] {
+    background: var(--bv-paper);
+    border-color: var(--line-strong);
+    border-bottom: 1px solid var(--bv-paper);
+    font-weight: 600;
+  }
+
+  .tab .dots {
+    border: 0;
+    background: none;
+    padding: 0 6px;
+    font-size: 18px;
+    line-height: 1;
+    font-weight: 400;
+  }
+
+  .tab .dots:hover {
+    background: var(--shade-2);
+  }
+
+  .tabs .add {
+    margin: 0 0 6px 8px;
+  }
+
+  .tab-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 10px 0 0;
+    font-size: 13px;
+  }
+
+  .actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .strings-wrap {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .strings-wrap img {
+    width: 220px;
+    position: sticky;
+    top: 0;
+  }
+
+  tr.bad td.dev {
+    color: var(--bv-error);
+    font-weight: 600;
+  }
+
+  .block {
+    margin-top: 32px;
+  }
+
+  .history .detail td {
+    white-space: normal;
+    font-size: 12px;
+    background: var(--shade);
+  }
+
+  .history .detail span {
+    display: inline-block;
+    margin: 2px 10px 2px 0;
+  }
+
+  /* ---- tuner */
+  .tuner {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .tuner .reading {
+    text-align: center;
+  }
+
+  .tuner .big {
+    font-size: 64px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .tuner .cents {
+    font-size: 28px;
+  }
+
+  .gauge {
+    width: 100%;
+  }
+
+  .pick {
+    display: grid;
+    grid-template-columns: repeat(21, 1fr);
+    gap: 2px;
+  }
+
+  .pick button {
+    padding: 6px 0;
+    font-size: 11px;
+    border-radius: 4px;
+  }
+
+  .pick button[aria-pressed='true'] {
+    background: var(--bv-ink);
+    color: var(--bv-paper);
+  }
+
+  .wf-note {
+    margin: 0 0 12px;
+  }
+</style>
+</head>
+<body>
+<div class="page-frame">
+  <aside class="rail">
+    <nav class="nav vertical" aria-label="Сторінки">
+      <a href="library.html" title="Бібліотека"><svg class="icon"><use href="#i-lib" /></svg></a>
+      <a href="composition-b.html" title="Композиція"><svg class="icon"><use href="#i-comp" /></svg></a>
+      <a href="instruments.html" title="Інструменти" aria-current="page"><svg class="icon"><use href="#i-inst" /></svg></a>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <h1>Інструменти</h1>
+
+    <!-- ============ Бандури: tabs, actions in «⋯» ============ -->
+    <div class="tabs" role="tablist" aria-label="Бандури">
+      <div class="tab" role="tab" aria-selected="true" data-tab="t1">
+        Моя бандура <span class="tag solid">активна</span>
+        <div class="menu">
+          <button class="dots" data-menu title="Дії" aria-label="Дії">⋯</button>
+          <div class="pop down">
+            <button class="item">Перейменувати</button>
+            <button class="item">Перекалібрувати</button>
+            <hr />
+            <button class="item danger" data-confirm="Видалити бандуру «Моя бандура»?" data-detail="Разом з історією калібрувань. Композиції лишаються в бібліотеці й гратимуть на іншій бандурі.">Видалити</button>
+          </div>
+        </div>
+      </div>
+      <div class="tab" role="tab" aria-selected="false" data-tab="t2">
+        Бандура учня
+        <div class="menu">
+          <button class="dots" data-menu title="Дії" aria-label="Дії">⋯</button>
+          <div class="pop down">
+            <button class="item">Зробити активною</button>
+            <button class="item">Перейменувати</button>
+            <button class="item">Калібрувати</button>
+            <hr />
+            <button class="item danger" data-confirm="Видалити бандуру «Бандура учня»?" data-detail="Разом з історією калібрувань.">Видалити</button>
+          </div>
+        </div>
+      </div>
+      <button class="add">+ Додати бандуру</button>
+    </div>
+    <p class="tab-meta" id="t1"><span class="dim">21 струна · стрій −3 півтони · калібрування 14.12.2026</span></p>
+    <p class="tab-meta" id="t2" hidden><span class="dim">30 струн · стрій 0 півтонів · не відкалібрована</span><button class="primary">Зробити активною</button><button>Калібрувати</button></p>
+    <p class="wf-note" style="margin-top: 8px">Бандури — вкладки, дії — у «⋯». Вкладка лише показує бандуру; активною її робить «Зробити активною». «Додати бандуру» і «(Пере)калібрувати» відкривають майстер (BV-33); без жодної бандури майстер відкривається сам (D37). Видалення — з підтвердженням.</p>
+
+    <div class="cols">
+      <!-- ============ Струни + історія ============ -->
+      <section>
+        <h2>Струни — Моя бандура</h2>
+        <div class="strings-wrap">
+          <img src="bandura.svg" alt="Бандура" />
+          <table aria-label="Струни">
+            <thead>
+              <tr><th class="r">№</th><th>Нота</th><th>Звучить</th><th class="r">Пресет, Гц</th><th class="r">Виміряно, Гц</th><th class="r">Відхилення, цент</th></tr>
+            </thead>
+            <tbody id="strings"></tbody>
+          </table>
+        </div>
+        <p class="wf-note" style="margin-top: 8px">«Нота» — як записано в нотах; «Звучить» — з транспозицією бандури (−3 півтони, D37). Червоне — відхилення понад ±15 цент, як у теперішньому діалозі калібрування.</p>
+
+        <div class="block">
+          <h2>Історія калібрувань</h2>
+          <table class="history">
+            <thead><tr><th>Дата</th><th>Джерело</th><th class="r">Струн</th><th></th><th></th></tr></thead>
+            <tbody>
+              <tr>
+                <td class="num">14.12.2026 21:10</td><td>strings-1-21.wav</td><td class="r">21</td>
+                <td><span class="tag solid">поточне</span></td>
+                <td><button data-expand="h1" aria-expanded="true">Ноти й Гц ▾</button></td>
+              </tr>
+              <tr class="detail" id="h1"><td colspan="5" id="h1-cells"></td></tr>
+              <tr>
+                <td class="num">20.11.2026 18:40</td><td>запис 2026-11-20 18-38-02</td><td class="r">21</td>
+                <td><button>Зробити поточним</button></td>
+                <td><button data-expand="h2" aria-expanded="false">Ноти й Гц ▾</button></td>
+              </tr>
+              <tr class="detail" id="h2" hidden><td colspan="5" class="dim">…</td></tr>
+              <tr>
+                <td class="num">09.11.2026 12:05</td><td>strings-1-21.wav</td><td class="r">21</td>
+                <td><button>Зробити поточним</button></td>
+                <td><button data-expand="h3" aria-expanded="false">Ноти й Гц ▾</button></td>
+              </tr>
+              <tr class="detail" id="h3" hidden><td colspan="5" class="dim">…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ Тюнер ============ -->
+      <section>
+        <h2>Тюнер</h2>
+        <div class="tuner card">
+          <div class="actions" style="align-items: center">
+            <label>Мікрофон <select><option>Типовий пристрій</option></select></label>
+            <button class="primary" style="margin-left: auto">Слухати</button>
+          </div>
+          <div class="actions" style="align-items: center">
+            <div class="seg" role="group" aria-label="Струна">
+              <button aria-pressed="true">Авто</button>
+              <button aria-pressed="false">Вручну</button>
+            </div>
+            <span class="dim">найближча струна</span>
+          </div>
+
+          <div class="reading">
+            <div class="dim">струна 11</div>
+            <div class="big">ля</div>
+            <div class="dim">звучить фа♯4</div>
+          </div>
+
+          <svg class="gauge" viewBox="0 0 400 210" aria-label="Відхилення">
+            <g fill="none" stroke="var(--bv-ink)">
+              <path d="M40 190 A160 160 0 0 1 360 190" stroke-opacity="0.35" stroke-width="2" />
+              <path d="M183.3 31 A160 160 0 0 1 216.7 31" stroke-width="10" stroke-opacity="0.15" />
+              <g id="ticks" stroke-opacity="0.5"></g>
+              <line x1="200" y1="190" x2="176.5" y2="31.7" stroke-width="3" />
+              <circle cx="200" cy="190" r="6" fill="var(--bv-ink)" />
+            </g>
+            <g font-size="13" fill="var(--bv-ink)" text-anchor="middle" font-family="Segoe UI, sans-serif">
+              <text x="40" y="207">−50</text><text x="200" y="22">0</text><text x="360" y="207">+50</text>
+            </g>
+          </svg>
+          <div class="reading">
+            <span class="cents num">−4.7 цент</span>
+            <div class="dim num">369.0 Гц · ціль фа♯4 = 370.0 Гц</div>
+          </div>
+
+          <div>
+            <div class="dim" style="font-size: 12px; margin-bottom: 4px">Струна (вручну)</div>
+            <div class="pick" id="pick"></div>
+          </div>
+        </div>
+        <p class="wf-note" style="margin-top: 12px">Ціль — нота струни у строї бандури (з транспозицією, D37), рівномірна темперація від ля = 440 Гц. Кольорів «у строї / не в строї» в палітрі немає — стрілка лише чорнилом. Див. питання W7.</p>
+      </section>
+    </div>
+  </main>
+</div>
+
+<nav class="wf-switch">
+  <a href="index.html">Огляд</a>
+  <a href="composition-a.html">Композиція A</a>
+  <a href="composition-b.html">Композиція B</a>
+  <a href="library.html">Бібліотека</a>
+  <a href="instruments.html" aria-current="page">Інструменти</a>
+  <a href="#" data-toggle="show-notes" onclick="event.preventDefault()">Нотатки</a>
+</nav>
+
+<script>
+  // «Моя бандура» preset (src/core/instrument/presets/my-bandura.ts): name, written MIDI, Hz. Measured = made-up cents.
+  const PRESET = [
+    ['Ре', 38, 59.5], ['Соль', 43, 82], ['Ля', 45, 91], ['ре', 50, 121], ['соль', 55, 162], ['ля', 57, 182], ['ре', 62, 244],
+    ['мі', 64, 273], ['фа', 65, 292], ['соль', 67, 326], ['ля', 69, 368], ['сі♭', 70, 390], ['до', 72, 435], ['ре', 74, 490.5],
+    ['мі', 76, 550], ['фа', 77, 582], ['соль', 79, 657], ['ля', 81, 733], ['сі♭', 82, 780], ['до', 84, 870], ['ре', 86, 980],
+  ];
+  const CENTS = [3, -6, 2, 8, -4, 1, 22, -3, 5, 0, 4, -9, 2, -18, 6, 1, -2, 7, 3, -5, 9];
+  const PC = ['до', 'до♯', 'ре', 'мі♭', 'мі', 'фа', 'фа♯', 'соль', 'соль♯', 'ля', 'сі♭', 'сі'];
+  const sounding = (midi) => PC[(midi - 3) % 12] + (Math.floor((midi - 3) / 12) - 1);
+  const rows = PRESET.map(([name, midi, hz], i) => {
+    const c = CENTS[i];
+    const meas = hz * 2 ** (c / 1200);
+    return `<tr class="${Math.abs(c) > 15 ? 'bad' : ''}"><td class="r num">${i + 1}</td><td>${name}</td><td>${sounding(midi)}</td>` +
+      `<td class="r num">${hz.toFixed(1)}</td><td class="r num">${meas.toFixed(1)}</td><td class="r num dev">${c > 0 ? '+' : ''}${c}</td></tr>`;
+  });
+  document.getElementById('strings').innerHTML = rows.join('');
+  document.getElementById('h1-cells').innerHTML = PRESET.map(([name, , hz], i) => `<span><b>${i + 1}</b> ${name} ${(hz * 2 ** (CENTS[i] / 1200)).toFixed(1)}</span>`).join('');
+  document.getElementById('pick').innerHTML = PRESET.map((_, i) => `<button aria-pressed="${i === 10}" title="${PRESET[i][0]}">${i + 1}</button>`).join('');
+  // gauge ticks every 10 cents over ±50 (±90°)
+  document.getElementById('ticks').innerHTML = Array.from({ length: 11 }, (_, k) => {
+    const a = ((k - 5) * 18 - 90) * (Math.PI / 180);
+    const [r1, r2] = k === 5 ? [140, 168] : [148, 166];
+    return `<line x1="${200 + r1 * Math.cos(a)}" y1="${190 + r1 * Math.sin(a)}" x2="${200 + r2 * Math.cos(a)}" y2="${190 + r2 * Math.sin(a)}"/>`;
+  }).join('');
+</script>
+</body>
+</html>

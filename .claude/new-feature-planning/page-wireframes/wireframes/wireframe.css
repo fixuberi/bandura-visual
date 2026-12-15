@@ -1,0 +1,572 @@
+/* Wireframes for BV-10. Tokens = a copy of src/styles/colors.scss; tints only via color-mix of ink / paper,
+   as src/styles.scss does. Target screen 2560×1440 (W1). */
+:root {
+  --bv-paper: #f6f0e3;
+  --bv-ink: #2b261f;
+  --bv-note: #6f6658;
+  --bv-now: #e4572e;
+  --bv-next: #e0a526;
+  --bv-missing: #8e44ad;
+  --bv-loop: #2f8a57;
+  --bv-voice: #2f8a57;
+  --bv-error: #b3261e;
+
+  --line: color-mix(in srgb, var(--bv-ink) 22%, transparent);
+  --line-strong: color-mix(in srgb, var(--bv-ink) 40%, transparent);
+  --shade: color-mix(in srgb, var(--bv-ink) 5%, var(--bv-paper));
+  --shade-2: color-mix(in srgb, var(--bv-ink) 10%, var(--bv-paper));
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--bv-paper);
+  color: var(--bv-ink);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: 14px;
+  overflow: hidden;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button,
+select,
+input[type='text'] {
+  border: 1px solid var(--line-strong);
+  background: var(--shade);
+  border-radius: 6px;
+  padding: 4px 10px;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--shade-2);
+}
+
+button[disabled] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+button.primary {
+  background: var(--bv-ink);
+  color: var(--bv-paper);
+  border-color: var(--bv-ink);
+}
+
+button.danger {
+  color: var(--bv-error);
+  border-color: var(--bv-error);
+}
+
+input[type='range'] {
+  accent-color: var(--bv-ink);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 600;
+}
+
+h1 {
+  font-size: 22px;
+}
+
+h2 {
+  font-size: 16px;
+}
+
+h3 {
+  font-size: 14px;
+}
+
+.dim {
+  opacity: 0.6;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+/* ---- wireframe annotations: dashed, small; NOT part of the UI. Hidden unless the «Нотатки» toggle is on */
+.wf-note {
+  border: 1px dashed var(--line-strong);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-style: italic;
+  line-height: 1.35;
+  background: color-mix(in srgb, var(--bv-paper) 85%, transparent);
+}
+
+.wf-note b {
+  font-style: normal;
+}
+
+body:not(.show-notes) .wf-note {
+  display: none;
+}
+
+.wf-switch {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 50;
+  display: flex;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.wf-switch a {
+  color: inherit;
+  border: 1px solid var(--line-strong);
+  background: var(--bv-paper);
+  border-radius: 6px;
+  padding: 3px 8px;
+  text-decoration: none;
+}
+
+.wf-switch a[aria-current] {
+  background: var(--bv-ink);
+  color: var(--bv-paper);
+}
+
+/* ---- navigation icons at the top of the left panel (W2) */
+.nav {
+  display: flex;
+  gap: 4px;
+}
+
+.nav.vertical {
+  flex-direction: column;
+}
+
+.nav a {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  color: inherit;
+  text-decoration: none;
+  border: 1px solid transparent;
+}
+
+.nav a:hover {
+  background: var(--shade-2);
+}
+
+.nav a[aria-current] {
+  background: var(--bv-ink);
+  color: var(--bv-paper);
+}
+
+.icon {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---- dropdown menus (▾) and flyouts */
+.menu {
+  position: relative;
+}
+
+.menu > .pop {
+  display: none;
+  position: absolute;
+  z-index: 20;
+  min-width: 240px;
+  padding: 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--bv-paper);
+  box-shadow: 0 6px 24px color-mix(in srgb, var(--bv-ink) 18%, transparent);
+}
+
+.menu.open > .pop {
+  display: block;
+}
+
+.pop.down {
+  top: calc(100% + 4px);
+  left: 0;
+}
+
+.pop.right {
+  top: 0;
+  left: calc(100% + 10px);
+}
+
+.pop .item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: none;
+  text-align: left;
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+
+.pop .item:hover {
+  background: var(--shade-2);
+}
+
+.pop .item .dim {
+  margin-left: auto;
+  font-size: 12px;
+}
+
+.pop.down.end {
+  left: auto;
+  right: 0;
+}
+
+/* «⋯» — secondary actions of a row / tab */
+.dots {
+  border: 0;
+  background: none;
+  padding: 0 8px;
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+.dots:hover {
+  background: var(--shade-2);
+}
+
+.pop .item.danger {
+  color: var(--bv-error);
+}
+
+/* ---- confirm dialog for every destructive action (wireframe.js, [data-confirm]) */
+dialog.confirm {
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  padding: 20px 22px 16px;
+  width: 440px;
+  background: var(--bv-paper);
+  color: var(--bv-ink);
+  box-shadow: 0 10px 40px color-mix(in srgb, var(--bv-ink) 25%, transparent);
+}
+
+dialog.confirm::backdrop {
+  background: color-mix(in srgb, var(--bv-ink) 30%, transparent);
+}
+
+dialog.confirm .detail {
+  margin: 8px 0 18px;
+  opacity: 0.75;
+}
+
+dialog.confirm .detail:empty {
+  display: none;
+}
+
+dialog.confirm .buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+dialog.confirm .danger {
+  background: var(--bv-error);
+  color: var(--bv-paper);
+  border-color: var(--bv-error);
+}
+
+.pop hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 4px 0;
+}
+
+.pop .stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 6px 8px;
+}
+
+/* ---- legend + lists next to the drawing (W4) */
+.legend {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 3px 0;
+}
+
+.legend i {
+  width: 14px;
+  height: 6px;
+  border-radius: 3px;
+}
+
+.chords ol {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.chords li {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+
+.chords .strings {
+  display: flex;
+  gap: 8px;
+  margin-top: 2px;
+  font-size: 13px;
+}
+
+.chords sub {
+  opacity: 0.6;
+}
+
+.missing ul {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.missing li {
+  margin: 3px 0;
+}
+
+.missing b {
+  color: var(--bv-missing);
+}
+
+/* ---- piano-roll mock (drawn by wireframe.js into [data-roll]) */
+.roll {
+  position: relative;
+  min-height: 0;
+  border-top: 1px solid var(--line-strong);
+}
+
+.roll svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hint {
+  margin: 0;
+  padding: 4px 14px 6px;
+  font-size: 12px;
+  opacity: 0.65;
+}
+
+/* ---- scan panel (W3) */
+.scan {
+  display: none;
+  flex-direction: column;
+  min-height: 0;
+  border-left: 1px solid var(--line-strong);
+}
+
+body.scan-open .scan {
+  display: flex;
+}
+
+.scan .bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.scan .bar .close {
+  margin-left: auto;
+}
+
+.scan .pages {
+  flex: 1;
+  overflow: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.scan .page {
+  aspect-ratio: 1 / 1.414;
+  border: 1px solid var(--line);
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 34px,
+      var(--line) 34px 35px,
+      transparent 35px 38px,
+      var(--line) 38px 39px,
+      transparent 39px 42px,
+      var(--line) 42px 43px,
+      transparent 43px 46px,
+      var(--line) 46px 47px,
+      transparent 47px 50px,
+      var(--line) 50px 51px,
+      transparent 51px 90px
+    ),
+    var(--bv-paper);
+  position: relative;
+}
+
+.scan .page .box {
+  position: absolute;
+  width: 14px;
+  height: 12px;
+  border: 2px solid var(--bv-now);
+  border-radius: 3px;
+}
+
+/* ---- generic page frame for «Бібліотека» / «Інструменти»: nav rail + content */
+.page-frame {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  height: 100vh;
+}
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+  border-right: 1px solid var(--line-strong);
+  background: var(--shade);
+}
+
+.rail hr {
+  width: 40px;
+  border: 0;
+  border-top: 1px solid var(--line-strong);
+  margin: 4px 0;
+}
+
+.content {
+  min-width: 0;
+  overflow: auto;
+  padding: 24px 32px;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.seg {
+  display: inline-flex;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.seg button {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  padding: 5px 14px;
+}
+
+.seg button + button {
+  border-left: 1px solid var(--line-strong);
+}
+
+.seg button[aria-pressed='true'] {
+  background: var(--bv-ink);
+  color: var(--bv-paper);
+}
+
+.tag {
+  display: inline-block;
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  white-space: nowrap;
+}
+
+.tag.solid {
+  background: var(--bv-ink);
+  color: var(--bv-paper);
+  border-color: var(--bv-ink);
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+th {
+  font-weight: 600;
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+td.r,
+th.r {
+  text-align: right;
+}
+
+.card {
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--bv-paper);
+}
