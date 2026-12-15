@@ -1,6 +1,6 @@
 # Plan v2 — redesign, instruments, reprioritization
 
-Status: **approved; only R5 open** · 2026-12-13
+Status: **approved** · 2026-12-15
 Input: [inputs/user-request-2026-12-12.md](inputs/user-request-2026-12-12.md)
 Scope and statuses: **[stories.md](stories.md)** — stories for Linear
 Previous plan: [final-plan.md](../bandura-visual-prd/final-plan.md) (the completed MVP; unfinished work moved to stories.md)
@@ -42,11 +42,12 @@ Removed (D26): M3c export / import with hands, MIDI export, N10 splitting the re
 | D35 | Order (V15, V16) | Hands first, in refactoring sessions; cloud and installer — after the new blocks | approved |
 | D37 | Bandura details (R1–R4, R6, R7) | Start — «Бібліотека»; the tuner and wizard — a note in the bandura's tuning: transposition is set per instrument («моя бандура» (my bandura) ≈ −3 semitones, D14); «моя бандура» — the first instrument, the wizard — when there are no banduras or «Додати бандуру» (Add bandura); the «Акорди» (Chords) cheat sheet is the same for all banduras; the Linear layout — as in stories.md; kobzar recording — free time | approved |
 | D38 | Wireframes (BV-10, W1–W16) | «Композиція» = variant B: icon rail (nav + groups as flyouts, vertical seek), «Звук» one row above the piano-roll (the roll keeps the full width) with sound latency on it too, no ▾ (replaces «latency in ▾» from D29), editing bar above it only while editing; «Скан» panel on the right; legend under «Акорди»; «Бібліотека» / «Інструменти» — same rail with nav only; filter «вправи» = scans only; tuner in ink, no new tokens; screen 2560×1440; banduras on «Інструменти» = horizontal tabs, actions in «⋯»; library rows show «Відкрити» + «Версії (N)» (opens a versions dialog), other actions in «⋯»; scan cards have no thumbnail, «Переглянути скан» opens the pages in a dialog; dashed annotation blocks in the wireframes are notes, not UI; every delete-like action (delete, to trash, delete forever) asks in a confirm dialog. [page-wireframes/plan.md](../page-wireframes/plan.md) | approved |
+| D39 | String count (R5) | Always 21 strings, as now — no more, no less. Supersedes «number of strings» in D25 and «any number of strings» in D32. BV-31 canceled; BV-32 keeps only the suggested note; the wizard (BV-33) has no string-count step | approved |
 | D36 | Backlog | Scope — the `BV-*` stories in [stories.md](stories.md) with fields for Linear; statuses are tracked there | approved |
 
 ## Open questions
 
-- R5. Range of the string count for the wizard and the drawing? I recommend 10–40.
+- none (R5 → D39)
 
 ## Log
 
@@ -56,4 +57,5 @@ Removed (D26): M3c export / import with hands, MIDI export, N10 splitting the re
 | 2026-12-13 | Answers V1–V16 → D29–D35 approved; scope split into stories BV-00…BV-72 ([stories.md](stories.md), D36); questions R1–R7 |
 | 2026-12-13 | R1–R4, R6, R7 → D37 approved; R5 open |
 | 2026-12-15 | BV-10 wireframes done, variant B chosen → D38 |
+| 2026-12-15 | R5 → D39: always 21 strings; BV-31 canceled, BV-32 / BV-33 trimmed |
 | 2026-12-14 | Backlog entered into Linear: 26 issues in project «Bandura Visual» (P-BV-2, team BV); epics as milestones, not separate projects; Linear IDs in the story headings of [stories.md](stories.md); R5 not in Linear |
