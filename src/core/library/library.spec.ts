@@ -30,7 +30,7 @@ describe('Library (Dexie on fake-indexeddb)', () => {
     const { id, existing } = await lib.create(s, { title: 'Пісня' });
     expect(existing).toBe(false);
     const c = (await lib.get(id))!;
-    expect(c).toMatchObject({ id, title: 'Пісня', source: 'musicxml', rev: 1, deletedAt: null, pageCount: 0 });
+    expect(c).toMatchObject({ id, title: 'Пісня', source: 'musicxml', rev: 1, deletedAt: null, scanId: null, pageCount: 0 });
     expect(c.score).toEqual({ ...s, id, title: 'Пісня' });
     const history = await lib.history(id);
     expect(history.map((v) => [v.reason, v.rev])).toEqual([['create', 1]]);
@@ -47,7 +47,7 @@ describe('Library (Dexie on fake-indexeddb)', () => {
   it('opening the same content again returns the existing entry (not when it is in the trash)', async () => {
     const a = await lib.create(score(), { title: 'Перше' });
     const b = await lib.create(score(), { title: 'Друге' }); // a fresh import: new score id, same music
-    expect(b).toEqual({ id: a.id, title: 'Перше', existing: true });
+    expect(b).toEqual({ id: a.id, title: 'Перше', existing: true, scanId: null, addedToScan: false });
     expect(await lib.list()).toHaveLength(1);
 
     await lib.moveToTrash(a.id);
@@ -161,10 +161,15 @@ describe('Library (Dexie on fake-indexeddb)', () => {
     expect([...new Uint8Array(await blobBytes(back[1].png))]).toEqual([4, 5]);
   });
 
-  it('attaches pages to an existing entry that had none', async () => {
-    const a = await lib.create(score());
-    await lib.create(score(), { pages: [page('p1.png')] });
-    expect((await lib.get(a.id))!.pageCount).toBe(1);
+  it('same content with pages: the existing entry without a scan moves under the scan of those pages (L5)', async () => {
+    const a = await lib.create(score(), { title: 'Файл' });
+    const b = await lib.create(score(), { title: 'Скан', pages: [page('p1.png')] });
+    expect(b).toEqual({ id: a.id, title: 'Файл', existing: true, scanId: expect.any(String), addedToScan: true });
+    const c = (await lib.get(a.id))!;
+    expect([c.scanId, c.pageCount, c.rev]).toEqual([b.scanId, 1, 2]);
+    expect((await lib.shelf()).scans.map((s) => [s.title, s.compositions.map((x) => x.id)])).toEqual([['Файл', [a.id]]]);
+    // already under a scan: nothing moves again
+    expect(await lib.create(score(), { pages: [page('p2.png', [7])] })).toEqual({ ...b, addedToScan: false });
   });
 
   it('copies page bytes (a later change to the caller buffer does not leak in)', async () => {

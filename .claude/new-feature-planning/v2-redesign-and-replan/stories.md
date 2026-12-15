@@ -102,13 +102,13 @@ Other refactoring stories are added by the refactoring-sessions workflow.
 ## E3 Library (D31)
 
 ### BV-20 (Linear BV-9) Model: scans, type, groups
-- **Status:** 🔄 · **Priority:** High · **Estimate:** 3 · **Assignee:** agent:opus · **Depends on:** BV-01
+- **Status:** ✅ · **Priority:** High · **Estimate:** 3 · **Assignee:** agent:opus · **Depends on:** BV-01
 - **What:** a "Scan" entity (pages, title, type "composition / exercise", date) → compositions under it; files and recordings — separate groups. Dexie schema 3 with migration. Architecture: [library-scans/architecture.md](../library-scans/architecture.md).
 - **Done when:**
-  - [ ] Existing records with scan pages migrate into a "Scan" + composition, nothing is lost
-  - [ ] Re-recognizing the same scan — a new composition under the same "Scan"
-  - [ ] Type "exercise" — only a filter; in the player an exercise behaves as a composition
-  - [ ] Migration tests on fake-indexeddb
+  - [x] Existing records with scan pages migrate into a "Scan" + composition, nothing is lost
+  - [x] Re-recognizing the same scan — a new composition under the same "Scan"
+  - [x] Type "exercise" — only a filter; in the player an exercise behaves as a composition
+  - [x] Migration tests on fake-indexeddb
 
 ### BV-21 (Linear BV-10) The «Бібліотека» page
 - **Status:** ⬜ · **Priority:** High · **Estimate:** 5 · **Assignee:** agent:opus · **Depends on:** BV-10, BV-11, BV-20

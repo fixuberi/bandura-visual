@@ -1,6 +1,6 @@
 # Library: scans, type, groups — final plan (BV-20, Linear BV-9)
 
-Status: **approved for execution** · 2026-12-15 · branch `feat/bv-9-library-scans` (from `feat/bv-5-routing`, PR #2)
+Status: **done** (waiting for PR) · 2026-12-15 · branch `feat/bv-9-library-scans` (from `feat/bv-5-routing`, PR #2)
 Proposal: [architecture.md](architecture.md) (superseded where this plan differs) · Story: [stories.md → BV-20](../v2-redesign-and-replan/stories.md)
 
 ## Decisions
@@ -90,13 +90,14 @@ on('ready'): scans with pageCount > 0 and pagesHash null → compute; then merge
 
 - [x] Proposal, diagrams ([architecture.md](architecture.md))
 - [x] Critic (16 objections) → resolutions above; L5–L7 answered
-- [ ] Chunk 1 — core: records, schema v3 / v4 + upgrade, `on('ready')` backfill / merge, API, header comment, specs; app compiles (code-writer, Opus) ← next
-- [ ] Review: tests, build, electron tsc
-- [ ] Smoke on a copy of the real userData (`BANDURA_SMOKE_USERDATA`): migration runs without console errors
-- [ ] Story BV-20 ✅, Linear BV-9 Done
+- [ ] Chunk 1 — core: records, schema v3 / v4 + upgrade, `on('ready')` backfill / merge, API, header comment, specs; app compiles (code-writer, Opus) ✅
+- [x] Review: tests 346 ✅, build ✅, electron tsc ✅
+- [x] Smoke on a copy of the real userData: no console errors; 2 scans (3 and 7 pages, hashed), 2 OMR compositions under them, 7 versions, 10 pages. Note: the running `electron:dev` live-reloaded the branch, so the real dev library is already on schema 4
+- [x] Story BV-20 ✅, Linear BV-9 Done
 
 ## Log
 
 | Date | Event |
 |---|---|
 | 2026-12-15 | L1–L4; proposal; critic (16 objections); L5–L7; final plan |
+| 2026-12-15 | Chunk 1 done (346 tests); smoke on a userData copy OK; smoke made crash-safe (prints SMOKE on a driver crash) |
