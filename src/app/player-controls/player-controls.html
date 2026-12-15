@@ -1,5 +1,4 @@
 <div class="row">
-  <app-library-panel />
   <button type="button" (click)="fileInput.click()">Відкрити файл…</button>
   <input #fileInput type="file" hidden accept=".musicxml,.xml,.mid,.midi" (change)="openFile(fileInput)" />
   <button type="button" (click)="session.openDemo()">Відкрити демо</button>
@@ -11,7 +10,6 @@
     }
   }
   <button type="button" [disabled]="!!recognizer.busy()" (click)="recognizer.openAndTranscribe()">Відкрити запис…</button>
-  <app-calibration-panel />
   @if (recognizer.busy()) {
     <span class="dim">{{ recognizer.progressText() }}</span>
   }

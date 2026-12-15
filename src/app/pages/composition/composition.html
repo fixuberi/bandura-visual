@@ -1,0 +1,24 @@
+<header class="toolbar">
+  <h1>Бандура</h1>
+  <app-player-controls [(showLabels)]="showLabels" />
+</header>
+
+<main class="stage">
+  <app-bandura-view class="bandura" [showLabels]="showLabels()" />
+  <aside class="side">
+    <app-chord-sheet />
+    <app-missing-notes />
+    <ul class="legend" aria-label="Позначення">
+      <li><i style="background: var(--bv-now)"></i>зараз</li>
+      <li><i style="background: var(--bv-next)"></i>наступна</li>
+      <li><i style="background: var(--bv-missing)"></i>поза строєм</li>
+      <li><i style="background: var(--bv-loop)"></i>цикл</li>
+    </ul>
+  </aside>
+</main>
+
+<app-piano-roll class="roll" />
+
+@if (scan.open()) {
+  <app-scan-viewer class="scan" />
+}

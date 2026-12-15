@@ -8,6 +8,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { Router } from '@angular/router';
 import {
   type InputDevice,
   type RecordingSession,
@@ -52,6 +53,7 @@ export class Recorder {
   protected readonly recognizer = inject(RecordingRecognizer);
   private readonly player = inject(PlayerSession);
   private readonly clock = inject(FrameClock);
+  private readonly router = inject(Router);
   private readonly barRef = viewChild<ElementRef<HTMLElement>>('bar');
   private readonly clipRef = viewChild<ElementRef<HTMLElement>>('clip');
   private readonly timeRef = viewChild<ElementRef<HTMLElement>>('time');
@@ -139,6 +141,7 @@ export class Recorder {
     const take = this.recognizer.lastTake();
     if (!take) return;
     this.recognizer.openPanel();
+    void this.router.navigate(['/instruments']); // the calibration panel opens itself there from panelOpen
     void this.recognizer.calibrate(take);
   }
 

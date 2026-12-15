@@ -1,12 +1,13 @@
-import { ChangeDetectionStrategy, Component, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import type { CompositionInfo, VersionInfo } from '../../../core/library';
 import { PlayerSession } from '../../session/player-session';
 import { LibrarySession } from '../library-session';
 import { REASON_LABEL, SOURCE_LABEL, formatDate, pagesLabel } from './wording';
 
 /**
- * Toolbar button «Бібліотека» + its modal <dialog>: compositions (open, rename, versions → restore, to trash), the trash
- * (restore, delete forever) and «Зберегти версію» for the one playing. All actions go through LibrarySession.
+ * The library list shown on the «Бібліотека» page: compositions (open → «Композиція», rename, versions → restore, to trash),
+ * the trash (restore, delete forever) and «Зберегти версію» for the one playing. All actions go through LibrarySession.
  */
 @Component({
   selector: 'app-library-panel',
@@ -30,35 +31,18 @@ export class LibraryPanel {
   protected readonly reasonLabel = REASON_LABEL;
   protected readonly date = formatDate;
 
-  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly router = inject(Router);
+
+  constructor() {
+    void this.lib.refresh();
+  }
 
   protected meta(c: CompositionInfo): string {
     return [SOURCE_LABEL[c.source] ?? c.source, c.pageCount ? pagesLabel(c.pageCount) : '', formatDate(c.updatedAt)].filter(Boolean).join(' · ');
   }
 
-  protected async show(): Promise<void> {
-    this.status.set('');
-    this.view.set('active');
-    await this.lib.refresh();
-    const d = this.dialog().nativeElement;
-    if (typeof d.showModal === 'function') d.showModal();
-    else d.setAttribute('open', '');
-  }
-
-  protected close(): void {
-    const d = this.dialog().nativeElement;
-    if (typeof d.close === 'function') d.close();
-    else d.removeAttribute('open');
-  }
-
-  protected onClosed(): void {
-    this.renaming.set(null);
-    this.versionsOf.set(null);
-    this.confirmPurge.set(null);
-  }
-
   protected async open(id: string): Promise<void> {
-    if (await this.lib.open(id)) this.close();
+    if (await this.lib.open(id)) await this.router.navigate(['/composition']);
   }
 
   protected async rename(id: string, title: string): Promise<void> {
@@ -68,7 +52,7 @@ export class LibraryPanel {
   }
 
   protected cancelRename(e: Event): void {
-    e.preventDefault(); // Esc must not close the dialog
+    e.preventDefault();
     this.renaming.set(null);
   }
 

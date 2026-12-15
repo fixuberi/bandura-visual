@@ -10,10 +10,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { LibrarySession } from '../library/library-session';
-import { LibraryPanel } from '../library/panel/library-panel';
 import { Recorder } from '../recording/recorder';
 import { ScanImport } from '../scan/scan-import';
-import { CalibrationPanel } from '../transcription/calibration-panel/calibration-panel';
 import { RecordingRecognizer } from '../transcription/recording-recognizer';
 import { PlayerSession } from '../session/player-session';
 import { formatTime } from '../text/format-time';
@@ -26,7 +24,7 @@ import { FrameClock } from '../transport/frame-clock';
  */
 @Component({
   selector: 'app-player-controls',
-  imports: [Recorder, LibraryPanel, CalibrationPanel],
+  imports: [Recorder],
   templateUrl: './player-controls.html',
   styleUrl: './player-controls.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

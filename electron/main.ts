@@ -22,9 +22,13 @@
  *  - Scan recognition (M1.5): ipc `recognize:scan` / `recognize:cancel`, event `recognize:progress`
  *    (electron/recognition/: file dialog, one Audiveris child process per page; the renderer builds the Score).
  *  - Navigation away from the app origin and window.open are blocked; http(s) links open in the system browser.
+ *  - Start URL: `app://bandura/` (dev: the ng serve origin); the Angular router (path URLs) redirects '' -> /library.
+ *    Pages /library, /composition, /instruments; reload / deep links work through the SPA fallback.
  *  - Smoke mode: `BANDURA_SMOKE=1` — load, log renderer console / load failures, run sanity
- *    checks (secure context, AudioWorklet from blob:, fetch of demo/chords.musicxml), print
+ *    checks (start page ends with /library, deep-link reload on /composition renders, secure context,
+ *    AudioWorklet from blob:, fetch of demo/chords.musicxml), print
  *    `SMOKE {json}` and exit 0 (ok) / 1 (problems). Works with or without `--dev`.
+ *    Drivers first navigate by clicking the rail links (`a[href="/composition"]`, `a[href="/instruments"]`).
  *    With `BANDURA_SMOKE_SCAN="<img1>;<img2>"` it also clicks «Відкрити скан…» (the dialog is bypassed with those files),
  *    waits for the real pipeline (Audiveris -> scoreFromScan -> player -> library) and reports the loaded piece / error.
  *    `BANDURA_SMOKE_IDB=write|read` checks that IndexedDB/localStorage persist under app:// across runs (write in one
@@ -196,7 +200,8 @@ function createWindow(): BrowserWindow {
     });
   }
 
-  void win.loadURL(isDev ? DEV_ORIGIN : `${APP_ORIGIN}/index.html`);
+  // Path URLs: the router redirects '' -> /library; deep links and reloads go through the SPA fallback in serveApp().
+  void win.loadURL(isDev ? DEV_ORIGIN : `${APP_ORIGIN}/`);
   return win;
 }
 
@@ -269,8 +274,21 @@ async function runSmoke(win: BrowserWindow): Promise<void> {
   if (!checks['banduraDesktop']) problems.push('preload API missing');
   if (checks['videoDenied'] !== true) problems.push('video capture was not denied');
   // getUserMedia may legitimately fail (no microphone on this machine): reported in `checks`, not a problem.
+  if (!String(checks['url']).endsWith('/library')) problems.push('start page is not /library: ' + String(checks['url']));
+
+  // Deep link: reload on /composition must be served by the SPA fallback and render the app.
+  const reloaded = new Promise<void>((resolve) => wc.once('did-finish-load', () => resolve()));
+  wc.executeJavaScript(`history.pushState(null, '', '/composition'); location.reload();`).catch(() => undefined);
+  await Promise.race([reloaded, new Promise<void>((r) => setTimeout(r, 20000))]);
+  await new Promise((r) => setTimeout(r, 2000));
+  const deep = (await wc.executeJavaScript(
+    `({ path: location.pathname, rendered: !!document.querySelector('app-root')?.children.length, player: !!document.querySelector('app-player-controls') })`,
+  )) as { path: string; rendered: boolean; player: boolean };
+  checks['deepLink'] = deep;
+  if (deep.path !== '/composition' || !deep.rendered || !deep.player) problems.push('deep link reload on /composition failed');
 
   if (smokeScanPaths()) {
+    if (!(await gotoRoute(wc, '/composition', 'app-player-controls'))) problems.push('scan: no /composition page');
     const t0 = Date.now();
     // The start-up piece (demo / last composition) is already loaded: wait for the scan button to be busy and free again.
     const scan = (await wc.executeJavaScript(`(async () => {
@@ -305,6 +323,7 @@ async function runSmoke(win: BrowserWindow): Promise<void> {
 
   if (smokeAudioPaths()) {
     const t0 = Date.now();
+    if (!(await gotoRoute(wc, '/instruments', 'app-calibration-panel'))) problems.push('audio: no /instruments page');
     const audio = (await wc.executeJavaScript(`(${smokeAudio.toString()})()`)) as { error?: string };
     checks['audio'] = { ...audio, totalSeconds: Math.round((Date.now() - t0) / 100) / 10 };
     if (audio.error) problems.push('audio: ' + audio.error);
@@ -320,6 +339,21 @@ async function runSmoke(win: BrowserWindow): Promise<void> {
 
   console.log('SMOKE ' + JSON.stringify({ ok: problems.length === 0, problems, checks }));
   app.exit(problems.length ? 1 : 0);
+}
+
+/** Clicks the rail link `a[href="<route>"]` and waits (up to 10 s) until `selector` exists on the page. */
+async function gotoRoute(wc: Electron.WebContents, route: string, selector: string): Promise<boolean> {
+  return (await wc.executeJavaScript(`(async () => {
+    const link = document.querySelector('a[href="${route}"]');
+    if (!link) return false;
+    link.click();
+    const end = Date.now() + 10000;
+    while (Date.now() < end) {
+      if (document.querySelector('${selector}')) return true;
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    return false;
+  })()`)) as boolean;
 }
 
 /**
@@ -338,7 +372,7 @@ async function smokeAudio(): Promise<Record<string, unknown>> {
     return false;
   };
   const out: Record<string, unknown> = {};
-  const error = () => document.querySelector('app-player-controls > .error')?.textContent ?? null;
+  const error = () => document.querySelector('.error')?.textContent ?? null; // any page: calibration errors live on /instruments
   button(document, 'Калібрування')?.click();
   await sleep(300);
   const dialog = document.querySelector('app-calibration-panel dialog');
@@ -355,6 +389,9 @@ async function smokeAudio(): Promise<Record<string, unknown>> {
   if (!(await until(() => !dialog.querySelector('table.strings'), 10000))) return { ...out, error: 'calibration not saved' };
   out['active'] = dialog.querySelector('p strong')?.textContent ?? null;
   button(dialog, 'Закрити')?.click();
+  // «Відкрити запис…» lives on the player page: go there through the rail.
+  (document.querySelector('a[href="/composition"]') as HTMLElement | null)?.click();
+  if (!(await until(() => !!document.querySelector('app-player-controls'), 10000))) return { ...out, error: 'no /composition page' };
   const t1 = performance.now();
   const open = button(document, 'Відкрити запис…') as HTMLButtonElement | undefined;
   if (!open) return { ...out, error: 'no open-recording button' };

@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { openLibrary, type Library } from '../../core/library';
 import { fixture } from '../../core/fixtures/load';
@@ -23,6 +24,7 @@ describe('LibrarySession', () => {
     library = openLibrary({ indexedDB: new IDBFactory(), IDBKeyRange });
     TestBed.configureTestingModule({
       providers: [
+        provideRouter([]),
         { provide: TRANSPORT, useValue: new SilentTransport(() => 0) },
         { provide: LIBRARY, useValue: withLibrary ? library : null },
       ],
@@ -146,7 +148,6 @@ describe('LibrarySession', () => {
       await f.whenStable();
     };
     await f.whenStable();
-    await click('Бібліотека');
     expect(el.querySelector('.list .title')?.textContent).toBe('Пісня');
     expect(el.querySelector('.meta')?.textContent).toContain('MusicXML');
     expect(el.querySelector('.current')?.textContent).toContain('Пісня');
@@ -163,6 +164,20 @@ describe('LibrarySession', () => {
     await click('Так');
     expect(lib.trash()).toEqual([]);
     expect(await library.list('trash')).toEqual([]);
+  });
+
+  it('opening from the list navigates to /composition', async () => {
+    setup();
+    await lib.openFile(xmlFile());
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const f = TestBed.createComponent(LibraryPanel);
+    await f.whenStable();
+    await new Promise((r) => setTimeout(r, 30));
+    await f.whenStable();
+    const open = [...(f.nativeElement as HTMLElement).querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Відкрити');
+    open!.click();
+    await new Promise((r) => setTimeout(r, 30));
+    expect(navigate).toHaveBeenCalledWith(['/composition']);
   });
 });
 
