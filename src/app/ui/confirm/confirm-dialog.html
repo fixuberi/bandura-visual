@@ -1,0 +1,11 @@
+@let r = confirm.request();
+<dialog #dialog aria-labelledby="confirm-title" (close)="confirm.answer(false)">
+  <h2 id="confirm-title">{{ r?.title }}</h2>
+  @if (r?.detail) {
+    <p class="detail">{{ r?.detail }}</p>
+  }
+  <div class="buttons">
+    <button type="button" autofocus (click)="confirm.answer(false)">Скасувати</button>
+    <button type="button" class="ok" [class.danger]="r?.danger" (click)="confirm.answer(true)">{{ r?.ok }}</button>
+  </div>
+</dialog>

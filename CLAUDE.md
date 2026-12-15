@@ -63,7 +63,7 @@ Each module's `index.ts` is its entry point: its header comment explains how the
 
 - Renderer is sandboxed (`contextIsolation`, no Node, `sandbox`). Production serves the build from the custom scheme `app://bandura/`, not `file://`, because `fetch`, AudioWorklet and IndexedDB need it.
 - One bridge object: `electron/preload.ts` exposes `window.banduraDesktop`. Its type is `src/app/desktop/desktop-api.ts`, which both tsconfigs include. Renderer code checks that it is defined.
-- Channels: `recordings:save`, `recordings:show-folder`, `audio:open`, `recognize:scan`, `recognize:cancel`, event `recognize:progress`. A new channel = type in `desktop-api.ts` + preload + `ipcMain.handle` in `main.ts` (validate arguments there).
+- Channels: `recordings:save`, `recordings:show-folder`, `recordings:show-file`, `audio:open`, `recognize:scan`, `recognize:cancel`, event `recognize:progress`. A new channel = type in `desktop-api.ts` + preload + `ipcMain.handle` in `main.ts` (validate arguments there).
 - CSP is set in `main.ts` (`buildCsp`). `blob:` is allowed for the AudioWorklets.
 - Smoke mode: `BANDURA_SMOKE=1` (+ `_SCAN`, `_AUDIO`, `_IDB`, `_USERDATA`) drives the real app and prints `SMOKE {json}`. See the header of `electron/main.ts`.
 

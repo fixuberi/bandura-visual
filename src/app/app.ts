@@ -1,19 +1,22 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { ConfirmDialog } from './ui/confirm/confirm-dialog';
 
 /**
- * The shell: a left rail (nav icons) + <router-outlet>. Routes (app.routes.ts, path URLs, start on library):
+ * The shell: a left rail (nav icons) + <router-outlet> + the one confirm dialog (ui/confirm). Routes (app.routes.ts, path URLs, start on library):
  *   library → «Бібліотека», composition → «Композиція» (the player screen), instruments → «Інструменти».
  *   PlayerSession & co. are root services, so leaving «Композиція» unloads nothing.
  * How the app is put together:
  *
- *   pages/            one folder per route: library/ (heading + the list from library/panel), composition/ (the player
+ *   pages/            one folder per route: library/ (header, «Зараз відкрито», library/shelf or library/trash), composition/ (the player
  *                     screen), instruments/ («Калібрування» + recognizer progress/errors).
  *   transport/        Transport behind the TRANSPORT token (real Web Audio transport; SilentTransport is the silent alternative, see app.config.ts)
  *                     + FrameClock: the one requestAnimationFrame loop reading transport.now() (O14).
  *   session/          PlayerSession: open file / demo → Score → Timeline → Transport; playback state as signals.
- *   library/          LibrarySession + «Бібліотека» list: opened files and scans are saved locally (core/library, IndexedDB);
- *                     the last opened one is reopened on start (main.ts), else the demo; edits autosave (autosave.ts).
+ *   library/          LibrarySession: opened files and scans are saved locally (core/library, IndexedDB); the last opened
+ *                     one is reopened on start (main.ts), else the demo; edits autosave (autosave.ts). What «Бібліотека»
+ *                     shows: shelf/ (scans, files, recordings in columns), trash/, wording.ts.
+ *   ui/               shared controls: confirm/ (Confirm.ask → modal <dialog>), menu/ («⋯» on the popover attribute).
  *   editing/          EditSession: fixes to the loaded Score (core/score/edit) — undo/redo, selection, grid, keys;
  *                     reloads the player and autosaves. Used by the piano-roll, the missing-notes panel (M3a), the scan
  *                     panel and scan import (states aligned by notehead x right after recognition, D19).
@@ -39,7 +42,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
  */
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, ConfirmDialog],
   templateUrl: './app.html',
   styleUrl: './app.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -57,7 +57,7 @@ describe('RecordingRecognizer (calibrate → save → transcribe → player + li
     expect(piece.score.source).toBe('recording');
     expect(piece.score.notes.length).toBeGreaterThan(5);
     expect(session.playback().metronome).toBe(false);
-    const [entry] = await library.list();
+    const [entry] = (await library.shelf()).recordings;
     expect(entry).toMatchObject({ source: 'recording', recording: { fileName: 'chords.wav', path: 'C:\\Записи\\chords.wav', sampleRate: 48000 } });
     expect(piece.compositionId).toBe(entry.id);
     expect(rec.busy()).toBeNull();

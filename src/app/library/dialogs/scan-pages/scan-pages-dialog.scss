@@ -1,0 +1,60 @@
+dialog {
+  width: min(900px, 94vw);
+  height: 90vh;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--bv-ink) 40%, transparent);
+  border-radius: 10px;
+  background: var(--bv-paper);
+  color: var(--bv-ink);
+  box-shadow: 0 10px 40px color-mix(in srgb, var(--bv-ink) 25%, transparent);
+
+  &::backdrop {
+    background: color-mix(in srgb, var(--bv-ink) 30%, transparent);
+  }
+
+  &[open] {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border-bottom: 1px solid color-mix(in srgb, var(--bv-ink) 22%, transparent);
+}
+
+h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.close {
+  border: 0;
+  background: none;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.sheets {
+  flex: 1;
+  overflow: auto;
+  padding: 12px 18px;
+}
+
+img {
+  display: block;
+  max-width: none;
+  height: auto;
+  margin: 0 0 12px;
+  border: 1px solid color-mix(in srgb, var(--bv-ink) 22%, transparent);
+}
+
+.dim {
+  opacity: 0.6;
+}

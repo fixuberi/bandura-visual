@@ -1,0 +1,72 @@
+// Not encapsulated (see menu.ts): every rule is under .bv-menu.
+.bv-menu {
+  display: inline-block;
+}
+
+.bv-menu .bv-menu-button {
+  border: 0;
+  background: none;
+  padding: 0 8px;
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+// a text trigger keeps the normal button look
+.bv-menu .bv-menu-button.primary {
+  padding: revert;
+  font-size: inherit;
+  line-height: inherit;
+  border: 1px solid var(--bv-ink);
+  background: var(--bv-ink);
+  color: var(--bv-paper);
+}
+
+.bv-menu.align-start .bv-menu-list {
+  position-area: bottom span-right;
+}
+
+.bv-menu .bv-menu-list {
+  // top layer: placed under the button by anchor positioning, right edges aligned; flips up near the bottom
+  inset: auto;
+  margin: 4px 0;
+  position-area: bottom span-left;
+  position-try-fallbacks: flip-block;
+  min-width: 240px;
+  padding: 6px;
+  border: 1px solid color-mix(in srgb, var(--bv-ink) 40%, transparent);
+  border-radius: 8px;
+  background: var(--bv-paper);
+  color: var(--bv-ink);
+  box-shadow: 0 6px 24px color-mix(in srgb, var(--bv-ink) 18%, transparent);
+
+  > button {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 8px;
+    border: 0;
+    background: none;
+    text-align: left;
+    padding: 6px 10px;
+    border-radius: 6px;
+
+    &:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--bv-ink) 10%, var(--bv-paper));
+    }
+
+    &.danger {
+      color: var(--bv-error);
+    }
+  }
+
+  .dim {
+    margin-left: auto;
+    opacity: 0.6;
+  }
+
+  > hr {
+    border: 0;
+    border-top: 1px solid color-mix(in srgb, var(--bv-ink) 22%, transparent);
+    margin: 4px 0;
+  }
+}

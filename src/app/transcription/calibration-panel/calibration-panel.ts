@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, effect, inject, viewChild } from '@angular/core';
 import type { MeasuredString } from '../../../core/recognition/recording';
-import { formatDate } from '../../library/panel/wording';
+import { formatDate } from '../../library/wording';
 import { RecordingRecognizer } from '../recording-recognizer';
 
 /**

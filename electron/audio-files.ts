@@ -3,7 +3,7 @@
  * folder; the renderer gets its bytes and path (the path is kept with the transcribed composition for MR.4).
  * Smoke: `BANDURA_SMOKE_AUDIO="<calibration.wav>;<recording.wav>"` — each call takes the next file instead of a dialog.
  */
-import { dialog, type BrowserWindow } from 'electron';
+import { dialog, shell, type BrowserWindow } from 'electron';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { AudioFile } from '../src/app/desktop/desktop-api';
@@ -26,6 +26,22 @@ export async function openAudioFile(win: BrowserWindow | null, purpose: unknown)
   if (stat.size > MAX_BYTES) throw new Error('файл завеликий');
   const bytes = await fs.promises.readFile(file);
   return { fileName: path.basename(file), path: file, bytes: new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength) };
+}
+
+/**
+ * «Показати файл» (BV-10): reveals one audio file in the system file manager. Only an absolute path to an existing file
+ * with an audio extension is accepted; anything else → false (no throw).
+ */
+export function showRecordingFile(file: unknown): boolean {
+  if (typeof file !== 'string' || file.length === 0 || file.length > 1000 || file.includes('\0') || !path.isAbsolute(file)) return false;
+  if (!AUDIO_EXT.includes(path.extname(file).slice(1).toLowerCase())) return false;
+  try {
+    if (!fs.statSync(file).isFile()) return false;
+  } catch {
+    return false;
+  }
+  shell.showItemInFolder(file);
+  return true;
 }
 
 async function pick(win: BrowserWindow | null, title: string): Promise<string | null> {

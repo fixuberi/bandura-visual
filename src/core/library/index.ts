@@ -25,7 +25,7 @@
  *   scanToTrash / restoreScan         the scan with its active compositions / with those that went with it
  *   purgeScan               scan, pages, all its compositions and their versions
  *   Any change of a scan's composition set bumps the scan's rev and updatedAt.
- *   shelf(), trash()        grouped reads for the library page (views/groups.ts); list(view) = flat, until BV-21
+ *   shelf(), trash()        grouped reads for the library page (views/groups.ts)
  *   get(id), history(id), pages(id)   reads; pages are the composition's scan's
  *   saveCalibration / latestCalibration / calibrations   string calibrations per instrument (F15), append-only;
  *                           the newest is the active one. Recordings keep only a reference to their audio file
@@ -101,8 +101,6 @@ export interface CreateOptions {
 }
 
 export interface Library {
-  /** Flat: active (newest change first) or the trash (newest deletion first). Goes with BV-21. */
-  list(view?: 'active' | 'trash'): Promise<CompositionInfo[]>;
   /** The active library grouped: scans with their compositions, files, recordings. */
   shelf(): Promise<Shelf>;
   /** Trashed scans with the compositions that went with them, and compositions trashed alone. */
@@ -156,7 +154,7 @@ export function openLibrary(opts: LibraryOptions = {}): Library {
   const now = opts.now ?? Date.now;
   const uuid = () => globalThis.crypto.randomUUID();
   const rw = <T>(work: () => Promise<T>) => db.dexie.transaction('rw', [db.scans, db.compositions, db.versions, db.pages], work);
-  const read = <T>(work: () => Promise<T>) => db.dexie.transaction('r', [db.scans, db.compositions], work);
+  const read = <T>(work: () => Promise<T>) => db.dexie.transaction('r', [db.scans, db.compositions, db.versions], work);
 
   async function row(id: string): Promise<CompositionRow> {
     const r = await db.compositions.get(id);
@@ -169,6 +167,15 @@ export function openLibrary(opts: LibraryOptions = {}): Library {
     if (!s) throw new Error(`скан не знайдено: ${id}`);
     return s;
   }
+
+  /** Versions per composition: one pass over the compositionId index keys, no documents loaded. Inside a transaction. */
+  async function versionCounts(): Promise<Map<string, number>> {
+    const counts = new Map<string, number>();
+    await db.versions.orderBy('compositionId').eachKey((k) => void counts.set(k as string, (counts.get(k as string) ?? 0) + 1));
+    return counts;
+  }
+
+  const countVersions = (id: string) => db.versions.where('compositionId').equals(id).count();
 
   const ofScan = (scanId: string) => db.compositions.where('scanId').equals(scanId).toArray();
 
@@ -245,30 +252,18 @@ export function openLibrary(opts: LibraryOptions = {}): Library {
   }
 
   return {
-    list(view = 'active') {
-      return read(async () => {
-        const [rows, scans] = await Promise.all([db.compositions.toArray(), db.scans.toArray()]);
-        const byId = new Map(scans.map((s) => [s.id, s]));
-        const trash = view === 'trash';
-        return rows
-          .filter((r) => (r.deletedAt !== null) === trash)
-          .sort((a, b) => (trash ? b.deletedAt! - a.deletedAt! : b.updatedAt - a.updatedAt))
-          .map((r) => compositionInfo(r, r.scanId ? byId.get(r.scanId) : undefined));
-      });
-    },
-
     shelf() {
-      return read(async () => shelfOf(await db.scans.toArray(), await db.compositions.toArray()));
+      return read(async () => shelfOf(await db.scans.toArray(), await db.compositions.toArray(), await versionCounts()));
     },
 
     trash() {
-      return read(async () => trashOf(await db.scans.toArray(), await db.compositions.toArray()));
+      return read(async () => trashOf(await db.scans.toArray(), await db.compositions.toArray(), await versionCounts()));
     },
 
     get(id) {
       return read(async () => {
         const r = await db.compositions.get(id);
-        return r ? composition(r, r.scanId ? await db.scans.get(r.scanId) : undefined) : null;
+        return r ? composition(r, r.scanId ? await db.scans.get(r.scanId) : undefined, await countVersions(id)) : null;
       });
     },
 
@@ -345,7 +340,7 @@ export function openLibrary(opts: LibraryOptions = {}): Library {
         if (!v || v.compositionId !== id) throw new Error(`версію не знайдено: ${versionId}`);
         await snapshotRow(r, 'before-restore');
         const scan = r.scanId ? await db.scans.get(r.scanId) : undefined;
-        if (v.contentHash === r.contentHash) return composition(await row(id), scan);
+        if (v.contentHash === r.contentHash) return composition(await row(id), scan, await countVersions(id));
         const next: CompositionRow = {
           ...(await row(id)),
           doc: { ...v.doc, id, title: r.title },
@@ -354,7 +349,7 @@ export function openLibrary(opts: LibraryOptions = {}): Library {
           updatedAt: now(),
         };
         await db.compositions.put(next);
-        return composition(next, scan);
+        return composition(next, scan, await countVersions(id));
       });
     },
 
@@ -488,8 +483,8 @@ function calibrationInfo(r: CalibrationRow): CalibrationInfo {
   return { id: r.id, instrumentId: r.instrumentId, createdAt: r.createdAt, sourceName: r.sourceName };
 }
 
-function composition(r: CompositionRow, scan: ScanRow | undefined): Composition {
-  return { ...compositionInfo(r, scan), score: { ...scoreFromJson(r.doc), id: r.id, title: r.title } };
+function composition(r: CompositionRow, scan: ScanRow | undefined, versionCount: number): Composition {
+  return { ...compositionInfo(r, scan, versionCount), score: { ...scoreFromJson(r.doc), id: r.id, title: r.title } };
 }
 
 function versionInfo(v: VersionRow): VersionInfo {

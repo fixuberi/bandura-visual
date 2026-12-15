@@ -111,15 +111,15 @@ Other refactoring stories are added by the refactoring-sessions workflow.
   - [x] Migration tests on fake-indexeddb
 
 ### BV-21 (Linear BV-10) The «Бібліотека» page
-- **Status:** ⬜ · **Priority:** High · **Estimate:** 5 · **Assignee:** agent:opus · **Depends on:** BV-10, BV-11, BV-20
+- **Status:** ✅ · **Priority:** High · **Estimate:** 5 · **Assignee:** agent:opus · **Depends on:** BV-10, BV-11, BV-20 · **Plan:** [library-page/plan.md](../library-page/plan.md)
 - **What:** a separate page instead of the «Бібліотека» dialog, per [library.html](../page-wireframes/wireframes/library.html) (D38). Dashed annotation blocks in the wireframes are notes, not UI — do not build them.
 - **Done when:**
-  - [ ] Groups «Скани» (with compositions under each), «Файли», «Записи»; filter «усі / композиції / вправи» (all / compositions / exercises)
-  - [ ] Open, rename, to trash, restore, delete forever; on a row only «Відкрити» and «Версії (N)» are visible, the rest is in a «⋯» menu; «У кошик» and «Видалити назавжди» ask in a confirm dialog (D38)
-  - [ ] A scan card has no thumbnail; «Переглянути скан» (View scan) opens its pages in a dialog (D38)
-  - [ ] Versions: the row's «Версії (N)» button opens a dialog with «Зберегти версію» (Save version) and the list with «Відновити» (Restore) (D38)
-  - [ ] The old «Бібліотека» dialog is removed
-  - [ ] You: UI check
+  - [x] Groups «Скани» (with compositions under each), «Файли», «Записи»; filter «усі / композиції / вправи» (all / compositions / exercises)
+  - [x] Open, rename, to trash, restore, delete forever; on a row only «Відкрити» and «Версії (N)» are visible, the rest is in a «⋯» menu; «У кошик» and «Видалити назавжди» ask in a confirm dialog (D38)
+  - [x] A scan card has no thumbnail; «Переглянути скан» (View scan) opens its pages in a dialog (D38)
+  - [x] Versions: the row's «Версії (N)» button opens a dialog with «Зберегти версію» (Save version) and the list with «Відновити» (Restore) (D38)
+  - [x] The old «Бібліотека» dialog is removed
+  - [x] You: UI check
 
 ## E4 Instruments (D25, D28, D32)
 

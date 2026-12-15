@@ -1,0 +1,32 @@
+<dialog #dialog aria-labelledby="versions-title" (close)="closed.emit()">
+  <header>
+    <h2 id="versions-title">Версії — {{ composition().title }}</h2>
+    <button type="button" class="close" title="Закрити" aria-label="Закрити" (click)="close()">×</button>
+  </header>
+  <div class="body">
+    <p class="save">
+      <button type="button" [disabled]="!canSave()" (click)="save()">Зберегти версію</button>
+      <span class="dim">поточний стан — у нову версію</span>
+    </p>
+    @if (status()) {
+      <p class="status" role="status">{{ status() }}</p>
+    }
+    @if (session.error(); as error) {
+      <p class="error" role="alert">{{ error }}</p>
+    }
+    <table>
+      <thead>
+        <tr><th>Дата</th><th>Причина</th><th></th></tr>
+      </thead>
+      <tbody>
+        @for (v of versions(); track v.id) {
+          <tr>
+            <td class="num">{{ formatDate(v.createdAt) }}</td>
+            <td>{{ reasonLabel[v.reason] }}</td>
+            <td><button type="button" (click)="restore(v)">Відновити</button></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</dialog>

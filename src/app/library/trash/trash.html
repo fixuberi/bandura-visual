@@ -1,0 +1,36 @@
+@let t = trash();
+<h2>Кошик ({{ lib.trashCount() }})</h2>
+@if (!lib.trashCount()) {
+  <p class="dim">Кошик порожній.</p>
+}
+@for (s of t.scans; track s.id) {
+  <article class="card scan">
+    <div class="item">
+      <span class="title">{{ s.title }}</span>
+      <span class="meta">{{ meta(s) }}</span>
+      <span class="actions">
+        <button type="button" (click)="lib.restoreScan(s.id)">Відновити</button>
+        <button type="button" class="danger" (click)="purgeScan(s.id)">Видалити назавжди</button>
+      </span>
+    </div>
+    @if (s.compositions.length) {
+      <ul class="items" aria-label="Композиції">
+        @for (c of s.compositions; track c.id) {
+          <li>{{ c.title }}</li>
+        }
+      </ul>
+    }
+  </article>
+}
+@for (c of t.compositions; track c.id) {
+  <article class="card composition">
+    <div class="item">
+      <span class="title">{{ c.title }}</span>
+      <span class="meta">{{ meta(c) }}</span>
+      <span class="actions">
+        <button type="button" (click)="lib.restoreFromTrash(c.id)">Відновити</button>
+        <button type="button" class="danger" (click)="purge(c.id)">Видалити назавжди</button>
+      </span>
+    </div>
+  </article>
+}
