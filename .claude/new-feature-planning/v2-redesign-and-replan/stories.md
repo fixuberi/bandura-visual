@@ -102,8 +102,8 @@ Other refactoring stories are added by the refactoring-sessions workflow.
 ## E3 Library (D31)
 
 ### BV-20 (Linear BV-9) Model: scans, type, groups
-- **Status:** ⬜ · **Priority:** High · **Estimate:** 3 · **Assignee:** agent:opus · **Depends on:** BV-01
-- **What:** a "Scan" entity (pages, title, type "composition / exercise", date) → compositions under it; files and recordings — separate groups. Dexie schema 3 with migration.
+- **Status:** 🔄 · **Priority:** High · **Estimate:** 3 · **Assignee:** agent:opus · **Depends on:** BV-01
+- **What:** a "Scan" entity (pages, title, type "composition / exercise", date) → compositions under it; files and recordings — separate groups. Dexie schema 3 with migration. Architecture: [library-scans/architecture.md](../library-scans/architecture.md).
 - **Done when:**
   - [ ] Existing records with scan pages migrate into a "Scan" + composition, nothing is lost
   - [ ] Re-recognizing the same scan — a new composition under the same "Scan"
