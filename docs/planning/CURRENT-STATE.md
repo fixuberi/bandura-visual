@@ -1,38 +1,42 @@
 # Current Development State
 
-> Last Updated: 2026-12-14
-> Session: session-2026-12-14-2133 (ended)
+> Last Updated: 2026-12-15
+> Session: session-2026-12-15-0914 (ended)
 
 ## Active Work
 
 ### In Progress
-- None
+- BV-10 «Бібліотека» page — done, PR #4 open (waiting for merge)
 
 ### Blocked
 - BV-17…19 (stories BV-40…42) Kobzar recording — waiting for samples (D33)
 
 ### Recently Completed
-- E1 Refactoring: remove hands — BV-1, BV-2, BV-3 (PR #1, merged 2026-12-14)
-- Workflow setup: angular-electron variant, Linear / Coda / GitHub bound
+- BV-4 Page wireframes (D38), BV-5 Routing (PR #2), BV-9 Library scans model (PR #3), BV-10 Library page (PR #4)
+- D39: always 21 strings; BV-12 canceled
 
 ## Next Priorities
 
-1. BV-4 Page wireframes (story BV-10) — you choose the «Композиція» variant
-2. BV-5 Routing: «Бібліотека», «Композиція», «Інструменти» (story BV-11)
-3. BV-9 Library model: scans, type, groups (story BV-20); BV-11 Multiple banduras (story BV-30)
+1. BV-7 Redesign of the «Композиція» page (story BV-13) — unblocked
+2. BV-11 Multiple banduras (story BV-30) → BV-15 «Інструменти» (story BV-34), BV-13 calibration note, BV-14 wizard, BV-16 tuner
+3. BV-6 The «Відкрити» dialog (story BV-12) — replaces the «Відкрити ▾» menu
 
 ## Open Questions
 
-- R5 (plan v2): string count range for the wizard and drawing (recommended 10–40)
+- None
 
 ## Technical Debt
 
+- Bundle at 595.1 kB of the 600 kB initial budget
+- «Розпізнати ще раз» from stored pages needs a renderer → main channel (T1 in library-scans)
 - CI review workflows fail: no `ANTHROPIC_API_KEY` secret
-- Old library records with hands: hash includes hands until next save (Q2, accepted)
+- Merged branches to delete: `refactor/remove-hands`, `feat/bv-5-routing`, `feat/bv-9-library-scans`
 
 ## Notes
 
-- Backlog source of truth: `.claude/new-feature-planning/v2-redesign-and-replan/stories.md`; Linear IDs (BV-1…26) differ from story refs (BV-00…72), mapping in the story headings.
+- Backlog source of truth: `.claude/new-feature-planning/v2-redesign-and-replan/stories.md`; Linear IDs (BV-1…26) differ from story refs (BV-00…72).
+- Library is on Dexie schema 4 (scans, pages); builds before BV-9 cannot open it.
+- PRs target `main`.
 
 ---
 
