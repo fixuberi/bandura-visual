@@ -1,19 +1,18 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { BanduraView } from './bandura/bandura-view';
-import { ChordSheet } from './chord-sheet/chord-sheet';
-import { MissingNotes } from './missing-notes/missing-notes';
-import { PianoRoll } from './piano-roll/piano-roll';
-import { PlayerControls } from './player-controls/player-controls';
-import { ScanLink } from './scan-viewer/scan-link';
-import { ScanViewer } from './scan-viewer/scan-viewer';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 /**
- * The player screen. How the app is put together:
+ * The shell: a left rail (nav icons) + <router-outlet>. Routes (app.routes.ts, path URLs, start on library):
+ *   library → «Бібліотека», composition → «Композиція» (the player screen), instruments → «Інструменти».
+ *   PlayerSession & co. are root services, so leaving «Композиція» unloads nothing.
+ * How the app is put together:
  *
+ *   pages/            one folder per route: library/ (heading + the list from library/panel), composition/ (the player
+ *                     screen), instruments/ («Калібрування» + recognizer progress/errors).
  *   transport/        Transport behind the TRANSPORT token (real Web Audio transport; SilentTransport is the silent alternative, see app.config.ts)
  *                     + FrameClock: the one requestAnimationFrame loop reading transport.now() (O14).
  *   session/          PlayerSession: open file / demo → Score → Timeline → Transport; playback state as signals.
- *   library/          LibrarySession + «Бібліотека» dialog: opened files and scans are saved locally (core/library, IndexedDB);
+ *   library/          LibrarySession + «Бібліотека» list: opened files and scans are saved locally (core/library, IndexedDB);
  *                     the last opened one is reopened on start (main.ts), else the demo; edits autosave (autosave.ts).
  *   editing/          EditSession: fixes to the loaded Score (core/score/edit) — undo/redo, selection, grid, keys;
  *                     reloads the player and autosaves. Used by the piano-roll, the missing-notes panel (M3a), the scan
@@ -40,12 +39,19 @@ import { ScanViewer } from './scan-viewer/scan-viewer';
  */
 @Component({
   selector: 'app-root',
-  imports: [PlayerControls, BanduraView, ChordSheet, PianoRoll, MissingNotes, ScanViewer],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './app.html',
   styleUrl: './app.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
-  protected readonly showLabels = signal(true);
-  protected readonly scan = inject(ScanLink);
+  protected readonly links = [
+    { path: '/library', title: 'Бібліотека', icon: 'M4 4h4v16H4zM10 4h4v16h-4zM16 5.5l3.4-1 3.3 15-3.4 1z' },
+    { path: '/composition', title: 'Композиція', icon: 'M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3zM9 18V5l11-2v12M20 15a3 3 0 1 1-3-3 3 3 0 0 1 3 3z' },
+    {
+      path: '/instruments',
+      title: 'Інструменти',
+      icon: 'M12 2.5v8.5M10 3.5h4M6.5 15.5c0-3.5 2.5-5 5.5-5s5.5 1.5 5.5 5-2.5 6-5.5 6-5.5-2.5-5.5-6zM10 14.5l4-.5',
+    },
+  ] as const;
 }

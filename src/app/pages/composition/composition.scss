@@ -1,0 +1,77 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'bar bar'
+    'stage scan'
+    'roll scan';
+  height: 100%;
+}
+
+.roll {
+  grid-area: roll;
+  min-width: 0;
+}
+
+.scan {
+  grid-area: scan;
+  width: clamp(320px, 36vw, 760px);
+}
+
+.toolbar {
+  grid-area: bar;
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 8px 14px;
+  border-bottom: 1px solid color-mix(in srgb, var(--bv-ink) 30%, transparent);
+}
+
+h1 {
+  margin: 2px 0 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.stage {
+  grid-area: stage;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 12px;
+  min-height: 0;
+  padding: 8px 14px;
+}
+
+.bandura {
+  min-height: 0;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+  overflow: auto;
+}
+
+.legend {
+  margin: auto 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 2px 0;
+  }
+
+  i {
+    width: 14px;
+    height: 6px;
+    border-radius: 3px;
+  }
+}

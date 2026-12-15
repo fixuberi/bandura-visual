@@ -1,27 +1,11 @@
-dialog {
-  width: min(760px, 92vw);
-  max-height: 80vh;
-  padding: 12px 16px 16px;
-  border: 1px solid color-mix(in srgb, var(--bv-ink) 30%, transparent);
-  border-radius: 8px;
-  background: var(--bv-paper);
-  color: var(--bv-ink);
-
-  &::backdrop {
-    background: color-mix(in srgb, var(--bv-ink) 35%, transparent);
-  }
+:host {
+  display: block;
 }
 
 .head {
   display: flex;
   align-items: center;
   gap: 14px;
-}
-
-h2 {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 600;
 }
 
 .tabs {
@@ -32,10 +16,6 @@ h2 {
     background: color-mix(in srgb, var(--bv-ink) 14%, var(--bv-paper));
     font-weight: 600;
   }
-}
-
-.close {
-  margin-left: auto;
 }
 
 p {

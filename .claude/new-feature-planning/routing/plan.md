@@ -1,6 +1,6 @@
 # Routing — BV-11 (Linear BV-5)
 
-Status: **in progress** · 2026-12-15
+Status: **done** · 2026-12-15
 Story: [stories.md → BV-11](../v2-redesign-and-replan/stories.md) · D24, D30, D37, D38 · wireframes: [page-wireframes](../page-wireframes/plan.md)
 
 Goal: three pages «Бібліотека» (Library), «Композиція» (Composition), «Інструменти» (Instruments) behind the Angular router, a shared left rail with the nav icons (variant B), start on «Бібліотека». The real page designs come later (BV-13, BV-21, BV-34); here the pages host what exists today.
@@ -14,6 +14,7 @@ Goal: three pages «Бібліотека» (Library), «Композиція» (
 | G3 | Path vs hash URLs | Path (`/library`, `/composition`, `/instruments`): main already falls back to `index.html` for extension-less paths (`serveApp`), `ng serve` does too | default |
 | G4 | Lazy routes | No: local app, three small pages; plain `component:` routes | default |
 | G5 | Playback when leaving «Композиція» | Keeps playing; `PlayerSession` is root, nothing is unloaded (story: going back does not unload) | default |
+| G7 | Initial bundle 555 kB > 500 kB budget (main: 453 kB; +102 kB is the router) | Raise the warning budget to 600 kB (`angular.json`): local app, size does not cost load time | approved |
 | G6 | Start URL in Electron | `loadURL(APP_ORIGIN + '/')`; `''` redirects to `library`; unknown paths → `library` | default |
 
 ## Design
@@ -38,19 +39,23 @@ App (shell)            app.ts / app.html: rail (nav icons, routerLink + routerLi
 
 | # | Chunk | Agent | Status |
 |---|---|---|---|
-| 1 | Router, shell + rail, three pages, library list on its page, calibration on Instruments, navigation on open / calibrate; specs | angular-specialist (Sonnet) | ← next |
-| 2 | Electron: `loadURL` root, smoke drivers navigate before scan / audio; `electron:compile`, basic smoke run | electron-specialist (Sonnet) | ⬜ |
-| 3 | You: UI check (start on «Бібліотека», open → «Композиція», back keeps the piece, reload on each page in Electron) | owner | ⬜ |
+| 1 | Router, shell + rail, three pages, library list on its page, calibration on Instruments, navigation on open / calibrate; specs | angular-specialist (Sonnet) | ✅ reviewed: 323 tests green, build OK (budget raised, G7) |
+| 2 | Electron: `loadURL` root, smoke drivers navigate before scan / audio; `electron:compile`, basic smoke run | electron-specialist (Sonnet) | ✅ reviewed: start URL `/`, smoke navigates by rail links, deep-link reload check; `tsc` green |
+| 3 | ✅ You: UI check (start on «Бібліотека», open → «Композиція», back keeps the piece, reload on each page in Electron) | owner | ✅ |
 
 ## Done when (from the story)
 
-- [ ] Start — «Бібліотека» (D30, D37)
-- [ ] Opening a composition leads to «Композиція»; going back to the library does not unload the composition
-- [ ] Reloading the window on any page gives no 404 under `app://`
-- [ ] Tests, build, electron:compile green
+- [x] Start — «Бібліотека» (D30, D37)
+- [x] Opening a composition leads to «Композиція»; going back to the library does not unload the composition
+- [x] Reloading the window on any page gives no 404 under `app://`
+- [x] Tests, build, electron:compile green — tests ✅, electron tsc ✅, build ✅ (budget 600 kB, G7)
 
 ## Log
 
 | Date | Event |
 |---|---|
 | 2026-12-15 | Plan; G1, G2 answered; G3–G6 defaults |
+| 2026-12-15 | Chunks 1 and 2 started in parallel on `feat/bv-5-routing` |
+| 2026-12-15 | Both chunks reviewed; tests / electron tsc green; build warns on budget (G7) |
+| 2026-12-15 | G7: warning budget → 600 kB; build clean |
+| 2026-12-15 | UI check passed; BV-11 done |

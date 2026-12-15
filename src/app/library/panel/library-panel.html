@@ -1,102 +1,96 @@
-<button type="button" [disabled]="!lib.available" (click)="show()">Бібліотека</button>
+<header class="head">
+  <span class="tabs" role="tablist">
+    <button type="button" role="tab" [attr.aria-selected]="view() === 'active'" (click)="view.set('active')">
+      Композиції ({{ lib.items().length }})
+    </button>
+    <button type="button" role="tab" [attr.aria-selected]="view() === 'trash'" (click)="view.set('trash')">
+      Кошик ({{ lib.trash().length }})
+    </button>
+  </span>
+</header>
 
-<dialog #dialog aria-labelledby="library-title" (close)="onClosed()">
-  <header class="head">
-    <h2 id="library-title">Бібліотека</h2>
-    <span class="tabs" role="tablist">
-      <button type="button" role="tab" [attr.aria-selected]="view() === 'active'" (click)="view.set('active')">
-        Композиції ({{ lib.items().length }})
-      </button>
-      <button type="button" role="tab" [attr.aria-selected]="view() === 'trash'" (click)="view.set('trash')">
-        Кошик ({{ lib.trash().length }})
-      </button>
-    </span>
-    <button type="button" class="close" (click)="close()">Закрити</button>
-  </header>
+@if (lib.currentId()) {
+  <p class="current">
+    Зараз: <strong>{{ session.piece()?.name }}</strong>
+    <button type="button" (click)="saveVersion()">Зберегти версію</button>
+  </p>
+} @else if (session.piece()) {
+  <p class="dim">Зараз відкрито демо — його в бібліотеку не зберігаємо.</p>
+}
+@if (status()) {
+  <p class="status" role="status">{{ status() }}</p>
+}
 
-  @if (lib.currentId()) {
-    <p class="current">
-      Зараз: <strong>{{ session.piece()?.name }}</strong>
-      <button type="button" (click)="saveVersion()">Зберегти версію</button>
-    </p>
-  } @else if (session.piece()) {
-    <p class="dim">Зараз відкрито демо — його в бібліотеку не зберігаємо.</p>
+@if (view() === 'active') {
+  @if (!lib.items().length) {
+    <p class="dim">Поки порожньо. Відкриті файли й скани зберігаються сюди самі.</p>
   }
-  @if (status()) {
-    <p class="status" role="status">{{ status() }}</p>
-  }
-
-  @if (view() === 'active') {
-    @if (!lib.items().length) {
-      <p class="dim">Поки порожньо. Відкриті файли й скани зберігаються сюди самі.</p>
-    }
-    <ul class="list">
-      @for (c of lib.items(); track c.id) {
-        <li [class.playing]="c.id === lib.currentId()">
-          <div class="item">
-            @if (renaming() === c.id) {
-              <input
-                #title
-                class="title-input"
-                type="text"
-                maxlength="200"
-                aria-label="Нова назва"
-                [value]="c.title"
-                (keydown.enter)="rename(c.id, title.value)"
-                (keydown.escape)="cancelRename($event)"
-              />
-              <span class="actions">
-                <button type="button" (click)="rename(c.id, title.value)">Зберегти</button>
-                <button type="button" (click)="renaming.set(null)">Скасувати</button>
-              </span>
-            } @else {
-              <span class="title">{{ c.title }}</span>
-              <span class="meta">{{ meta(c) }}</span>
-              <span class="actions">
-                <button type="button" (click)="open(c.id)">Відкрити</button>
-                <button type="button" (click)="renaming.set(c.id)">Перейменувати</button>
-                <button type="button" [attr.aria-expanded]="versionsOf() === c.id" (click)="toggleVersions(c.id)">Версії</button>
-                <button type="button" (click)="lib.moveToTrash(c.id)">У кошик</button>
-              </span>
-            }
-          </div>
-          @if (versionsOf() === c.id) {
-            <ol class="versions" aria-label="Версії">
-              @for (v of versions(); track v.id) {
-                <li>
-                  <span>{{ date(v.createdAt) }}</span>
-                  <span class="dim">{{ reasonLabel[v.reason] }}</span>
-                  <button type="button" (click)="restoreVersion(c.id, v.id)">Відновити</button>
-                </li>
-              }
-            </ol>
-          }
-        </li>
-      }
-    </ul>
-  } @else {
-    @if (!lib.trash().length) {
-      <p class="dim">Кошик порожній.</p>
-    }
-    <ul class="list">
-      @for (c of lib.trash(); track c.id) {
-        <li>
-          <div class="item">
-            <span class="title">{{ c.title }}</span>
-            <span class="meta">видалено {{ date(c.deletedAt!) }}</span>
+  <ul class="list">
+    @for (c of lib.items(); track c.id) {
+      <li [class.playing]="c.id === lib.currentId()">
+        <div class="item">
+          @if (renaming() === c.id) {
+            <input
+              #title
+              class="title-input"
+              type="text"
+              maxlength="200"
+              aria-label="Нова назва"
+              [value]="c.title"
+              (keydown.enter)="rename(c.id, title.value)"
+              (keydown.escape)="cancelRename($event)"
+            />
             <span class="actions">
-              <button type="button" (click)="lib.restoreFromTrash(c.id)">Відновити</button>
-              @if (confirmPurge() === c.id) {
-                <span>Видалити разом з версіями?</span>
-                <button type="button" class="danger" (click)="purge(c.id)">Так</button>
-                <button type="button" (click)="confirmPurge.set(null)">Ні</button>
-              } @else {
-                <button type="button" (click)="confirmPurge.set(c.id)">Видалити назавжди</button>
-              }
+              <button type="button" (click)="rename(c.id, title.value)">Зберегти</button>
+              <button type="button" (click)="renaming.set(null)">Скасувати</button>
             </span>
-          </div>
-        </li>
-      }
-    </ul>
+          } @else {
+            <span class="title">{{ c.title }}</span>
+            <span class="meta">{{ meta(c) }}</span>
+            <span class="actions">
+              <button type="button" (click)="open(c.id)">Відкрити</button>
+              <button type="button" (click)="renaming.set(c.id)">Перейменувати</button>
+              <button type="button" [attr.aria-expanded]="versionsOf() === c.id" (click)="toggleVersions(c.id)">Версії</button>
+              <button type="button" (click)="lib.moveToTrash(c.id)">У кошик</button>
+            </span>
+          }
+        </div>
+        @if (versionsOf() === c.id) {
+          <ol class="versions" aria-label="Версії">
+            @for (v of versions(); track v.id) {
+              <li>
+                <span>{{ date(v.createdAt) }}</span>
+                <span class="dim">{{ reasonLabel[v.reason] }}</span>
+                <button type="button" (click)="restoreVersion(c.id, v.id)">Відновити</button>
+              </li>
+            }
+          </ol>
+        }
+      </li>
+    }
+  </ul>
+} @else {
+  @if (!lib.trash().length) {
+    <p class="dim">Кошик порожній.</p>
   }
-</dialog>
+  <ul class="list">
+    @for (c of lib.trash(); track c.id) {
+      <li>
+        <div class="item">
+          <span class="title">{{ c.title }}</span>
+          <span class="meta">видалено {{ date(c.deletedAt!) }}</span>
+          <span class="actions">
+            <button type="button" (click)="lib.restoreFromTrash(c.id)">Відновити</button>
+            @if (confirmPurge() === c.id) {
+              <span>Видалити разом з версіями?</span>
+              <button type="button" class="danger" (click)="purge(c.id)">Так</button>
+              <button type="button" (click)="confirmPurge.set(null)">Ні</button>
+            } @else {
+              <button type="button" (click)="confirmPurge.set(c.id)">Видалити назавжди</button>
+            }
+          </span>
+        </div>
+      </li>
+    }
+  </ul>
+}

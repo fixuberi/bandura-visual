@@ -64,13 +64,13 @@ Other refactoring stories are added by the refactoring-sessions workflow.
   - [x] You: chose a variant, edits made (variant B, D38)
 
 ### BV-11 (Linear BV-5) Routing: «Бібліотека», «Композиція», «Інструменти»
-- **Status:** 🔄 · **Priority:** High · **Estimate:** 2 · **Assignee:** agent:sonnet · **Depends on:** BV-10
+- **Status:** ✅ · **Priority:** High · **Estimate:** 2 · **Assignee:** agent:sonnet · **Depends on:** BV-10
 - **What:** Angular router (there is none now) and navigation between the three pages; works under `app://` and on the dev server. Plan: [routing/plan.md](../routing/plan.md).
 - **Done when:**
-  - [ ] Start — «Бібліотека» (D30, D37)
-  - [ ] Opening a composition leads to «Композиція»; going back to the library does not unload the composition
-  - [ ] Reloading the window on any page gives no 404 under `app://`
-  - [ ] Tests, build, electron:compile green
+  - [x] Start — «Бібліотека» (D30, D37)
+  - [x] Opening a composition leads to «Композиція»; going back to the library does not unload the composition
+  - [x] Reloading the window on any page gives no 404 under `app://`
+  - [x] Tests, build, electron:compile green
 
 ### BV-12 (Linear BV-6) The «Відкрити» dialog
 - **Status:** ⬜ · **Priority:** High · **Estimate:** 3 · **Assignee:** agent:sonnet · **Depends on:** BV-11, BV-20

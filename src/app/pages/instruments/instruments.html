@@ -1,0 +1,10 @@
+<h1>Інструменти</h1>
+<div class="row">
+  <app-calibration-panel />
+  @if (recognizer.busy()) {
+    <span class="dim">{{ recognizer.progressText() }}</span>
+  }
+</div>
+@if (session.error(); as error) {
+  <p class="error" role="alert">{{ error }}</p>
+}
