@@ -8,6 +8,8 @@ import { readScoreFile } from './read-score-file';
 
 /** Relative to <base href>, so it works from the dev server and from Electron's file:// alike. */
 export const DEMO_URL = 'demo/chords.musicxml';
+/** The demo's name in the player; it is never saved, so `compositionId` stays null. */
+export const DEMO_NAME = 'Демо: акорди';
 
 export interface LoadedPiece {
   name: string;
@@ -47,7 +49,7 @@ export class PlayerSession {
   }
 
   async openDemo(): Promise<void> {
-    await this.loadFrom('Демо: акорди', DEMO_URL, async () => {
+    await this.loadFrom(DEMO_NAME, DEMO_URL, async () => {
       const response = await fetch(DEMO_URL);
       if (!response.ok) throw new Error(`демо недоступне (${response.status})`);
       return response.arrayBuffer();

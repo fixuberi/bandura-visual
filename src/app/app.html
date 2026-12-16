@@ -1,9 +1,15 @@
-<nav class="rail" aria-label="Розділи">
-  @for (l of links; track l.path) {
-    <a [routerLink]="l.path" routerLinkActive ariaCurrentWhenActive="page" [title]="l.title" [attr.aria-label]="l.title">
-      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="l.icon" /></svg>
-    </a>
+<div class="rail">
+  <nav class="links" aria-label="Розділи">
+    @for (l of links; track l.path) {
+      <a [routerLink]="l.path" routerLinkActive ariaCurrentWhenActive="page" [title]="l.title" [attr.aria-label]="l.title">
+        <app-icon [name]="l.icon" />
+      </a>
+    }
+  </nav>
+  @if (railSlot.template(); as tools) {
+    <hr />
+    <div class="slot"><ng-container *ngTemplateOutlet="tools" /></div>
   }
-</nav>
+</div>
 <main class="page"><router-outlet /></main>
 <app-confirm-dialog />

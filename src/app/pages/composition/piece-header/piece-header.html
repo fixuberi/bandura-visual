@@ -1,0 +1,19 @@
+@if (session.piece(); as piece) {
+  <h1>{{ piece.name }}</h1>
+  <span class="dim meta">{{ meta() }}</span>
+} @else {
+  <h1 class="none">Нічого не відкрито</h1>
+}
+
+@if (scan.busy()) {
+  <p class="status">
+    <span class="dim">{{ scan.progressText() }}</span>
+    <button type="button" (click)="scan.cancel()">Скасувати</button>
+  </p>
+}
+@if (recognizer.busy()) {
+  <p class="status dim">{{ recognizer.progressText() }}</p>
+}
+@if (session.error(); as error) {
+  <p class="error" role="alert">{{ error }}</p>
+}

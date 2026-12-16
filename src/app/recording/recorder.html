@@ -1,62 +1,57 @@
-<div class="row">
-  <strong>Запис</strong>
-  <label>
-    Мікрофон
-    <select
-      #input
-      [disabled]="state() !== 'idle'"
-      [value]="deviceId()"
-      (change)="deviceId.set(input.value)"
-    >
-      <option value="">Типовий пристрій</option>
-      @for (d of devices(); track d.deviceId; let i = $index) {
-        <option [value]="d.deviceId" [selected]="d.deviceId === deviceId()">{{ deviceLabel(d, i) }}</option>
-      }
-    </select>
-  </label>
+<label>
+  Мікрофон
+  <select #input [disabled]="state() !== 'idle'" [value]="deviceId()" (change)="deviceId.set(input.value)">
+    <option value="">Типовий пристрій</option>
+    @for (d of devices(); track d.deviceId; let i = $index) {
+      <option [value]="d.deviceId" [selected]="d.deviceId === deviceId()">{{ deviceLabel(d, i) }}</option>
+    }
+  </select>
+</label>
 
-  @if (state() === 'recording') {
-    <button type="button" class="stop" (click)="stop()">■ Стоп</button>
-  } @else {
-    <button type="button" class="rec" [disabled]="state() !== 'idle'" (click)="start()">● Записати</button>
-  }
+@if (state() === 'recording') {
+  <button type="button" class="stop" (click)="stop()">■ Стоп</button>
+} @else {
+  <button type="button" class="rec" [disabled]="state() !== 'idle'" (click)="start()">● Записати</button>
+}
 
-  <span class="live" [hidden]="state() !== 'recording'">
-    <span #time class="time">0:00.0</span>
-    <span class="meter" role="img" aria-label="Рівень сигналу"><span #bar class="bar"></span></span>
-    <span #clip class="clip" hidden>перевантаження</span>
-  </span>
-
-  <label class="name">
-    Назва
-    <input
-      #nameInput
-      type="text"
-      maxlength="100"
-      placeholder="запис РРРР-ММ-ДД ГГ-хх-сс"
-      [disabled]="state() === 'saving'"
-      [value]="name()"
-      (input)="name.set(nameInput.value)"
-    />
-  </label>
+<div class="live" [hidden]="state() !== 'recording'">
+  <span #time class="time">0:00.0</span>
+  <span class="meter" role="img" aria-label="Рівень сигналу"><span #bar class="bar"></span></span>
+  <span #clip class="clip" hidden>перевантаження</span>
 </div>
-
 @if (state() === 'recording' && inputInfo()) {
   <p class="info">{{ inputInfo() }}</p>
 }
+
+<label>
+  Назва
+  <input
+    #nameInput
+    type="text"
+    maxlength="100"
+    placeholder="запис РРРР-ММ-ДД ГГ-хх-сс"
+    [disabled]="state() === 'saving'"
+    [value]="name()"
+    (input)="name.set(nameInput.value)"
+  />
+</label>
+
 @if (saved(); as s) {
-  <p class="saved">
-    Збережено: <strong>{{ s.fileName }}</strong>
+  <div class="saved">
+    <p>
+      Збережено: <strong>{{ s.fileName }}</strong>
+      @if (!s.inFolder) {
+        <span class="dim">(завантажено через браузер)</span>
+      }
+    </p>
     @if (s.inFolder) {
       <button type="button" (click)="showFolder()">Показати теку</button>
-    } @else {
-      (завантажено через браузер)
     }
     @if (recognizer.lastTake()) {
       <button type="button" [disabled]="!!recognizer.busy()" (click)="recognize()">Розпізнати</button>
       <button type="button" [disabled]="!!recognizer.busy()" (click)="calibrateFromTake()">Калібрувати за цим записом</button>
     }
-  </p>
+  </div>
 }
 @if (error(); as e) {
   <p class="error" role="alert">{{ e }}</p>

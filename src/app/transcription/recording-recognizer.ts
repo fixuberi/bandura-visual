@@ -36,7 +36,7 @@ const PHASE_TEXT: Record<TranscribePhase, string> = { spectrum: 'спектр', 
  *   transcribe   take + active calibration → dsp/ (transcribeRecording) → Score (source 'recording', tempo 60) →
  *                player → library with a reference to the audio file (name, path, rate, length; no audio stored).
  *                No calibration → `NO_CALIBRATION_TEXT` in the player's error line.
- * One job at a time (`busy`, `progressText`); errors go to PlayerSession.error like the rest of the toolbar.
+ * One job at a time (`busy`, `progressText`); errors go to PlayerSession.error like the rest.
  */
 @Injectable({ providedIn: 'root' })
 export class RecordingRecognizer {

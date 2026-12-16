@@ -1,11 +1,9 @@
-<header class="toolbar">
-  <h1>Бандура</h1>
-  <app-player-controls [(showLabels)]="showLabels" />
-</header>
+<ng-template #railTools><app-composition-rail /></ng-template>
 
-<main class="stage">
-  <app-bandura-view class="bandura" [showLabels]="showLabels()" />
+<div class="stage">
+  <app-bandura-view class="bandura" [style.aspect-ratio]="banduraRatio" [showLabels]="view.showLabels()" />
   <aside class="side">
+    <app-piece-header />
     <app-chord-sheet />
     <app-missing-notes />
     <ul class="legend" aria-label="Позначення">
@@ -15,8 +13,12 @@
       <li><i style="background: var(--bv-loop)"></i>цикл</li>
     </ul>
   </aside>
-</main>
+</div>
 
+@if (edit.editing()) {
+  <app-edit-bar class="edit" />
+}
+<app-sound-bar class="sound" />
 <app-piano-roll class="roll" />
 
 @if (scan.open()) {

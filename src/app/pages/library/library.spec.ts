@@ -42,8 +42,10 @@ describe('LibraryPage', () => {
   beforeEach(async () => {
     library = openLibrary({ indexedDB: new IDBFactory(), IDBKeyRange });
     TestBed.configureTestingModule({
+      imports: [LibraryPage],
       providers: [provideRouter([]), { provide: TRANSPORT, useValue: new SilentTransport(() => 0) }, { provide: LIBRARY, useValue: library }],
     });
+    await TestBed.compileComponents(); // the page's @defer-ed dialogs load asynchronously (needs LibraryPage in imports)
     await library.create(score('voice-and-bandura', 'omr'), { title: 'Про Супруна', pages: [page('p1.png', [1])] });
     await library.create(score('grace-and-tuplets', 'omr'), { title: 'Арпеджіо', pages: [page('a.png', [2])], scanType: 'exercise' });
     await library.create(score('tie-and-repeat'), { title: 'Щедрик' });

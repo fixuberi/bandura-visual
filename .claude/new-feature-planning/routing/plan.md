@@ -12,7 +12,7 @@ Goal: three pages «Бібліотека» (Library), «Композиція» (
 | G1 | Content of «Бібліотека» / «Інструменти» before BV-21 / BV-34 | Move what exists: the library list (now the «Бібліотека» dialog) becomes the Library page body; the «Калібрування» (Calibration) button + dialog moves to Instruments | approved |
 | G2 | Nav rail in BV-5? | Yes: shell = left rail (3 icons) + `<router-outlet>`; composition groups come in BV-13 | approved |
 | G3 | Path vs hash URLs | Path (`/library`, `/composition`, `/instruments`): main already falls back to `index.html` for extension-less paths (`serveApp`), `ng serve` does too | default |
-| G4 | Lazy routes | No: local app, three small pages; plain `component:` routes | default |
+| G4 | Lazy routes | No: local app, three small pages; plain `component:` routes. **Changed by K6** ([composition-page](../composition-page/plan.md)): «Інструменти» lazy | default → changed |
 | G5 | Playback when leaving «Композиція» | Keeps playing; `PlayerSession` is root, nothing is unloaded (story: going back does not unload) | default |
 | G7 | Initial bundle 555 kB > 500 kB budget (main: 453 kB; +102 kB is the router) | Raise the warning budget to 600 kB (`angular.json`): local app, size does not cost load time | approved |
 | G6 | Start URL in Electron | `loadURL(APP_ORIGIN + '/')`; `''` redirects to `library`; unknown paths → `library` | default |

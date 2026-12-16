@@ -1,12 +1,49 @@
+// Wireframe composition-b: stage over the edit bar (only while editing), «Звук» and the roll; «Скан» on the right over all rows.
 :host {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) auto auto auto;
   grid-template-areas:
-    'bar bar'
     'stage scan'
+    'edit scan'
+    'sound scan'
     'roll scan';
   height: 100%;
+}
+
+.stage {
+  grid-area: stage;
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  min-height: 0;
+  padding: 16px 24px 8px;
+}
+
+// full height; the width follows the drawing's proportions (aspect-ratio from the template), shrinks if it must
+.bandura {
+  height: 100%;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  flex: none;
+  width: 320px;
+  min-height: 0;
+  overflow: auto;
+}
+
+.edit {
+  grid-area: edit;
+}
+
+.sound {
+  grid-area: sound;
+  min-width: 0;
 }
 
 .roll {
@@ -17,43 +54,6 @@
 .scan {
   grid-area: scan;
   width: clamp(320px, 36vw, 760px);
-}
-
-.toolbar {
-  grid-area: bar;
-  display: flex;
-  align-items: flex-start;
-  gap: 20px;
-  padding: 8px 14px;
-  border-bottom: 1px solid color-mix(in srgb, var(--bv-ink) 30%, transparent);
-}
-
-h1 {
-  margin: 2px 0 0;
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-
-.stage {
-  grid-area: stage;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 280px;
-  gap: 12px;
-  min-height: 0;
-  padding: 8px 14px;
-}
-
-.bandura {
-  min-height: 0;
-}
-
-.side {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  min-height: 0;
-  overflow: auto;
 }
 
 .legend {

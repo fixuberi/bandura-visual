@@ -25,7 +25,7 @@ const EMPTY_TRASH: Trash = { scans: [], compositions: [] };
  * opening another entry, restoring a version, «Зберегти версію» and when the page hides.
  * What the «Бібліотека» page shows: `shelf` (scans with their compositions, files, recordings) and `trashed`, both
  * re-read after every change. Composition ops take a composition id, scan ops (`…Scan`) a scan id.
- * Errors go to PlayerSession.error, like every other error of the toolbar.
+ * Errors go to PlayerSession.error, like every other error (shown on both pages).
  */
 @Injectable({ providedIn: 'root' })
 export class LibrarySession {

@@ -4,6 +4,7 @@ import {
   DestroyRef,
   ElementRef,
   afterNextRender,
+  computed,
   inject,
   signal,
   viewChild,
@@ -33,6 +34,8 @@ type State = 'idle' | 'starting' | 'recording' | 'saving';
  * through the Electron preload into Documents/Bandura Visual/Записи, or as a browser download.
  * The meter, the clip lamp and the elapsed time are written per frame, outside change detection (O14).
  * The saved take stays in memory (RecordingRecognizer.lastTake) for «Розпізнати» / «Калібрувати за цим записом» (F15).
+ * Lives in the «Запис» flyout of the «Композиція» rail (pages/composition/rail), laid out as one column; the rail reads
+ * `recording` (pressed mic) and `elapsed()` (the time under the mic, per frame) — the rest stays inside.
  */
 @Component({
   selector: 'app-recorder',
@@ -42,6 +45,8 @@ type State = 'idle' | 'starting' | 'recording' | 'saving';
 })
 export class Recorder {
   protected readonly state = signal<State>('idle');
+  /** A take is being recorded right now. */
+  readonly recording = computed(() => this.state() === 'recording');
   protected readonly devices = signal<InputDevice[]>([]);
   protected readonly deviceId = signal('');
   protected readonly name = signal('');
@@ -68,6 +73,11 @@ export class Recorder {
       this.stopFrames?.();
       this.session?.cancel();
     });
+  }
+
+  /** Seconds recorded so far (0 when not recording). Not a signal: read it per frame. */
+  elapsed(): number {
+    return this.session?.elapsed() ?? 0;
   }
 
   protected async start(): Promise<void> {
