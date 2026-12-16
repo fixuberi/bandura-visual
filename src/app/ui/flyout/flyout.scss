@@ -1,0 +1,38 @@
+// Not encapsulated (see flyout.ts): every rule is under .bv-flyout. The trigger look is `.bv-rail-tool` (styles/rail.scss).
+.bv-flyout {
+  display: inline-block;
+}
+
+.bv-flyout .bv-flyout-panel {
+  // top layer: to the right of the trigger, top edges aligned (extends down); bottom-aligned for items low in the rail
+  inset: auto;
+  margin: 0 0 0 10px;
+  position-area: right span-bottom;
+  position-try-fallbacks: flip-block;
+  min-width: 240px;
+  max-width: 360px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--bv-ink) 40%, transparent);
+  border-radius: 8px;
+  background: var(--bv-paper);
+  color: var(--bv-ink);
+  box-shadow: 0 6px 24px color-mix(in srgb, var(--bv-ink) 18%, transparent);
+
+  h3 {
+    margin: 0 0 6px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    opacity: 0.65;
+  }
+
+  hr {
+    border: 0;
+    border-top: 1px solid color-mix(in srgb, var(--bv-ink) 22%, transparent);
+    margin: 8px 0;
+  }
+}
+
+.bv-flyout.align-bottom .bv-flyout-panel {
+  position-area: right span-top;
+}

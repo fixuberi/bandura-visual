@@ -1,0 +1,28 @@
+// Shared by the shell rail's tools: the plain button (`.bv-rail-tool`, ✎ / ▶) and the flyout trigger (ui/flyout).
+// 48×48, radius 10 px as the nav links; `aria-pressed="true"` = on (ink background, as the active nav link).
+.bv-rail-tool {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--bv-ink) 10%, var(--bv-paper));
+  }
+
+  &[aria-pressed='true'] {
+    background: var(--bv-ink);
+    color: var(--bv-paper);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}

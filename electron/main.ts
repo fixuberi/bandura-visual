@@ -30,7 +30,7 @@
  *    AudioWorklet from blob:, fetch of demo/chords.musicxml), print
  *    `SMOKE {json}` and exit 0 (ok) / 1 (problems). Works with or without `--dev`.
  *    Drivers first navigate by clicking the rail links (`a[href="/composition"]`, `a[href="/instruments"]`).
- *    With `BANDURA_SMOKE_SCAN="<img1>;<img2>"` it also clicks «Відкрити скан…» (the dialog is bypassed with those files),
+ *    With `BANDURA_SMOKE_SCAN="<img1>;<img2>"` it also clicks «Скан…» in the rail's «Відкрити» (the dialog is bypassed with those files),
  *    waits for the real pipeline (Audiveris -> scoreFromScan -> player -> library) and reports the loaded piece / error.
  *    `BANDURA_SMOKE_IDB=write|read` checks that IndexedDB/localStorage persist under app:// across runs (write in one
  *    run, read in the next) and dumps the library (core/library rows: titles, pages, sizes).
@@ -287,17 +287,18 @@ async function runSmoke(win: BrowserWindow): Promise<void> {
   await Promise.race([reloaded, new Promise<void>((r) => setTimeout(r, 20000))]);
   await new Promise((r) => setTimeout(r, 2000));
   const deep = (await wc.executeJavaScript(
-    `({ path: location.pathname, rendered: !!document.querySelector('app-root')?.children.length, player: !!document.querySelector('app-player-controls') })`,
+    `({ path: location.pathname, rendered: !!document.querySelector('app-root')?.children.length, player: !!document.querySelector('app-composition-rail') })`,
   )) as { path: string; rendered: boolean; player: boolean };
   checks['deepLink'] = deep;
   if (deep.path !== '/composition' || !deep.rendered || !deep.player) problems.push('deep link reload on /composition failed');
 
   if (smokeScanPaths()) {
-    if (!(await gotoRoute(wc, '/composition', 'app-player-controls'))) problems.push('scan: no /composition page');
+    if (!(await gotoRoute(wc, '/composition', 'app-composition-rail'))) problems.push('scan: no /composition page');
     const t0 = Date.now();
-    // The start-up piece (demo / last composition) is already loaded: wait for the scan button to be busy and free again.
+    // The start-up piece (demo / last composition) is already loaded: «Скан…» in the rail's «Відкрити»; busy = the status line under the title.
     const scan = (await wc.executeJavaScript(`(async () => {
-      const btn = [...document.querySelectorAll('button')].find((b) => b.textContent.includes('скан'));
+      const btn = [...document.querySelectorAll('app-composition-rail button')].find((b) => b.textContent.trim().startsWith('Скан…'));
+      const busy = () => !!document.querySelector('app-piece-header .status');
       if (!btn) return { error: 'no scan button' };
       btn.click();
       const deadline = Date.now() + 15 * 60 * 1000;
@@ -306,18 +307,18 @@ async function runSmoke(win: BrowserWindow): Promise<void> {
         await new Promise((r) => setTimeout(r, 500));
         const err = document.querySelector('.error');
         if (err) return { error: err.textContent };
-        if (btn.disabled) started = true;
+        if (busy()) started = true;
         else if (started) {
           await new Promise((r) => setTimeout(r, 1500)); // library save after load
           const late = document.querySelector('.error');
           if (late) return { error: late.textContent };
           // M3b: open the «Скан» panel and count its pages and note boxes (data check, not a UI check).
-          const toggle = [...document.querySelectorAll('label')].find((l) => l.textContent.trim() === 'Скан')?.querySelector('input');
+          const toggle = [...document.querySelectorAll('label')].find((l) => l.textContent.trim() === 'Панель «Скан»')?.querySelector('input');
           if (toggle && !toggle.checked) toggle.click();
           await new Promise((r) => setTimeout(r, 2000));
           const viewer = document.querySelector('app-scan-viewer');
           const panel = viewer ? { pages: viewer.querySelectorAll('img').length, boxes: viewer.querySelectorAll('rect').length } : null;
-          return { name: document.querySelector('.name')?.textContent, panel };
+          return { name: document.querySelector('app-piece-header h1')?.textContent, panel };
         }
       }
       return { error: 'timeout' };
@@ -394,22 +395,23 @@ async function smokeAudio(): Promise<Record<string, unknown>> {
   if (!(await until(() => !dialog.querySelector('table.strings'), 10000))) return { ...out, error: 'calibration not saved' };
   out['active'] = dialog.querySelector('p strong')?.textContent ?? null;
   button(dialog, 'Закрити')?.click();
-  // «Відкрити запис…» lives on the player page: go there through the rail.
+  // «Запис…» (rail «Відкрити») lives on the player page: go there through the rail; busy = the status line under the title.
   (document.querySelector('a[href="/composition"]') as HTMLElement | null)?.click();
-  if (!(await until(() => !!document.querySelector('app-player-controls'), 10000))) return { ...out, error: 'no /composition page' };
+  if (!(await until(() => !!document.querySelector('app-composition-rail'), 10000))) return { ...out, error: 'no /composition page' };
   const t1 = performance.now();
-  const open = button(document, 'Відкрити запис…') as HTMLButtonElement | undefined;
+  const open = button(document.querySelector('app-composition-rail') ?? document, 'Запис…') as HTMLButtonElement | undefined;
+  const busy = () => !!document.querySelector('app-piece-header .status');
   if (!open) return { ...out, error: 'no open-recording button' };
   open.click();
   let started = false;
   const done = await until(() => {
-    if (open.disabled) started = true;
-    return (started && !open.disabled) || !!error();
+    if (busy()) started = true;
+    return (started && !busy()) || !!error();
   }, 300000);
   out['transcribeMs'] = Math.round(performance.now() - t1);
   if (!done) return { ...out, error: 'transcription timeout' };
   await sleep(1500); // library save after load
-  out['name'] = document.querySelector('app-player-controls .name')?.textContent ?? null;
+  out['name'] = document.querySelector('app-piece-header h1')?.textContent ?? null;
   out['error'] = error() ?? undefined;
   const req = <T>(r: IDBRequest<T>) => new Promise<T>((res, rej) => ((r.onsuccess = () => res(r.result)), (r.onerror = () => rej(r.error))));
   const lib = await req(indexedDB.open('bandura-visual-library'));

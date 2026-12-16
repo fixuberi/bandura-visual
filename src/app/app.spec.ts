@@ -39,7 +39,9 @@ describe('App shell and routes', () => {
     const current = (fixture.nativeElement as HTMLElement).querySelector('nav a[aria-current="page"]');
     expect(current?.getAttribute('href')).toBe('/composition');
     const el = harness.routeNativeElement as HTMLElement;
-    expect(el.textContent).toContain('Відкрити демо');
+    expect(el.querySelector('app-piece-header h1')?.textContent?.trim()).toBe('Нічого не відкрито');
+    // the page's tools are in the shell rail
+    expect((fixture.nativeElement as HTMLElement).querySelector('.rail .slot button[aria-label="Грати (пробіл)"]')).not.toBeNull();
     expect(el.querySelectorAll('[data-string]').length).toBe(21);
     expect(el.querySelectorAll('.labels text').length).toBe(21);
   });

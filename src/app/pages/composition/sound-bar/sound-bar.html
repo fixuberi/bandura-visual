@@ -1,0 +1,47 @@
+<h2 id="sound-title">Звук</h2>
+
+<label>
+  Темп
+  <input #tempo type="range" min="25" max="150" step="5" [value]="tempoPercent()" (input)="session.setTempo(+tempo.value / 100)" />
+  <output>{{ tempoPercent() }} %</output>
+</label>
+
+<label>
+  <input #metronome type="checkbox" [checked]="session.playback().metronome" (change)="session.setMetronome(metronome.checked)" />
+  Метроном
+</label>
+
+@if (hasMelody()) {
+  <label>
+    <input #voice type="checkbox" [checked]="session.playback().voice" (change)="session.setVoice(voice.checked)" />
+    Голос
+  </label>
+  <label>
+    Гучність голосу
+    <input
+      #voiceVolume
+      type="range"
+      min="0"
+      max="150"
+      step="5"
+      [value]="voicePercent()"
+      [disabled]="!session.playback().voice"
+      (input)="session.setVoiceVolume(+voiceVolume.value / 100)"
+    />
+    <output>{{ voicePercent() }} %</output>
+  </label>
+}
+
+<label title="Зсуває підсвітку відносно звуку; для Bluetooth-навушників зазвичай +150…+250 мс">
+  Затримка звуку
+  <input
+    #latency
+    type="range"
+    min="-300"
+    max="300"
+    step="10"
+    [value]="session.playback().latencyCalibrationMs"
+    (input)="session.setLatencyCalibration(+latency.value)"
+  />
+  <output>{{ session.playback().latencyCalibrationMs }} мс</output>
+</label>

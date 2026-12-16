@@ -6,9 +6,9 @@ import { RecordingRecognizer } from '../transcription/recording-recognizer';
 import { LibrarySession } from './library-session';
 
 /**
- * «Відкрити ▾» of the library page (B1): the same open actions as the «Композиція» toolbar (they call the same
- * services), and each one goes to «Композиція» when the piece is on its way, so loading / recognition progress shows
- * there. File and demo: after the piece is loaded; scan and recording: as soon as a file is picked (a cancelled
+ * «Відкрити» of both pages (B1): the library's «Відкрити ▾» and the «Композиція» rail flyout. Each one goes to
+ * «Композиція» when the piece is on its way, so loading / recognition progress shows there (already there: a no-op).
+ * File and demo: after the piece is loaded; scan and recording: as soon as a file is picked (a cancelled
  * dialog stays on the page). A failed open stays on the page, where the error shows.
  */
 @Injectable({ providedIn: 'root' })

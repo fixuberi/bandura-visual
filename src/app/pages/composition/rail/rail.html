@@ -1,0 +1,102 @@
+<app-flyout #openFly label="Відкрити">
+  <app-icon icon name="open" />
+  <div class="items">
+    @if (open.desktop) {
+      <button type="button" (click)="openFly.close(); open.scan()">Скан…</button>
+    }
+    <button type="button" (click)="openFly.close(); fileInput.click()">Файл… <span class="dim">MusicXML, MIDI</span></button>
+    @if (open.desktop) {
+      <button type="button" (click)="openFly.close(); open.recording()">Запис… <span class="dim">WAV</span></button>
+    }
+    <hr />
+    <button type="button" (click)="openFly.close(); toLibrary()">З бібліотеки…</button>
+    <button type="button" (click)="openFly.close(); open.demo()">Демо</button>
+  </div>
+</app-flyout>
+<input #fileInput type="file" hidden accept=".musicxml,.xml,.mid,.midi" (change)="openFile(fileInput)" />
+
+<hr />
+
+<button
+  type="button"
+  class="bv-rail-tool primary play"
+  [title]="playLabel()"
+  [attr.aria-label]="playLabel()"
+  [disabled]="!session.piece()"
+  (click)="session.togglePlay()"
+>
+  <app-icon [name]="session.playing() ? 'pause' : 'play'" />
+</button>
+<div class="time">
+  <span #now>0:00.0</span>
+  <span class="dim">{{ durationText() }}</span>
+</div>
+<input
+  #seek
+  class="seek"
+  type="range"
+  min="0"
+  step="0.01"
+  value="0"
+  aria-label="Позиція"
+  aria-orientation="vertical"
+  [max]="duration()"
+  [disabled]="!session.piece()"
+  (pointerdown)="seeking = true"
+  (pointerup)="seeking = false"
+  (pointercancel)="seeking = false"
+  (input)="session.seek(+seek.value)"
+/>
+
+<app-flyout label="Цикл" [pressed]="session.loopOn()">
+  <app-icon icon name="loop" />
+  <div class="stack">
+    <h3>Цикл</h3>
+    <label>
+      <input #loop type="checkbox" [checked]="session.loopOn()" [disabled]="!session.loopRange()" (change)="session.setLoopOn(loop.checked)" />
+      Цикл
+      <span class="dim">{{ loopText() }}</span>
+    </label>
+    <button type="button" [disabled]="!session.loopRange()" (click)="session.clearLoop()">Скинути</button>
+  </div>
+</app-flyout>
+
+<hr />
+
+<app-flyout label="Вигляд">
+  <app-icon icon name="view" />
+  <div class="stack">
+    <h3>Вигляд</h3>
+    <label>
+      <input #labels type="checkbox" [checked]="view.showLabels()" (change)="view.showLabels.set(labels.checked)" />
+      Назви струн
+    </label>
+    <label title="Панель зі сторінками скану: клік по ноті на стрічці показує її на скані, клік на скані — на стрічці">
+      <input #scan type="checkbox" [checked]="scanLink.open()" [disabled]="!session.piece()" (change)="scanLink.open.set(scan.checked)" />
+      Панель «Скан»
+    </label>
+  </div>
+</app-flyout>
+
+<button
+  type="button"
+  class="bv-rail-tool"
+  title="Редагувати"
+  aria-label="Редагувати"
+  [attr.aria-pressed]="edit.editing()"
+  [disabled]="!session.piece()"
+  (click)="edit.setEditing(!edit.editing())"
+>
+  <app-icon name="edit" />
+</button>
+
+<div class="record">
+  <app-flyout label="Запис" align="bottom" [pressed]="rec.recording()">
+    <app-icon icon name="mic" />
+    <div class="stack">
+      <h3>Запис</h3>
+      <app-recorder #rec />
+    </div>
+  </app-flyout>
+  <span #recTime class="rec-time" [hidden]="!rec.recording()">0:00.0</span>
+</div>

@@ -1,0 +1,15 @@
+<button
+  type="button"
+  class="bv-rail-tool bv-flyout-button"
+  aria-haspopup="true"
+  [attr.popovertarget]="id"
+  [attr.aria-pressed]="pressed()"
+  [attr.aria-label]="label()"
+  [title]="label()"
+  [style.anchor-name]="anchor"
+>
+  <ng-content select="[icon]" />
+</button>
+<div #panel class="bv-flyout-panel" popover="auto" [id]="id" role="group" [attr.aria-label]="label()" [style.position-anchor]="anchor">
+  <ng-content />
+</div>

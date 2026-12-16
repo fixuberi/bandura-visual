@@ -45,6 +45,7 @@ describe('Library page: dialogs, «Відкрити ▾», «Показати ф
     library = openLibrary({ indexedDB: new IDBFactory(), IDBKeyRange });
     window.banduraDesktop = desktop as typeof window.banduraDesktop;
     TestBed.configureTestingModule({
+      imports: [LibraryPage],
       providers: [
         provideRouter([]),
         { provide: TRANSPORT, useValue: new SilentTransport(() => 0) },
@@ -53,6 +54,7 @@ describe('Library page: dialogs, «Відкрити ▾», «Показати ф
         { provide: RecordingRecognizer, useValue: { openAndTranscribe: recordingOpen } },
       ],
     });
+    await TestBed.compileComponents(); // the page's @defer-ed dialogs load asynchronously (needs LibraryPage in imports)
     ids = {
       scan: (await library.create(score('voice-and-bandura', 'omr'), { title: 'Про Супруна', pages: [page('p1.png', [1]), page('p2.png', [2])] })).id,
       file: (await library.create(score('tie-and-repeat'), { title: 'Щедрик' })).id,

@@ -13,6 +13,32 @@
   border-right: 1px solid color-mix(in srgb, var(--bv-ink) 30%, transparent);
   background: color-mix(in srgb, var(--bv-ink) 4%, var(--bv-paper));
 
+  .links {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  hr {
+    width: 40px;
+    flex: none;
+    border: 0;
+    border-top: 1px solid color-mix(in srgb, var(--bv-ink) 30%, transparent);
+    margin: 0;
+  }
+
+  // the page's own tools; a tool may grow into the rest of the height (the vertical seek)
+  .slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+  }
+
   a {
     display: grid;
     place-items: center;
@@ -34,15 +60,6 @@
   }
 }
 
-.icon {
-  width: 24px;
-  height: 24px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
 
 .page {
   min-width: 0;

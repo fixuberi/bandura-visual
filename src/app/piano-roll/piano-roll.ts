@@ -10,12 +10,11 @@ import {
   viewChild,
 } from '@angular/core';
 import type { LoopRange } from '../../core/playback/contract';
-import type { AlignReference } from '../../core/score/edit';
 import { EditSession } from '../editing/edit-session';
-import { GRIDS } from '../editing/grid';
 import { keyAction } from '../editing/keyboard';
 import { ScanLink } from '../scan-viewer/scan-link';
 import { PlayerSession } from '../session/player-session';
+import { shortcutKey } from '../ui/keys';
 import { FrameClock } from '../transport/frame-clock';
 import { RollGesture, type GestureDrag, type GestureOutcome, type RollPointer } from './edit/gesture';
 import { noteAt, notesIn } from './edit/hit-test';
@@ -38,12 +37,6 @@ const MIN_LOOP_S = 0.05;
 /** Grid lines closer than this (px) are not drawn. */
 const MIN_GRID_PX = 6;
 
-const REFERENCES: readonly { id: AlignReference; label: string }[] = [
-  { id: 'auto', label: 'авто' },
-  { id: 'treble', label: 'верхній стан' },
-  { id: 'bass', label: 'нижній стан' },
-];
-
 /**
  * Piano roll under the bandura (F8): one row per string + «поза строєм», playhead following `now()`.
  * Click → seek; drag → loop range (O1: no bars); wheel → zoom.
@@ -60,8 +53,9 @@ const REFERENCES: readonly { id: AlignReference; label: string }[] = [
  * - render/draw-roll.ts — paints one frame on the canvas; render/draw-voice.ts — the lane's notes;
  *   render/draw-edit.ts — grid, selection, drag previews.
  * - edit/ — hit-test.ts (what is under the pointer), gesture.ts (pointer state machine), plan.ts (→ ScoreEdit).
- * Scan (M3b, app/scan-viewer ScanLink): a click on a note (seek or select) reveals it on the scan panel; the edit bar
- * holds the «Скан» toggle and, in «Редагувати», the rhythm repairs («Зсунути далі», «Вирівняти з іншим станом»).
+ * Scan (M3b, app/scan-viewer ScanLink): a click on a note (seek or select) reveals it on the scan panel.
+ * The roll has no bar of its own: «Редагувати» is the ✎ on the rail, the edit controls (grid, rhythm repairs, undo / redo)
+ * are «Композиція»'s edit bar (pages/composition/edit-bar), the «Скан» toggle is in «Вигляд». Under the canvas: the hint line.
  * This component wires them: repaints from the FrameClock only when time or data changed (O14).
  */
 @Component({
@@ -74,9 +68,7 @@ const REFERENCES: readonly { id: AlignReference; label: string }[] = [
 export class PianoRoll {
   protected readonly session = inject(PlayerSession);
   protected readonly edit = inject(EditSession);
-  protected readonly scanLink = inject(ScanLink);
-  protected readonly grids = GRIDS;
-  protected readonly references = REFERENCES;
+  private readonly scanLink = inject(ScanLink);
   private readonly canvasRef = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   private readonly model = computed(() => buildRollModel(this.session.instrument, this.session.piece()));
   protected readonly frameHeight = computed(() => FRAME_H + (this.model().voice ? VOICE_LANE_H : 0));
@@ -205,19 +197,9 @@ export class PianoRoll {
   }
 
   protected keydown(e: KeyboardEvent): void {
-    if (e.defaultPrevented || typing(e.target) || document.querySelector('dialog[open]')) return;
+    if (!shortcutKey(e)) return;
     const action = keyAction(e, this.edit.editing());
     if (action && this.edit.key(action)) e.preventDefault();
-  }
-
-  protected setReference(id: string): void {
-    const r = REFERENCES.find((x) => x.id === id);
-    if (r) this.edit.alignReference.set(r.id);
-  }
-
-  protected setGrid(id: string): void {
-    const grid = GRIDS.find((g) => g.id === id);
-    if (grid) this.edit.grid.set(grid);
   }
 
   private outcome(o: GestureOutcome, layout: RollLayout): void {
@@ -309,11 +291,4 @@ export class PianoRoll {
       height,
     });
   }
-}
-
-/** Keys typed into a text field are not editor commands. */
-function typing(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  if (target.isContentEditable || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) return true;
-  return target instanceof HTMLInputElement && !['checkbox', 'radio', 'range', 'button'].includes(target.type);
 }

@@ -82,15 +82,15 @@ Other refactoring stories are added by the refactoring-sessions workflow.
   - [ ] You: UI check
 
 ### BV-13 (Linear BV-7) Redesign of the «Композиція» page
-- **Status:** ⬜ · **Priority:** High · **Estimate:** 5 · **Assignee:** agent:opus · **Depends on:** BV-10, BV-11, BV-02
+- **Status:** ✅ · **Priority:** High · **Estimate:** 5 · **Assignee:** agent:opus · **Depends on:** BV-10, BV-11, BV-02
 - **What:** layout per the chosen wireframe: [composition-b.html](../page-wireframes/wireframes/composition-b.html) (D38). Dashed annotation blocks in the wireframes are notes, not UI — do not build them.
 - **Done when:**
-  - [ ] Vertical panel on the left: «Відкрити ▾» (Open ▾), «Відтворення» (Playback) (▶ / ⏸, vertical seek, loop), «Вигляд ▾» (View ▾) (string labels, the «Скан» panel), «Редагування» (Editing), «Запис» (Recording) (microphone, ●, «Розпізнати» (Recognize))
-  - [ ] The bandura takes the whole available height
-  - [ ] The «Акорди» cheat sheet — in free space next to the drawing
-  - [ ] «Звук» — one row above the piano-roll, the roll keeps the full width (D38): tempo, metronome, «Голос» (Voice) + volume, sound latency — all on that row, no ▾
-  - [ ] Piano-roll horizontal, under the bandura
-  - [ ] You: UI check
+  - [x] Vertical panel on the left: «Відкрити ▾» (Open ▾), «Відтворення» (Playback) (▶ / ⏸, vertical seek, loop), «Вигляд ▾» (View ▾) (string labels, the «Скан» panel), «Редагування» (Editing), «Запис» (Recording) (microphone, ●, «Розпізнати» (Recognize))
+  - [x] The bandura takes the whole available height
+  - [x] The «Акорди» cheat sheet — in free space next to the drawing
+  - [x] «Звук» — one row above the piano-roll, the roll keeps the full width (D38): tempo, metronome, «Голос» (Voice) + volume, sound latency — all on that row, no ▾
+  - [x] Piano-roll horizontal, under the bandura
+  - [x] You: UI check
 
 ### BV-14 (Linear BV-8) Piano-roll: note name on hover
 - **Status:** ⬜ · **Priority:** Medium · **Estimate:** 1 · **Assignee:** agent:sonnet · **Depends on:** —

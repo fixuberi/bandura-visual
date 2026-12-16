@@ -48,8 +48,12 @@
   <app-shelf [filter]="filter()" (versions)="versionsFor.set($event)" (viewScan)="scanOpen.set($event)" />
 }
 @if (versionsFor(); as c) {
-  <app-versions-dialog [composition]="c" (closed)="versionsFor.set(null)" />
+  @defer (on immediate) {
+    <app-versions-dialog [composition]="c" (closed)="versionsFor.set(null)" />
+  }
 }
 @if (scanOpen(); as s) {
-  <app-scan-pages-dialog [scan]="s" (closed)="scanOpen.set(null)" />
+  @defer (on immediate) {
+    <app-scan-pages-dialog [scan]="s" (closed)="scanOpen.set(null)" />
+  }
 }

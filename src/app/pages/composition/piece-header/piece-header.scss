@@ -1,0 +1,39 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.none {
+  opacity: 0.6;
+}
+
+.dim {
+  opacity: 0.6;
+}
+
+.meta {
+  font-size: 12px;
+}
+
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 4px 0 0;
+}
+
+.error {
+  margin: 4px 0 0;
+  white-space: pre-line;
+  color: var(--bv-error);
+  font-weight: 600;
+}
