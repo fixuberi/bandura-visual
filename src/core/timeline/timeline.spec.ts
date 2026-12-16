@@ -1,7 +1,9 @@
 import { fixture } from '../fixtures/load';
-import { myBandura } from '../instrument';
+import { createInstrument, MY_BANDURA } from '../instrument';
 import { Fraction, importMusicXml, type Note, type Score } from '../score';
 import { buildTimeline } from './index';
+
+const myBandura = createInstrument(MY_BANDURA);
 
 const F = Fraction.of;
 const close = (a: number[], b: number[]) => {

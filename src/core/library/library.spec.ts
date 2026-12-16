@@ -227,7 +227,7 @@ describe('Library (Dexie on fake-indexeddb)', () => {
     const a = await lib.saveCalibration(cal(59.1), 'струни 1.wav');
     clock += MIN;
     const b = await lib.saveCalibration(cal(59.3), 'струни 2.wav');
-    await lib.saveCalibration({ ...cal(100), instrumentId: 'other' }, 'інша.wav');
+    await expect(lib.saveCalibration({ ...cal(100), instrumentId: 'other' }, 'інша.wav')).rejects.toThrow('бандуру не знайдено: other');
     lib.close();
     lib = open();
     expect((await lib.calibrations('my-bandura')).map((c) => c.id)).toEqual([b.id, a.id]);

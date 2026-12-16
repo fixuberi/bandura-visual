@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { myBandura } from '../../core/instrument';
+import { createInstrument, MY_BANDURA } from '../../core/instrument';
 import type { Library } from '../../core/library';
 import { fixture } from '../../core/fixtures/load';
 import { Fraction, importMusicXml, type Score } from '../../core/score';
@@ -13,6 +13,8 @@ import { EditSession } from './edit-session';
 import { GRIDS } from './grid';
 import { EditHistory } from './history';
 import { keyAction, type KeyPress } from './keyboard';
+
+const myBandura = createInstrument(MY_BANDURA);
 
 const demo = () => importMusicXml(fixture('musicxml/voice-and-bandura.musicxml'));
 /** Bandura note by written pitch (the fixture has each once). */

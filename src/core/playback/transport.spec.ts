@@ -1,8 +1,10 @@
-import { myBandura } from '../instrument';
+import { createInstrument, MY_BANDURA } from '../instrument';
 import type { Timeline } from '../timeline';
 import { createTransport } from './index';
 import type { SegmentMessage, ToWorklet } from './worklet/protocol';
 import { PROCESSOR_NAME } from './worklet/protocol';
+
+const myBandura = createInstrument(MY_BANDURA);
 
 /** Minimal Web Audio stand-ins: a clock we move by hand and a node that records messages. */
 class FakeContext {

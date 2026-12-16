@@ -4,7 +4,7 @@ import { findPlucks } from './find-plucks';
 import { measurePitch } from './measure-pitch';
 import { CALIBRATION_VERSION, type CalibratedString, type RecordingCalibration } from './model';
 
-/** A string further than this from its preset is a wrong pluck / wrong order, not a detuned string. */
+/** A string further than this from its referenceHz is a wrong pluck / wrong order, not a detuned string. */
 export const MAX_CENTS_FROM_PRESET = 100;
 /** Template window after the pluck (spike SPANS): past the attack, before high partials die. */
 const TEMPLATE_FROM = 0.05;
@@ -15,12 +15,13 @@ export interface MeasuredString {
   readonly stringId: string;
   readonly order: number;
   readonly name: string;
+  /** The string's referenceHz (what it should sound at). */
   readonly presetHz: number;
   /** null: no pluck found for this string. */
   readonly hz: number | null;
   readonly cents: number | null;
   readonly onset: number | null;
-  /** Within ±100 cents of the preset and higher than the previous string. */
+  /** Within ±100 cents of presetHz and higher than the previous string. */
   readonly ok: boolean;
 }
 
@@ -35,9 +36,12 @@ export interface CalibrationResult {
 /**
  * A take of every string plucked once, 1 → N, about every 3 s (spike `calibrate.py` + `method_templates.templates`):
  *   plucks      the N strongest flux peaks ≥ 1.5 s apart (find-plucks.ts); string i = the i-th pluck in time
- *   pitch       0.2 s after the pluck … min(1.5 s, next pluck − 50 ms), harmonic search around the preset (measure-pitch.ts)
- *   checks      pitches must rise string by string; each within ±100 cents of the preset
+ *   pitch       0.2 s after the pluck … min(1.5 s, next pluck − 50 ms), harmonic search around referenceHz (measure-pitch.ts)
+ *   checks      pitches must rise string by string; each within ±100 cents of referenceHz
  *   template    mean |STFT| 50–400 ms after the (ms-rounded) pluck, L2-normalised (signal/band-spectrum.ts)
+ *
+ * Always against `referenceHz`, never the sounding `hz` (critic #1): an instrument that already plays a calibration
+ * gives the same result for the same take, so `cents` stays "vs the reference" and recalibrations cannot drift.
  */
 export function calibrateStrings(x: Float32Array, sampleRate: number, instrument: Instrument): CalibrationResult {
   const strings = instrument.strings;
@@ -50,15 +54,15 @@ export function calibrateStrings(x: Float32Array, sampleRate: number, instrument
   const measured = strings.map((s, i): MeasuredString => {
     const t = plucks[i];
     if (t === undefined || plucks.length < strings.length) {
-      return { stringId: s.id, order: s.order, name: s.name, presetHz: s.hz, hz: null, cents: null, onset: t ?? null, ok: false };
+      return { stringId: s.id, order: s.order, name: s.name, presetHz: s.referenceHz, hz: null, cents: null, onset: t ?? null, ok: false };
     }
     const next = plucks.find((o) => o > t + 0.5);
     const end = Math.min(t + 1.5, next !== undefined ? next - 0.05 : t + 1.5);
     const from = Math.trunc((t + 0.2) * sampleRate);
     const to = Math.min(x.length, Math.trunc(end * sampleRate));
-    const hz = to - from > 1024 ? measurePitch(x.subarray(from, to), sampleRate, s.hz) : null;
-    const cents = hz === null ? null : 1200 * Math.log2(hz / s.hz);
-    return { stringId: s.id, order: s.order, name: s.name, presetHz: s.hz, hz, cents, onset: round(t, 3), ok: cents !== null && Math.abs(cents) <= MAX_CENTS_FROM_PRESET };
+    const hz = to - from > 1024 ? measurePitch(x.subarray(from, to), sampleRate, s.referenceHz) : null;
+    const cents = hz === null ? null : 1200 * Math.log2(hz / s.referenceHz);
+    return { stringId: s.id, order: s.order, name: s.name, presetHz: s.referenceHz, hz, cents, onset: round(t, 3), ok: cents !== null && Math.abs(cents) <= MAX_CENTS_FROM_PRESET };
   });
 
   if (plucks.length >= strings.length) {

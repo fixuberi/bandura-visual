@@ -1,3 +1,4 @@
+import type { InstrumentDef } from '../../../core/instrument';
 import type { CalibrationResult, RecordingCalibration, TranscribePhase } from '../../../core/recognition/recording';
 import type { DspJob, DspReply, TranscribeOutcome } from './protocol';
 
@@ -8,8 +9,9 @@ export type Progress = (phase: TranscribePhase, fraction: number) => void;
  * ≈ 25 MB per minute of audio — goes with it). Without Worker (unit tests in jsdom) the same code runs inline.
  * The PCM is copied into the worker (structured clone), so the caller's take stays usable.
  */
-export function runCalibration(samples: Float32Array, sampleRate: number): Promise<{ result: CalibrationResult; seconds: number }> {
-  return run({ kind: 'calibrate', samples, sampleRate }).then((r) => {
+/** Against the strings' `referenceHz` of `instrument` (core/recognition/recording `calibrateStrings`). */
+export function runCalibration(samples: Float32Array, sampleRate: number, instrument: InstrumentDef): Promise<{ result: CalibrationResult; seconds: number }> {
+  return run({ kind: 'calibrate', samples, sampleRate, instrument }).then((r) => {
     if (r.kind !== 'calibrated') throw new Error('unexpected reply');
     return { result: r.result, seconds: r.seconds };
   });
@@ -18,11 +20,12 @@ export function runCalibration(samples: Float32Array, sampleRate: number): Promi
 export function runTranscription(
   samples: Float32Array,
   sampleRate: number,
+  instrument: InstrumentDef,
   calibration: RecordingCalibration,
   title: string,
   progress?: Progress,
 ): Promise<{ result: TranscribeOutcome; seconds: number }> {
-  return run({ kind: 'transcribe', samples, sampleRate, calibration, title }, progress).then((r) => {
+  return run({ kind: 'transcribe', samples, sampleRate, instrument, calibration, title }, progress).then((r) => {
     if (r.kind !== 'transcribed') throw new Error('unexpected reply');
     return { result: r.result, seconds: r.seconds };
   });

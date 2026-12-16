@@ -1,6 +1,7 @@
 import Dexie from 'dexie';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { fixture } from '../../../fixtures/load';
+import { MY_BANDURA } from '../../../instrument';
 import { Fraction, importMusicXml, scoreToJson, type Score, type ScoreSource } from '../../../score';
 import { pagesHash } from '../../content/pages-hash';
 import { contentHash, openLibrary, type Library } from '../../index';
@@ -100,14 +101,14 @@ describe('library migration to scans (v1 / v2 → v4)', () => {
 
       // calibrations exist (v1 had none)
       await lib!.saveCalibration(
-        { version: 1, instrumentId: 'i', sampleRate: 48000, grid: { hzStart: 1, hzStep: 1 }, strings: [] },
+        { version: 1, instrumentId: 'my-bandura', sampleRate: 48000, grid: { hzStart: 1, hzStep: 1 }, strings: [] },
         'x.wav',
       );
-      expect(await lib!.calibrations('i')).toHaveLength(1);
+      expect(await lib!.calibrations('my-bandura')).toHaveLength(1);
 
       lib!.close();
       const raw = await dump(factory);
-      expect(raw.tables).toEqual(['calibrations', 'compositions', 'pages', 'scans', 'versions']);
+      expect(raw.tables).toEqual(['calibrations', 'compositions', 'instruments', 'pages', 'scans', 'settings', 'versions']);
       const scans = byId(raw.rows['scans']);
       expect(scans['A']).toEqual({
         id: 'A',
@@ -155,7 +156,87 @@ describe('library migration to scans (v1 / v2 → v4)', () => {
     open();
     expect(await lib!.shelf()).toEqual({ scans: [], files: [], recordings: [] });
     lib!.close();
-    expect((await dump(factory)).tables).toEqual(['calibrations', 'compositions', 'pages', 'scans', 'versions']);
+    expect((await dump(factory)).tables).toEqual(['calibrations', 'compositions', 'instruments', 'pages', 'scans', 'settings', 'versions']);
+  });
+});
+
+/**
+ * A library written before BV-30 (Dexie version 4: calibrations without rev / deletedAt, no instruments), opened by
+ * the current code: the v5 upgrade seeds «Моя бандура» once and gives the calibrations their sync fields.
+ */
+describe('library migration to banduras (v4 → v5)', () => {
+  let factory: IDBFactory;
+  let lib: Library | undefined;
+  const T = T0 + 200 * DAY;
+  const open = () => (lib = openLibrary({ indexedDB: factory, IDBKeyRange, now: () => T }));
+
+  beforeEach(() => (factory = new IDBFactory()));
+  afterEach(() => lib?.close());
+
+  const cal = (instrumentId: string, hz: number) => ({
+    version: 1 as const,
+    instrumentId,
+    sampleRate: 48000,
+    grid: { hzStart: 58.59, hzStep: 11.72 },
+    strings: [{ stringId: 's1', order: 1, presetHz: 59.5, hz, cents: 0, onset: 1, template: [0.6, 0.8] }],
+  });
+
+  async function seedV4(): Promise<void> {
+    const old = new Dexie(DEFAULT_DB_NAME, { indexedDB: factory, IDBKeyRange });
+    old.version(1).stores({ compositions: 'id, contentHash, updatedAt', versions: 'id, compositionId', scanPages: '[compositionId+index], compositionId' });
+    old.version(2).stores({ calibrations: 'id, instrumentId, createdAt' });
+    old.version(3).stores({ scans: 'id, pagesHash', compositions: 'id, contentHash, updatedAt, scanId', pages: '[scanId+index], scanId' });
+    old.version(4).stores({ scanPages: null });
+    await old.open();
+    await old.table('calibrations').bulkAdd([
+      { id: 'c1', instrumentId: 'my-bandura', createdAt: T0 + DAY, sourceName: 'струни 1.wav', calibration: cal('my-bandura', 59.1) },
+      { id: 'c2', instrumentId: 'my-bandura', createdAt: T0 + 2 * DAY, sourceName: 'струни 2.wav', calibration: cal('my-bandura', 59.3) },
+    ]);
+    old.close();
+  }
+
+  it('seeds «Моя бандура» once; old calibrations get rev / deletedAt and the newest plays', async () => {
+    await seedV4();
+    open();
+    expect(await lib!.instruments()).toEqual([{ ...MY_BANDURA, createdAt: T, updatedAt: T }]);
+    const active = (await lib!.activeInstrument())!;
+    expect(active.def).toEqual(MY_BANDURA);
+    expect(active.calibration).toMatchObject({ id: 'c2', instrumentId: 'my-bandura', sourceName: 'струни 2.wav' });
+    expect(active.calibration!.calibration.strings[0].hz).toBe(59.3);
+    expect((await lib!.calibrations('my-bandura')).map((c) => c.id)).toEqual(['c2', 'c1']);
+
+    lib!.close();
+    const raw = await dump(factory);
+    expect(raw.tables).toEqual(['calibrations', 'compositions', 'instruments', 'pages', 'scans', 'settings', 'versions']);
+    expect(raw.rows['calibrations'].map((c) => [c['id'], c['rev'], c['deletedAt']])).toEqual([
+      ['c1', 1, null],
+      ['c2', 1, null],
+    ]);
+    expect(raw.rows['instruments']).toEqual([{ ...MY_BANDURA, createdAt: T, updatedAt: T, rev: 1, deletedAt: null, activeCalibrationId: null }]);
+    expect(raw.rows['settings']).toEqual([]);
+
+    // reopening changes nothing
+    open();
+    await lib!.instruments();
+    lib!.close();
+    expect(await dump(factory)).toEqual(raw);
+  });
+
+  it('never seeds again: with the row gone, a reopened library has no banduras', async () => {
+    await seedV4();
+    open();
+    await lib!.instruments();
+    lib!.close();
+
+    const raw = new Dexie(DEFAULT_DB_NAME, { indexedDB: factory, IDBKeyRange });
+    await raw.open();
+    await raw.table('instruments').delete('my-bandura');
+    raw.close();
+
+    open();
+    expect(await lib!.instruments()).toEqual([]);
+    expect(await lib!.activeInstrument()).toBeNull();
+    await expect(lib!.saveCalibration(cal('my-bandura', 59), 'x.wav')).rejects.toThrow('бандуру не знайдено: my-bandura');
   });
 });
 

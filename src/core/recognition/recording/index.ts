@@ -6,7 +6,7 @@
  *   calibrateStrings(pcm, sampleRate, instrument)      a take of strings 1 → 21, one pluck each, ≈ 3 s apart
  *     calibration/find-plucks.ts    the 21 strongest spectral-flux peaks ≥ 1.5 s apart = the plucks, in time order
  *     calibration/measure-pitch.ts  Hz of each: FFT 2^20 of 0.2–1.5 s after the pluck, harmonic search ±150 cents
- *     calibration/calibrate.ts      checks (rising, ±100 cents of the preset) + spectrum template per string
+ *     calibration/calibrate.ts      checks (rising, ±100 cents of referenceHz) + spectrum template per string
  *     → CalibrationResult { strings (table for the user), problems, calibration | null }
  *       calibration/model.ts        RecordingCalibration: versioned JSON, templates on a Hz grid (any sample rate)
  *
@@ -22,10 +22,12 @@
  * FFT (fft.ts), STFT (stft.ts), the 4096 / 50 Hz–4 kHz band (band-spectrum.ts), flux (onset-strength.ts),
  * find_peaks / percentile (peaks.ts). evaluate/ scores onsets against a hand-made truth (spike score.py) — tests only.
  *
- * The preset Hz of the instrument are NOT replaced by the measured ones (proposed): the synth plays the preset,
- * the calibration only feeds recognition. Extra notes (≈ 0.9 per correct one in the spike) are left to the editor.
+ * Calibration measures against each string's `referenceHz`, never its sounding `hz` (critic #1), so the same take
+ * gives the same result whether or not the instrument already plays a calibration. The synth plays the active
+ * bandura's calibration Hz: `createInstrument(def, calibration)` in core/instrument (D32, N9).
+ * Extra notes (≈ 0.9 per correct one in the spike) are left to the editor.
  */
-import { myBandura, type Instrument } from '../../instrument';
+import type { Instrument } from '../../instrument';
 import type { Score } from '../../score';
 import { checkCalibration, templateMatrix, type RecordingCalibration } from './calibration/model';
 import { band, N_FFT } from './signal/band-spectrum';
@@ -48,7 +50,8 @@ const FLUX_DISTANCE = 3;
 export type TranscribePhase = 'spectrum' | 'attacks' | 'notes';
 
 export interface TranscribeOptions {
-  readonly instrument?: Instrument;
+  /** The bandura the calibration belongs to (its id must match). */
+  readonly instrument: Instrument;
   readonly title?: string;
   readonly params?: Partial<OnsetParams>;
   /** fraction 0..1 of the whole job. */
@@ -74,10 +77,10 @@ export function transcribeRecording(
   pcm: Float32Array,
   sampleRate: number,
   calibration: RecordingCalibration,
-  opts: TranscribeOptions = {},
+  opts: TranscribeOptions,
 ): Transcription {
   const cal = checkCalibration(calibration);
-  const instrument = opts.instrument ?? myBandura;
+  const instrument = opts.instrument;
   if (cal.instrumentId !== instrument.id) throw new Error('калібрування зроблено для іншого інструмента');
   const progress = opts.onProgress ?? (() => undefined);
   const b = band(pcm.length, sampleRate);

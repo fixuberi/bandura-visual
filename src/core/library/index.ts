@@ -27,29 +27,46 @@
  *   Any change of a scan's composition set bumps the scan's rev and updatedAt.
  *   shelf(), trash()        grouped reads for the library page (views/groups.ts)
  *   get(id), history(id), pages(id)   reads; pages are the composition's scan's
- *   saveCalibration / latestCalibration / calibrations   string calibrations per instrument (F15), append-only;
- *                           the newest is the active one. Recordings keep only a reference to their audio file
- *                           (`create(score, {recording})` → CompositionInfo.recording), not the audio.
+ *   Recordings keep only a reference to their audio file (`create(score, {recording})` → CompositionInfo.recording).
  *
- * Opening (store/database.ts): Dexie versions 1–4; 3 turns every scanned composition into a scan
- * (store/migration/v3-scans.ts); every open first hashes migrated scans and merges equal ones
- * (store/migration/backfill-scans.ts, `on('ready')` — queries wait for it).
+ * Banduras (BV-30) — rows of core/instrument `InstrumentDef`; which one plays is the settings row `activeInstrumentId`:
+ *   instruments()           not deleted, oldest first
+ *   saveInstrument(def)     `checkInstrument` first; new id → rev 1; known → rev+1 (createdAt, activeCalibrationId kept);
+ *                           a deleted id → error
+ *   activeInstrument()      { def, calibration } in one read: the settings id → its row; missing / deleted → the oldest
+ *                           bandura; none → null. Calibration = the row's `activeCalibrationId` if set and not deleted,
+ *                           else its newest (instruments/rules.ts pickCalibration)
+ *   setActiveInstrument(id) an unknown / deleted id → error; same id → no-op; else the settings row rev+1
+ *   saveCalibration         string calibration (F15), append-only, rev 1; an unknown / deleted instrument → error. It
+ *                           becomes the active one (a pinned `activeCalibrationId` is cleared, instrument rev+1)
+ *   latestCalibration / calibrations   newest first, deleted rows skipped
+ *
+ * Opening (store/database.ts): Dexie versions 1–5; 3 turns every scanned composition into a scan
+ * (store/migration/v3-scans.ts); 5 adds `instruments` / `settings` and seeds «Моя бандура» once — upgrade for an old
+ * database, `on('populate')` for a new one, never "when empty" (store/migration/v5-instruments.ts). Every open first
+ * hashes migrated scans and merges equal ones (store/migration/backfill-scans.ts, `on('ready')` — queries wait for it).
  * Score ⇄ stored doc: core/score `scoreToJson` / `scoreFromJson` (schemaVersion 1).
  * Folders: model/ — rows and returned types; store/ — Dexie schema and migrations; content/ — what "same content" and
- * "same pages" mean; scans/ — which scan pages join, sibling titles; views/ — grouping for the reads;
+ * "same pages" mean; scans/ — which scan pages join, sibling titles; instruments/ — which bandura and calibration
+ * play, the stored def shape; views/ — grouping for the reads;
  * versions/ — when a version is written.
  */
 import { scoreFromJson, scoreToJson, type Score } from '../score';
 import { contentHash } from './content/content-hash';
 import { pagesHash } from './content/pages-hash';
+import { checkInstrument, type InstrumentDef } from '../instrument';
 import type { RecordingCalibration } from '../recognition/recording';
+import { activeCalibrations, activeInstruments, instrumentInfo, newInstrumentRow, pickCalibration, storedDef } from './instruments/rules';
 import type {
+  ActiveInstrument,
   CalibrationInfo,
   CalibrationRow,
   Composition,
   CompositionInfo,
   CompositionRow,
   CreateResult,
+  InstrumentInfo,
+  InstrumentRow,
   RecordingRef,
   SaveResult,
   ScanPage,
@@ -70,10 +87,12 @@ import { compositionInfo, shelfOf, trashOf } from './views/groups';
 import { needsAutoVersion } from './versions/policy';
 
 export type {
+  ActiveInstrument,
   CalibrationInfo,
   Composition,
   CompositionInfo,
   CreateResult,
+  InstrumentInfo,
   RecordingRef,
   SaveResult,
   ScanEntry,
@@ -133,12 +152,20 @@ export interface Library {
   restoreScan(scanId: string): Promise<void>;
   /** Deletes forever: the scan, its pages, all its compositions and their versions. */
   purgeScan(scanId: string): Promise<void>;
-  /** Keeps a new calibration; it becomes the instrument's active one. */
+  /** Keeps a new calibration; it becomes the instrument's active one. Rejects an unknown or deleted instrument. */
   saveCalibration(calibration: RecordingCalibration, sourceName: string): Promise<CalibrationInfo>;
-  /** The newest calibration of the instrument, or null. */
+  /** The newest not deleted calibration of the instrument, or null (what plays: `activeInstrument().calibration`). */
   latestCalibration(instrumentId: string): Promise<StoredCalibration | null>;
-  /** Newest first. */
+  /** Not deleted, newest first. */
   calibrations(instrumentId: string): Promise<CalibrationInfo[]>;
+  /** Banduras, not deleted, oldest first. */
+  instruments(): Promise<InstrumentInfo[]>;
+  /** Creates or updates a bandura (`checkInstrument` first). Rejects a deleted id. */
+  saveInstrument(def: InstrumentDef): Promise<InstrumentInfo>;
+  /** The bandura that plays and its calibration; falls back to the oldest bandura; null = no banduras. */
+  activeInstrument(): Promise<ActiveInstrument | null>;
+  /** Rejects an unknown or deleted bandura. */
+  setActiveInstrument(id: string): Promise<void>;
   close(): void;
 }
 
@@ -150,8 +177,8 @@ export interface LibraryOptions extends DbOptions {
 export const UNTITLED = 'Без назви';
 
 export function openLibrary(opts: LibraryOptions = {}): Library {
-  const db = openDb(opts);
   const now = opts.now ?? Date.now;
+  const db = openDb(opts, now);
   const uuid = () => globalThis.crypto.randomUUID();
   const rw = <T>(work: () => Promise<T>) => db.dexie.transaction('rw', [db.scans, db.compositions, db.versions, db.pages], work);
   const read = <T>(work: () => Promise<T>) => db.dexie.transaction('r', [db.scans, db.compositions, db.versions], work);
@@ -246,9 +273,16 @@ export function openLibrary(opts: LibraryOptions = {}): Library {
     return { scan, known: false };
   }
 
+  /** Not deleted, newest first. */
   async function calibrationRows(instrumentId: string): Promise<CalibrationRow[]> {
-    const rows = await db.calibrations.where('instrumentId').equals(instrumentId).toArray();
-    return rows.sort((a, b) => b.createdAt - a.createdAt);
+    return activeCalibrations(await db.calibrations.where('instrumentId').equals(instrumentId).toArray());
+  }
+
+  /** A bandura that is there and not deleted. Inside a transaction. */
+  async function liveInstrument(id: string): Promise<InstrumentRow> {
+    const r = await db.instruments.get(id);
+    if (!r || r.deletedAt !== null) throw new Error(`бандуру не знайдено: ${id}`);
+    return r;
   }
 
   return {
@@ -458,10 +492,18 @@ export function openLibrary(opts: LibraryOptions = {}): Library {
       });
     },
 
-    async saveCalibration(calibration, sourceName) {
-      const row: CalibrationRow = { id: uuid(), instrumentId: calibration.instrumentId, createdAt: now(), sourceName, calibration };
-      await db.calibrations.add(row);
-      return calibrationInfo(row);
+    saveCalibration(calibration, sourceName) {
+      return db.dexie.transaction('rw', [db.instruments, db.calibrations], async () => {
+        const instrument = await liveInstrument(calibration.instrumentId);
+        const t = now();
+        const row: CalibrationRow = { id: uuid(), instrumentId: instrument.id, createdAt: t, sourceName, calibration, rev: 1, deletedAt: null };
+        await db.calibrations.add(row);
+        // The new one plays: a pinned older one is let go.
+        if (instrument.activeCalibrationId !== null) {
+          await db.instruments.update(instrument.id, { activeCalibrationId: null, rev: instrument.rev + 1, updatedAt: t });
+        }
+        return calibrationInfo(row);
+      });
     },
 
     async latestCalibration(instrumentId) {
@@ -471,6 +513,42 @@ export function openLibrary(opts: LibraryOptions = {}): Library {
 
     async calibrations(instrumentId) {
       return (await calibrationRows(instrumentId)).map(calibrationInfo);
+    },
+
+    instruments() {
+      return db.dexie.transaction('r', [db.instruments], async () => activeInstruments(await db.instruments.toArray()).map(instrumentInfo));
+    },
+
+    async saveInstrument(def) {
+      const clean = storedDef(checkInstrument(def));
+      return db.dexie.transaction('rw', [db.instruments], async () => {
+        const t = now();
+        const old = await db.instruments.get(clean.id);
+        if (old && old.deletedAt !== null) throw new Error(`бандуру видалено: ${clean.id}`);
+        const next: InstrumentRow = old ? { ...old, ...clean, rev: old.rev + 1, updatedAt: t } : newInstrumentRow(clean, t);
+        await db.instruments.put(next);
+        return instrumentInfo(next);
+      });
+    },
+
+    activeInstrument() {
+      return db.dexie.transaction('r', [db.instruments, db.settings, db.calibrations], async () => {
+        const id = (await db.settings.get('activeInstrumentId'))?.value;
+        const chosen = id === undefined ? undefined : await db.instruments.get(id);
+        const row = chosen && chosen.deletedAt === null ? chosen : activeInstruments(await db.instruments.toArray())[0];
+        if (!row) return null;
+        const cal = pickCalibration(row, await db.calibrations.where('instrumentId').equals(row.id).toArray());
+        return { def: storedDef(row), calibration: cal ? { ...calibrationInfo(cal), calibration: cal.calibration } : null };
+      });
+    },
+
+    setActiveInstrument(id) {
+      return db.dexie.transaction('rw', [db.instruments, db.settings], async () => {
+        await liveInstrument(id);
+        const old = await db.settings.get('activeInstrumentId');
+        if (old?.value === id) return;
+        await db.settings.put({ key: 'activeInstrumentId', value: id, rev: (old?.rev ?? 0) + 1, updatedAt: now() });
+      });
     },
 
     close() {

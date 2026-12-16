@@ -70,7 +70,7 @@ export class PianoRoll {
   protected readonly edit = inject(EditSession);
   private readonly scanLink = inject(ScanLink);
   private readonly canvasRef = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
-  private readonly model = computed(() => buildRollModel(this.session.instrument, this.session.piece()));
+  private readonly model = computed(() => buildRollModel(this.session.instrument(), this.session.piece()));
   protected readonly frameHeight = computed(() => FRAME_H + (this.model().voice ? VOICE_LANE_H : 0));
 
   private pxPerSec = DEFAULT_PX_PER_SEC;
@@ -185,7 +185,7 @@ export class PianoRoll {
     const score = this.edit.score();
     if (!this.edit.editing() || !layout || !score || e.offsetX < GUTTER_W) return;
     if (noteAt(this.model(), layout, e.offsetX, e.offsetY)) return;
-    const add = planAdd(score, this.session.instrument, rowAt(layout, e.offsetY), this.timeAt(e.offsetX), this.edit.grid().step);
+    const add = planAdd(score, this.session.instrument(), rowAt(layout, e.offsetY), this.timeAt(e.offsetX), this.edit.grid().step);
     if (add && this.edit.apply(add)) this.edit.select([add.id!]);
   }
 
@@ -218,7 +218,7 @@ export class PianoRoll {
         break;
       }
       case 'move':
-        this.edit.apply(planMove(score, this.session.instrument, [...this.edit.selection()], o.anchorId, o.dt, o.dRows, step).edit);
+        this.edit.apply(planMove(score, this.session.instrument(), [...this.edit.selection()], o.anchorId, o.dt, o.dRows, step).edit);
         break;
       case 'resize': {
         const plan = planResize(score, this.edit.selection(), o.id, o.t, step);
@@ -235,7 +235,7 @@ export class PianoRoll {
       const step = this.edit.grid().step;
       if (drag.kind === 'marquee') this.preview.marquee = drag.box;
       else if (drag.kind === 'move') {
-        const plan = planMove(score, this.session.instrument, [...this.edit.selection()], drag.anchorId, drag.dt, drag.dRows, step);
+        const plan = planMove(score, this.session.instrument(), [...this.edit.selection()], drag.anchorId, drag.dt, drag.dRows, step);
         this.preview.shift = { dt: plan.dt, dRows: plan.dRows };
       } else {
         const plan = planResize(score, this.edit.selection(), drag.id, drag.t, step);

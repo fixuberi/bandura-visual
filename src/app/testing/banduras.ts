@@ -1,0 +1,35 @@
+import { MY_BANDURA, equalTemperedHz, type InstrumentDef } from '../../core/instrument';
+import { CALIBRATION_VERSION, type RecordingCalibration } from '../../core/recognition/recording';
+
+/**
+ * Specs only: a second bandura — same notes as «Моя бандура», its own id, string names («ре·2») and ET reference Hz
+ * (N2), so a switch shows in names and Hz but not in which notes have a string.
+ */
+export function otherBandura(over: Partial<InstrumentDef> = {}): InstrumentDef {
+  return {
+    ...MY_BANDURA,
+    id: 'druha',
+    name: 'Друга',
+    strings: MY_BANDURA.strings.map((s) => ({ ...s, name: `${s.name}·2`, referenceHz: equalTemperedHz(s.writtenMidi, MY_BANDURA.transposition) })),
+    ...over,
+  };
+}
+
+/** Specs only: a valid calibration of `def` whose measured Hz are its reference Hz × `ratio` (tiny flat templates). */
+export function fakeCalibration(def: InstrumentDef, ratio = 1.01): RecordingCalibration {
+  return {
+    version: CALIBRATION_VERSION,
+    instrumentId: def.id,
+    sampleRate: 48000,
+    grid: { hzStart: 0, hzStep: 1 },
+    strings: def.strings.map((s) => ({
+      stringId: `s${s.order}`,
+      order: s.order,
+      presetHz: s.referenceHz,
+      hz: s.referenceHz * ratio,
+      cents: 1200 * Math.log2(ratio),
+      onset: s.order * 3,
+      template: [1, 0],
+    })),
+  };
+}

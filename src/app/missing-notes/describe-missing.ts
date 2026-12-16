@@ -18,13 +18,18 @@ export interface MissingReport {
   title: string | null;
   /** Notes with no string (Timeline.missing). */
   items: MissingItem[];
-  /** Bandura notes whose pitch has no string but that got one by hand — listed so the choice can be undone. */
+  /**
+   * Bandura notes with a string chosen by hand that differs from what this bandura would pick itself (no string for the
+   * pitch, or another one) — listed so the choice can be seen and undone (N11).
+   */
   chosen: MissingItem[];
 }
 
 /**
  * Q5: notes with no string are reported — «N нот немає на вашій бандурі» + where and what they are; M3a: each can get
- * a string by hand (stringOverride), and those choices stay listed (clear → back to missing).
+ * a string by hand (stringOverride), and those choices stay listed (clear → back to missing, or to the bandura's own string).
+ * N11: a manual string is kept across banduras (ids `s${order}`), so «chosen» is every override that differs from the
+ * active bandura's `mapPitch` — also where the pitch does have a string on this bandura. An override equal to it is not listed.
  */
 export function describeMissing(piece: { score: Score; timeline: Timeline } | null, instrument: Instrument): MissingReport | null {
   if (!piece) return null;
@@ -36,7 +41,7 @@ export function describeMissing(piece: { score: Score; timeline: Timeline } | nu
   };
   const items = piece.timeline.missing.map(item);
   const chosen = piece.score.notes
-    .filter((n) => bandura.has(n.partId) && n.stringOverride && !instrument.mapPitch(n.pitchMidi))
+    .filter((n) => bandura.has(n.partId) && n.stringOverride && n.stringOverride !== instrument.mapPitch(n.pitchMidi)?.id)
     .map(item);
   if (!items.length && !chosen.length) return null;
   return { title: items.length ? notesMissingLabel(items.length) : null, items, chosen };

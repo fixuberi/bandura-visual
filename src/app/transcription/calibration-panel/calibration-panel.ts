@@ -1,13 +1,15 @@
 import { ChangeDetectionStrategy, Component, ElementRef, effect, inject, viewChild } from '@angular/core';
 import type { MeasuredString } from '../../../core/recognition/recording';
+import { InstrumentSession } from '../../instrument/instrument-session';
 import { formatDate } from '../../library/wording';
 import { RecordingRecognizer } from '../recording-recognizer';
 
 /**
  * Toolbar button «Калібрування» + its modal <dialog> (F15): measure strings 1 → 21 from the last take of «Запис» or
- * from a WAV, show per string the measured Hz and cents vs the preset (rows out of range / out of order marked),
+ * from a WAV, show per string the measured Hz and cents vs the reference (rows out of range / out of order marked),
  * «Зберегти» makes it the active calibration. Opens itself when RecordingRecognizer.panelOpen turns true
- * (the recorder row's «Калібрувати за цим записом»). All work is in RecordingRecognizer.
+ * (the recorder row's «Калібрувати за цим записом»). The work is in RecordingRecognizer; the active calibration and
+ * the history are the active bandura's (InstrumentSession).
  */
 @Component({
   selector: 'app-calibration-panel',
@@ -17,6 +19,7 @@ import { RecordingRecognizer } from '../recording-recognizer';
 })
 export class CalibrationPanel {
   protected readonly rec = inject(RecordingRecognizer);
+  protected readonly instruments = inject(InstrumentSession);
   protected readonly date = formatDate;
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 

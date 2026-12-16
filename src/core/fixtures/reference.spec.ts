@@ -1,7 +1,9 @@
-import { myBandura } from '../instrument';
+import { createInstrument, MY_BANDURA } from '../instrument';
 import { exportMusicXml, importMusicXml } from '../score';
 import { buildTimeline } from '../timeline';
 import { fixtureFiles, fixture } from './load';
+
+const myBandura = createInstrument(MY_BANDURA);
 
 /** Every real piece in fixtures/reference/ must import, build a Timeline and survive a MusicXML round trip. */
 describe('reference pieces', () => {

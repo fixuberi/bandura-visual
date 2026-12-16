@@ -3,8 +3,10 @@ import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { openLibrary, type Library } from '../../core/library';
 import { RECORDINGS_DIR, repoFile } from '../../core/fixtures/load';
 import { decodeWav } from '../../core/recording';
+import { InstrumentSession } from '../instrument/instrument-session';
 import { LIBRARY } from '../library/library-session';
 import { PlayerSession } from '../session/player-session';
+import { otherBandura } from '../testing/banduras';
 import { SilentTransport } from '../transport/silent-transport';
 import { TRANSPORT } from '../transport/transport.token';
 import { decodeAudioFile, type Take } from './audio-file';
@@ -15,6 +17,7 @@ describe('RecordingRecognizer (calibrate → save → transcribe → player + li
   let library: Library;
   let rec: RecordingRecognizer;
   let session: PlayerSession;
+  let instruments: InstrumentSession;
   const take = (name: string, seconds?: number): Take => {
     const r = decodeWav(repoFile(`${RECORDINGS_DIR}/${name}.wav`));
     const samples = seconds ? r.samples.subarray(0, seconds * r.sampleRate) : r.samples;
@@ -32,6 +35,7 @@ describe('RecordingRecognizer (calibrate → save → transcribe → player + li
     });
     rec = TestBed.inject(RecordingRecognizer);
     session = TestBed.inject(PlayerSession);
+    instruments = TestBed.inject(InstrumentSession);
   });
   afterEach(() => library.close());
 
@@ -47,8 +51,12 @@ describe('RecordingRecognizer (calibrate → save → transcribe → player + li
     expect(pending.result.problems).toEqual([]);
     expect(pending.result.strings).toHaveLength(21);
     expect(await rec.saveCalibration()).toBe(true);
-    expect(rec.active()?.sourceName).toBe('strings-1-21.wav');
+    expect(rec.pending()).toBeNull();
+    expect(instruments.calibration()?.sourceName).toBe('strings-1-21.wav');
     expect((await library.latestCalibration('my-bandura'))?.calibration.strings).toHaveLength(21);
+    // the synth now plays the measured Hz (D32)
+    const measured = pending.result.calibration!.strings.map((s) => s.hz);
+    expect(session.instrument().strings.map((s) => s.hz)).toEqual(measured);
 
     await rec.transcribe(take('chords', 12));
     expect(session.error()).toBeNull();
@@ -63,27 +71,40 @@ describe('RecordingRecognizer (calibrate → save → transcribe → player + li
     expect(rec.busy()).toBeNull();
   }, 60_000);
 
-  it('a fresh session reads the active calibration from the library', async () => {
+  it('uses the active bandura\'s calibration: none after a switch, then that bandura\'s own, without the "other instrument" error', async () => {
     await rec.calibrate(take('strings-1-21'));
+    const mine = rec.pending()!.result.calibration!;
     await rec.saveCalibration();
-    TestBed.resetTestingModule();
-    TestBed.configureTestingModule({
-      providers: [
-        { provide: TRANSPORT, useValue: new SilentTransport(() => 0) },
-        { provide: LIBRARY, useValue: library },
-      ],
-    });
-    const again = TestBed.inject(RecordingRecognizer);
-    await again.load();
-    expect(again.active()?.sourceName).toBe('strings-1-21.wav');
-    expect(again.history()).toHaveLength(1);
+
+    await library.saveInstrument(otherBandura());
+    await instruments.setActive('druha');
+    await rec.transcribe(take('chords', 5));
+    expect(session.error()).toBe(NO_CALIBRATION_TEXT); // «Моя бандура»'s calibration is not used for «Друга»
+    expect(session.piece()).toBeNull();
+
+    session.error.set(null);
+    expect(await instruments.saveCalibration({ ...mine, instrumentId: 'druha' }, 'druha.wav')).toBe(true);
+    await rec.transcribe(take('chords', 5));
+    expect(session.error()).toBeNull();
+    expect(session.piece()?.score.source).toBe('recording');
+    expect(session.instrument().id).toBe('druha');
+  }, 60_000);
+
+  it('a calibration measured before a switch is kept for the bandura it was measured on', async () => {
+    await library.saveInstrument(otherBandura());
+    await rec.calibrate(take('strings-1-21'));
+    await instruments.setActive('druha');
+    expect(await rec.saveCalibration()).toBe(true);
+    expect(instruments.calibration()).toBeNull();
+    expect((await library.latestCalibration('my-bandura'))?.sourceName).toBe('strings-1-21.wav');
+    expect(await library.latestCalibration('druha')).toBeNull();
   }, 60_000);
 
   it('a rejected calibration cannot be saved', async () => {
     await rec.calibrate(take('strings-1-21', 15));
     expect(rec.pending()?.result.calibration).toBeNull();
     expect(await rec.saveCalibration()).toBe(false);
-    expect(rec.active()).toBeNull();
+    expect(instruments.calibration()).toBeNull();
   }, 60_000);
 
   it('decodes our WAV exactly, keeping name and path', async () => {

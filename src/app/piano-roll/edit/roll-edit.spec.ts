@@ -1,4 +1,4 @@
-import { myBandura } from '../../../core/instrument';
+import { createInstrument, MY_BANDURA } from '../../../core/instrument';
 import { Fraction, type Note, type Score } from '../../../core/score';
 import { spell } from '../../../core/score/model/spelling';
 import { buildTimeline } from '../../../core/timeline';
@@ -7,6 +7,8 @@ import type { RollLayout } from '../view/layout';
 import { RollGesture, type RollPointer } from './gesture';
 import { noteAt, notesIn } from './hit-test';
 import { gridTimes, planAdd, planMove, planResize, stringOfRow } from './plan';
+
+const myBandura = createInstrument(MY_BANDURA);
 
 const q = (n: number, d = 1) => Fraction.of(n, d);
 const note = (id: string, pitchMidi: number, start: Fraction, duration: Fraction, extra: Partial<Note> = {}): Note => ({

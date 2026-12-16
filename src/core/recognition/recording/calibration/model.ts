@@ -3,8 +3,11 @@
  * «strings 1 → 21». Plain JSON-safe data (stored in the library, sent to a worker), versioned.
  *
  * Templates live on a Hz grid (`hzStart + i·hzStep`, the FFT bins of the calibration take), not on FFT bins, so a
- * recording at another sample rate gets its templates by interpolation (`templateMatrix`). The preset Hz of the
- * instrument stay as they are: the synth keeps playing the preset; a calibration only feeds recognition (proposed).
+ * recording at another sample rate gets its templates by interpolation (`templateMatrix`).
+ *
+ * The active calibration of a bandura also sets what it sounds at: `createInstrument(def, calibration)` takes each
+ * string's measured `hz` as the sounding Hz (D32, N9). It is measured against the string's `referenceHz`, stored as
+ * `presetHz` (critic #1).
  */
 export const CALIBRATION_VERSION = 1;
 
@@ -12,6 +15,7 @@ export interface CalibratedString {
   readonly stringId: string;
   /** 1-based, bass → treble (= the order plucked in the take). */
   readonly order: number;
+  /** The string's `referenceHz` when calibrated (name kept: stored JSON). */
   readonly presetHz: number;
   /** Measured fundamental. */
   readonly hz: number;

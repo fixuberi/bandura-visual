@@ -2,6 +2,7 @@
  * What the library stores (IndexedDB rows) and what it hands out. Field names match the future Supabase tables
  * (`scans`, `compositions`, `score_versions`), so M2b sync is a transport on top, not a migration.
  */
+import type { InstrumentDef } from '../../instrument';
 import type { RecordingCalibration } from '../../recognition/recording';
 import type { Score, ScoreJson, ScoreSource } from '../../score';
 
@@ -53,7 +54,10 @@ export interface RecordingRef {
   readonly duration: number;
 }
 
-/** A string calibration of an instrument (F15). The newest one of an instrument is the active one. */
+/**
+ * A string calibration of an instrument (F15). The instrument's active one is its `activeCalibrationId` when that
+ * is set and not deleted, else its newest one.
+ */
 export interface CalibrationInfo {
   readonly id: string;
   readonly instrumentId: string;
@@ -97,6 +101,18 @@ export interface Trash {
 
 export interface StoredCalibration extends CalibrationInfo {
   readonly calibration: RecordingCalibration;
+}
+
+/** A bandura in the library: its stored def and when it was made / last changed. */
+export interface InstrumentInfo extends InstrumentDef {
+  readonly createdAt: number;
+  readonly updatedAt: number;
+}
+
+/** What plays: the active bandura and its active calibration (null = uncalibrated, plays `referenceHz`). */
+export interface ActiveInstrument {
+  readonly def: InstrumentDef;
+  readonly calibration: StoredCalibration | null;
 }
 
 export interface Composition extends CompositionInfo {
@@ -214,11 +230,36 @@ export interface PageRow {
   scale: number;
 }
 
-/** Append-only history: a new calibration never replaces an old one. */
+/** Append-only history: a new calibration never replaces an old one. `rev` / `deletedAt` since v5 (sync, BV-34 delete). */
 export interface CalibrationRow {
   id: string;
   instrumentId: string;
   createdAt: number;
   sourceName: string;
   calibration: RecordingCalibration;
+  rev: number;
+  deletedAt: number | null;
+}
+
+/** A bandura (v5). The def fields as `InstrumentDef`; layout and geometry are not stored (D39). */
+export interface InstrumentRow extends InstrumentDef {
+  createdAt: number;
+  updatedAt: number;
+  rev: number;
+  deletedAt: number | null;
+  /** The calibration that plays (BV-34 «Зробити поточним»); null = the newest one. */
+  activeCalibrationId: string | null;
+}
+
+/** App settings that sync with the library (N1). */
+export interface Settings {
+  /** The bandura that plays; may point at a deleted or missing row — readers fall back (critic #10). */
+  activeInstrumentId: string;
+}
+
+export interface SettingRow<K extends keyof Settings = keyof Settings> {
+  key: K;
+  value: Settings[K];
+  rev: number;
+  updatedAt: number;
 }

@@ -1,5 +1,7 @@
-import { myBandura, type Line } from '../../../core/instrument';
+import { createInstrument, MY_BANDURA, type Line } from '../../../core/instrument';
 import { drawStrings, VIEW_BOX } from './string-decor';
+
+const myBandura = createInstrument(MY_BANDURA);
 
 /** The preset geometry is the picture's contract: strings inside the drawing, never crossing, bass → treble. */
 describe('my-bandura geometry', () => {

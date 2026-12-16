@@ -1,11 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { InstrumentSession } from '../../../instrument/instrument-session';
 import { SOURCE_LABEL, pagesLabel } from '../../../library/wording';
 import { ScanImport } from '../../../scan/scan-import';
 import { DEMO_NAME, PlayerSession, type LoadedPiece } from '../../../session/player-session';
 import { RecordingRecognizer } from '../../../transcription/recording-recognizer';
 
 /**
- * The top of the side column (K11, K1): the piece's title, a meta line with its source, then the status — scan
+ * The top of the side column (K11, K1): the piece's title, a meta line with its source and the bandura it plays on
+ * («скан · 7 сторінок · грає на «Моя бандура»», N4; nothing without a piece), then the status — scan
  * recognition progress + «Скасувати», recording recognition progress, and the last error (`PlayerSession.error`,
  * which every open / library / playback failure writes to).
  */
@@ -19,10 +21,16 @@ export class PieceHeader {
   protected readonly session = inject(PlayerSession);
   protected readonly scan = inject(ScanImport);
   protected readonly recognizer = inject(RecordingRecognizer);
+  private readonly instruments = inject(InstrumentSession);
   protected readonly meta = computed(() => {
     const piece = this.session.piece();
-    return piece ? sourceText(piece) : '';
+    return piece ? `${sourceText(piece)} · ${playsOnText(this.instruments.def().name)}` : '';
   });
+}
+
+/** «грає на «Моя бандура»» (N4). */
+export function playsOnText(bandura: string): string {
+  return `грає на «${bandura}»`;
 }
 
 /**

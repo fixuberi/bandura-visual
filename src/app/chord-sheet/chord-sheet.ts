@@ -1,9 +1,12 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { MY_BANDURA, stringId } from '../../core/instrument';
 import { StringPreview } from '../bandura/string-preview';
-import { PlayerSession } from '../session/player-session';
 import { CHORDS } from './chords';
 
-/** Reminder next to the bandura: the known chords with string names and numbers. Hover / focus a chord → its strings light up. */
+/**
+ * Reminder next to the bandura: the known chords with string names and numbers. Hover / focus a chord → its strings light up.
+ * Names are fixed (N6): «Моя бандура»'s (`MY_BANDURA`) by string number, whichever bandura is active — never the active one.
+ */
 @Component({
   selector: 'app-chord-sheet',
   template: `
@@ -69,7 +72,7 @@ import { CHORDS } from './chords';
 })
 export class ChordSheet {
   protected readonly preview = inject(StringPreview);
-  private readonly byOrder = new Map(inject(PlayerSession).instrument.strings.map((s) => [s.order, s]));
+  private readonly byOrder = new Map(MY_BANDURA.strings.map((s) => [s.order, { order: s.order, name: s.name, id: stringId(s.order) }]));
   protected readonly chords = CHORDS.map((chord) => {
     const strings = chord.strings.map((order) => {
       const s = this.byOrder.get(order);

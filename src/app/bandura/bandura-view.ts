@@ -10,8 +10,8 @@ import { StringPreview } from './string-preview';
  * The bandura picture (F1, D5) and its highlighting (F7).
  *
  * - bandura-view.html — line art traced from inputs/bandura-narodna-drawing.jpg (viewBox = drawing px):
- *   body outline, rosette, head with pegs, nut, bridge, tailpiece. Strings come from the preset geometry
- *   (core/instrument/presets/my-bandura.ts) — the single source of string positions.
+ *   body outline, rosette, head with pegs, nut, bridge, tailpiece. Strings come from the layout geometry
+ *   (core/instrument/layout.ts) — the single source of string positions; labels are the active bandura's names.
  * - drawing/ — labels and tails derived from that geometry.
  * - highlight/ — per frame: Timeline events + now → «now» / «next» per string (string-highlights.ts),
  *   then direct SVG class changes (paint-strings.ts). Angular renders the SVG once and is not involved per frame (O14).
@@ -29,7 +29,8 @@ export class BanduraView {
   private readonly session = inject(PlayerSession);
   protected readonly viewBox = `${VIEW_BOX.x} ${VIEW_BOX.y} ${VIEW_BOX.width} ${VIEW_BOX.height}`;
   protected readonly tailpiece = TAILPIECE;
-  protected readonly strings = drawStrings(this.session.instrument.strings);
+  /** Names follow the active bandura (N10); ids and geometry are the same for every bandura, so the SVG elements stay. */
+  protected readonly strings = computed(() => drawStrings(this.session.instrument().strings));
   private readonly highlighter = computed(() => createHighlighter(this.session.piece()?.timeline.events ?? []));
 
   constructor() {

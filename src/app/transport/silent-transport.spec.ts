@@ -1,7 +1,9 @@
-import { myBandura } from '../../core/instrument';
+import { createInstrument, MY_BANDURA } from '../../core/instrument';
 import type { PlaybackState } from '../../core/playback/contract';
 import type { Timeline } from '../../core/timeline';
 import { SilentTransport } from './silent-transport';
+
+const myBandura = createInstrument(MY_BANDURA);
 
 const timeline = (duration: number): Timeline => ({ events: [], missing: [], melody: [], systemTimes: [0], duration });
 

@@ -1,4 +1,4 @@
-import { createInstrument, myBandura } from '../../instrument';
+import { createInstrument, MY_BANDURA, type Instrument } from '../../instrument';
 import type { Timeline } from '../../timeline';
 import {
   type BlockRule,
@@ -8,6 +8,8 @@ import {
   voiceHz,
   windowBlock,
 } from './window';
+
+const myBandura = createInstrument(MY_BANDURA);
 
 const table = (on: number[], dur = 0.5, end = 10): EventTable => ({
   on: Float64Array.from(on),
@@ -146,20 +148,12 @@ describe('windowBlock', () => {
 
 describe('buildEventTable', () => {
   it('uses instrument string order, sorts offsets, skips unknown strings', () => {
-    const geometry = { x1: 0, y1: 0, x2: 0, y2: 1 };
-    const inst = createInstrument({
-      id: 'x',
-      name: 'x',
-      strings: [
-        { id: 'b', order: 2, group: 'bunty', name: 'b', writtenMidi: 62, hz: 200, geometry },
-        { id: 'a', order: 1, group: 'bunty', name: 'a', writtenMidi: 60, hz: 100, geometry },
-      ],
-    });
+    const inst = myBandura; // string index = order − 1
     const tl: Timeline = {
       events: [
-        { stringId: 'b', noteId: 'n1', tOn: 0, tOff: 3, grace: false },
+        { stringId: 's2', noteId: 'n1', tOn: 0, tOff: 3, grace: false },
         { stringId: 'zz', noteId: 'n2', tOn: 0.5, tOff: 1, grace: false },
-        { stringId: 'a', noteId: 'n3', tOn: 1, tOff: 2, grace: true },
+        { stringId: 's1', noteId: 'n3', tOn: 1, tOff: 2, grace: true },
       ],
       missing: [],
       melody: [],
@@ -232,7 +226,8 @@ describe('windowBlock: melody (voice part)', () => {
   });
 
   it('voiceHz: equal temperament without strings', () => {
-    expect(voiceHz(69, createInstrument({ id: 'x', name: 'x', strings: [] }))).toBe(440);
-    expect(voiceHz(81, createInstrument({ id: 'x', name: 'x', strings: [] }))).toBe(880);
+    const none = { ...myBandura, strings: [] } as Instrument; // not a valid bandura: only the fallback branch
+    expect(voiceHz(69, none)).toBe(440);
+    expect(voiceHz(81, none)).toBe(880);
   });
 });
