@@ -1,25 +1,35 @@
 {
   "schemaVersion": "1.0.0",
   "session": {
-    "id": "session-2026-12-15-0914",
-    "startedAt": "2026-12-15T09:14:27+02:00",
-    "lastActivity": "2026-12-15T10:41:38.311Z",
+    "id": "session-2026-12-16-1027",
+    "startedAt": "2026-12-16T10:27:46+02:00",
+    "lastActivity": "2026-12-16T15:03:05+02:00",
     "status": "ended",
     "focus": "general",
-    "endedAt": "2026-12-15T10:41:38.311Z"
+    "endedAt": "2026-12-16T15:03:05+02:00"
   },
   "work": {
     "currentTask": {
-      "title": "Redesign of the «Композиція» page",
-      "issueId": "BV-7",
-      "storyRef": "BV-13",
-      "alternative": "BV-11 Multiple banduras → BV-15 «Інструменти»"
+      "title": "UI check of «Multiple banduras» (PR #7 merged), then «Інструменти» page",
+      "issueId": "BV-11",
+      "storyRef": "BV-30",
+      "next": {
+        "issueId": "BV-15",
+        "storyRef": "BV-34",
+        "alternative": "BV-6 «Відкрити» dialog"
+      }
     },
     "inProgress": [
       {
-        "title": "The «Бібліотека» page — PR #4 waiting for merge",
-        "issueId": "BV-10",
-        "storyRef": "BV-21"
+        "title": "Multiple banduras — PR #7 merged, waiting for UI check",
+        "issueId": "BV-11",
+        "storyRef": "BV-30",
+        "branch": "feat/bv-11-banduras",
+        "plan": ".claude/new-feature-planning/banduras/plan.md",
+        "pr": 7,
+        "commits": [
+          "4a45337"
+        ]
       }
     ],
     "completed": [
@@ -85,6 +95,16 @@
           "feffb3c"
         ],
         "pr": 4
+      },
+      {
+        "title": "Redesign of the «Композиція» page",
+        "issueId": "BV-7",
+        "storyRef": "BV-13",
+        "plan": ".claude/new-feature-planning/composition-page/plan.md",
+        "pr": 6,
+        "commits": [
+          "3daedb4"
+        ]
       }
     ],
     "blocked": [
@@ -96,10 +116,10 @@
     ]
   },
   "git": {
-    "branch": "feat/bv-10-library-page",
+    "branch": "main",
     "uncommittedAtStart": 0,
-    "commitsThisSession": 11,
-    "lastCommit": "feffb3c"
+    "commitsThisSession": 2,
+    "lastCommit": "84694f3"
   },
   "blockers": [],
   "decisions": [
@@ -147,15 +167,28 @@
       "description": "PRs target main; check the previous PR is merged before choosing a base",
       "rationale": "PR #3 was wrongly opened against a merged branch",
       "relatedTask": "BV-9"
+    },
+    {
+      "description": "K1–K15 composition page: status under the title, recorder in a rail flyout, undo only in edit bar, Space = play, «Інструменти» + library dialogs lazy (no budget raise)",
+      "rationale": "composition-page/plan.md",
+      "relatedTask": "BV-7"
+    },
+    {
+      "description": "N1–N11 banduras: active bandura in library settings; referenceHz per string (calibration/tuner) vs sounding hz (calibration); seed «Моя бандура» once (v5 upgrade/populate); switch keeps playing; names follow active bandura, chords fixed; budget warning 700 kB",
+      "rationale": "banduras/plan.md + critic-objections.md",
+      "relatedTask": "BV-11"
     }
   ],
   "notes": [
-    "Linear IDs (BV-1…26) differ from story refs (BV-00…72); mapping in stories.md headings.",
-    "Real dev library is on Dexie schema 4; builds before BV-9 cannot open it.",
-    "Bundle 595.1 kB of 600 kB budget — next page will likely hit it.",
-    "Next: BV-7 «Композиція» redesign (unblocked) or BV-11 banduras → BV-15 «Інструменти».",
+    "Linear IDs (BV-1…26) differ from story refs (BV-00…72); mapping in stories.md headings. Linear auto-links «BV-NN» text to its own issues — do not write story refs in Linear docs.",
+    "Library on Dexie schema 5 (instruments, settings). Real dev library lives on the localhost:4300 origin; profile copy smoke via --dev migrated v4 → v5 ok; real profile still v4 until this build runs.",
+    "Bundle 603.28 kB initial; warning budget 700 kB (BV-11 decision).",
+    "BV-11 UI check: N4, N10, N11, calibration panel sentence; N10/N11 need a second bandura row + settings.activeInstrumentId in DevTools.",
+    "One unidentified flaky test (first cold ng test run); 8 reruns green.",
+    "Kept preset-era names: MAX_CENTS_FROM_PRESET, stored presetHz, UI «від пресета».",
     "CI review workflows fail: no ANTHROPIC_API_KEY secret.",
-    "Merged branches to delete: refactor/remove-hands, feat/bv-5-routing, feat/bv-9-library-scans."
+    "Merged branches to delete: refactor/remove-hands, feat/bv-5-routing, feat/bv-9-library-scans, feat/bv-10-library-page, infr/session-state-15-12, feat/bv-7-composition-page.",
+    "Linear BV issues are unassigned; list by team, not «assigned to me»."
   ],
   "mcpConnections": {
     "taskManagement": true,
