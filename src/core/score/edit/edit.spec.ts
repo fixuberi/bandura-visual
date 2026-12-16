@@ -1,4 +1,4 @@
-import { myBandura } from '../../instrument';
+import { createInstrument, MY_BANDURA } from '../../instrument';
 import { fixture } from '../../fixtures/load';
 import { buildTimeline } from '../../timeline';
 import { exportMusicXml, importMusicXml } from '../index';
@@ -6,6 +6,8 @@ import { Fraction } from '../model/fraction';
 import type { Note, Score } from '../model/score';
 import { spell } from '../model/spelling';
 import { applyEdit, clampMove, nextNoteId, stringOrderOf, type ScoreEdit } from './index';
+
+const myBandura = createInstrument(MY_BANDURA);
 
 const q = (n: number, d = 1) => Fraction.of(n, d);
 

@@ -1,19 +1,12 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import type { CalibrationInfo } from '../../core/library';
-import type { CalibrationResult, RecordingCalibration, TranscribePhase } from '../../core/recognition/recording';
-import { LIBRARY, LibrarySession } from '../library/library-session';
+import type { CalibrationResult, TranscribePhase } from '../../core/recognition/recording';
+import { InstrumentSession } from '../instrument/instrument-session';
+import { LibrarySession } from '../library/library-session';
 import { PlayerSession } from '../session/player-session';
 import { decodeAudioFile, type Take } from './audio-file';
 import { runCalibration, runTranscription } from './dsp/dsp-client';
 
 export type { Take } from './audio-file';
-
-/** The calibration recognition uses now (the newest saved one of the instrument). */
-export interface ActiveCalibration {
-  readonly calibration: RecordingCalibration;
-  readonly createdAt: number;
-  readonly sourceName: string;
-}
 
 /** A calibration take measured but not saved yet: the panel shows its table, «Зберегти» keeps it. */
 export interface PendingCalibration {
@@ -30,10 +23,12 @@ const PHASE_TEXT: Record<TranscribePhase, string> = { spectrum: 'спектр', 
  * F15 in the app: a recording → notes. How it works:
  *   takes        the last take of «Запис» (app/recording, `lastTake`) or an audio file («Відкрити запис…»: Electron dialog
  *                in main → bytes + path; in a browser a file input) → audio-file.ts → mono PCM
- *   calibrate    take of strings 1 → 21 → dsp/ (Web Worker: core/recognition/recording calibrateStrings) → `pending`
- *                (table: Hz, cents vs preset, problems) → `saveCalibration` → library `calibrations` (history kept,
- *                newest = active). The preset Hz are not changed: the synth plays the preset (proposed).
- *   transcribe   take + active calibration → dsp/ (transcribeRecording) → Score (source 'recording', tempo 60) →
+ *   calibrate    take of strings 1 → 21 + the active bandura's def → dsp/ (Web Worker: core/recognition/recording
+ *                calibrateStrings, against each string's referenceHz) → `pending` (table: Hz, cents vs the reference,
+ *                problems) → `saveCalibration` → InstrumentSession.saveCalibration: stored for the bandura it was measured
+ *                on, becomes its active calibration, and the synth plays its Hz (D32).
+ *   transcribe   take + the active bandura's def and calibration (InstrumentSession — the one owner, critic #2) → dsp/
+ *                (transcribeRecording) → Score (source 'recording', tempo 60) →
  *                player → library with a reference to the audio file (name, path, rate, length; no audio stored).
  *                No calibration → `NO_CALIBRATION_TEXT` in the player's error line.
  * One job at a time (`busy`, `progressText`); errors go to PlayerSession.error like the rest.
@@ -42,11 +37,9 @@ const PHASE_TEXT: Record<TranscribePhase, string> = { spectrum: 'спектр', 
 export class RecordingRecognizer {
   private readonly session = inject(PlayerSession);
   private readonly librarySession = inject(LibrarySession);
-  private readonly library = inject(LIBRARY);
+  private readonly instruments = inject(InstrumentSession);
   private readonly desktop = window.banduraDesktop;
 
-  readonly active = signal<ActiveCalibration | null>(null);
-  readonly history = signal<CalibrationInfo[]>([]);
   readonly pending = signal<PendingCalibration | null>(null);
   /** The newest take of «Запис» in this session (kept in memory). */
   readonly lastTake = signal<Take | null>(null);
@@ -61,16 +54,8 @@ export class RecordingRecognizer {
     const p = this.progress();
     return p ? `Розпізнаю: ${PHASE_TEXT[p.phase]}, ${Math.round(p.fraction * 100)}%` : 'Розпізнаю…';
   });
-  private loaded: Promise<void> | null = null;
-
-  /** Reads the active calibration from the library (once; again after saving). */
-  load(): Promise<void> {
-    this.loaded ??= this.readActive();
-    return this.loaded;
-  }
 
   openPanel(): void {
-    void this.load();
     this.panelOpen.set(true);
   }
 
@@ -95,7 +80,8 @@ export class RecordingRecognizer {
     this.busy.set('calibrate');
     this.pending.set(null);
     try {
-      const { result, seconds } = await runCalibration(take.samples, take.sampleRate);
+      await this.instruments.ready;
+      const { result, seconds } = await runCalibration(take.samples, take.sampleRate, this.instruments.def());
       console.info(
         `[recording] калібрування «${take.fileName}»: ${result.problems.length ? `помилки ${result.problems.length}` : 'ок'}, ` +
           `струн ${result.strings.filter((s) => s.ok).length}/${result.strings.length}, ${seconds} с на ${take.duration.toFixed(1)} с`,
@@ -108,21 +94,14 @@ export class RecordingRecognizer {
     }
   }
 
-  /** Keeps the pending calibration (if accepted) and makes it active. */
+  /** Keeps the pending calibration (if accepted) for the bandura it was measured on; it becomes that bandura's active one. */
   async saveCalibration(): Promise<boolean> {
     const p = this.pending();
     const calibration = p?.result.calibration;
     if (!p || !calibration) return false;
-    try {
-      if (this.library) await this.library.saveCalibration(calibration, p.fileName);
-      this.active.set({ calibration, createdAt: Date.now(), sourceName: p.fileName });
-      this.pending.set(null);
-      if (this.library) this.history.set(await this.library.calibrations(calibration.instrumentId));
-      return true;
-    } catch (e) {
-      this.session.error.set(`Бібліотека: не вдалося зберегти калібрування: ${message(e)}`);
-      return false;
-    }
+    if (!(await this.instruments.saveCalibration(calibration, p.fileName))) return false;
+    if (this.pending() === p) this.pending.set(null);
+    return true;
   }
 
   discardPending(): void {
@@ -132,8 +111,8 @@ export class RecordingRecognizer {
   /** «Відкрити запис…»: pick a file, then transcribe it. `onPicked` runs once a file was chosen (not when cancelled). */
   async openAndTranscribe(onPicked?: () => void): Promise<void> {
     if (this.busy()) return;
-    await this.load();
-    if (!this.active()) {
+    await this.instruments.ready;
+    if (!this.instruments.calibration()) {
       this.session.error.set(NO_CALIBRATION_TEXT);
       return;
     }
@@ -146,8 +125,9 @@ export class RecordingRecognizer {
   /** «Розпізнати»: take → notes → player → library. */
   async transcribe(take: Take): Promise<void> {
     if (this.busy()) return;
-    await this.load();
-    const active = this.active();
+    await this.instruments.ready;
+    const def = this.instruments.def();
+    const active = this.instruments.calibration();
     if (!active) {
       this.session.error.set(NO_CALIBRATION_TEXT);
       return;
@@ -156,7 +136,7 @@ export class RecordingRecognizer {
     this.progress.set(null);
     try {
       const title = take.fileName.replace(/\.[^.]+$/, '') || take.fileName;
-      const { result, seconds } = await runTranscription(take.samples, take.sampleRate, active.calibration, title, (phase, fraction) =>
+      const { result, seconds } = await runTranscription(take.samples, take.sampleRate, def, active.calibration, title, (phase, fraction) =>
         this.progress.set({ phase, fraction }),
       );
       console.info(
@@ -175,17 +155,6 @@ export class RecordingRecognizer {
     }
   }
 
-  private async readActive(): Promise<void> {
-    if (!this.library) return;
-    try {
-      const id = this.session.instrument.id;
-      const latest = await this.library.latestCalibration(id);
-      if (latest) this.active.set({ calibration: latest.calibration, createdAt: latest.createdAt, sourceName: latest.sourceName });
-      this.history.set(await this.library.calibrations(id));
-    } catch (e) {
-      this.session.error.set(`Бібліотека: не вдалося прочитати калібрування: ${message(e)}`);
-    }
-  }
 }
 
 /** A file input clicked from code (the click is still inside the user's gesture). null = nothing chosen. */

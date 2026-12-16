@@ -14,7 +14,7 @@ Goal: three pages «Бібліотека» (Library), «Композиція» (
 | G3 | Path vs hash URLs | Path (`/library`, `/composition`, `/instruments`): main already falls back to `index.html` for extension-less paths (`serveApp`), `ng serve` does too | default |
 | G4 | Lazy routes | No: local app, three small pages; plain `component:` routes. **Changed by K6** ([composition-page](../composition-page/plan.md)): «Інструменти» lazy | default → changed |
 | G5 | Playback when leaving «Композиція» | Keeps playing; `PlayerSession` is root, nothing is unloaded (story: going back does not unload) | default |
-| G7 | Initial bundle 555 kB > 500 kB budget (main: 453 kB; +102 kB is the router) | Raise the warning budget to 600 kB (`angular.json`): local app, size does not cost load time | approved |
+| G7 | Initial bundle 555 kB > 500 kB budget (main: 453 kB; +102 kB is the router) | Raise the warning budget to 600 kB (`angular.json`): local app, size does not cost load time. **700 kB since BV-11** ([banduras](../banduras/plan.md)) | approved |
 | G6 | Start URL in Electron | `loadURL(APP_ORIGIN + '/')`; `''` redirects to `library`; unknown paths → `library` | default |
 
 ## Design

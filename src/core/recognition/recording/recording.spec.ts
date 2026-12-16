@@ -1,5 +1,5 @@
 import { RECORDINGS_DIR, repoFile, SPIKE_S3_DIR } from '../../fixtures/load';
-import { myBandura } from '../../instrument';
+import { createInstrument, MY_BANDURA } from '../../instrument';
 import { decodeWav, type Recording } from '../../recording';
 import { Fraction, scoreFromJson, scoreToJson } from '../../score';
 import { buildTimeline } from '../../timeline';
@@ -15,6 +15,8 @@ import {
   type RecordingCalibration,
   type Transcription,
 } from './index';
+
+const myBandura = createInstrument(MY_BANDURA);
 
 /**
  * MR.3 on the MR.0 recordings (WAV 24-bit, 48 kHz): the port must give what spike S3 gave (its outputs are in git),
@@ -83,6 +85,15 @@ describe('recording → strings (method B, spike S3)', () => {
       }
     });
 
+    it('measures against referenceHz: an instrument already playing this calibration gives the same result (critic #1)', () => {
+      const tuned = createInstrument(MY_BANDURA, cal);
+      expect(tuned.strings[1].hz).toBe(cal.strings[1].hz); // plays the measured 80.2 Hz …
+      expect(tuned.strings[1].referenceHz).toBe(82); // … the reference stays the table
+      const again = calibrateStrings(strings.samples, strings.sampleRate, tuned);
+      expect(again.strings).toEqual(result.strings);
+      expect(again.calibration).toEqual(cal);
+    }, SLOW);
+
     it('rejects a take that is not «1 → 21» (too short; played backwards)', () => {
       const short = calibrateStrings(strings.samples.subarray(0, 20 * 48000), 48000, myBandura);
       expect(short.calibration).toBeNull();
@@ -97,7 +108,7 @@ describe('recording → strings (method B, spike S3)', () => {
     const run = (name: string): Transcription => {
       const rec = name === 'strings-1-21' ? strings : wav(name);
       const t0 = performance.now();
-      const tr = transcribeRecording(rec.samples, rec.sampleRate, cal, { title: name });
+      const tr = transcribeRecording(rec.samples, rec.sampleRate, cal, { instrument: myBandura, title: name });
       const sec = (performance.now() - t0) / 1000;
       console.info(`[MR.3] ${name}: ${tr.onsets.length} нот за ${sec.toFixed(2)} с на ${tr.audioSeconds.toFixed(1)} с (${((sec / tr.audioSeconds) * 60).toFixed(2)} с/хв)`);
       return tr;

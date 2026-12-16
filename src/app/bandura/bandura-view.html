@@ -31,7 +31,7 @@
   <!-- Tailpiece («бляшка») with one hole per string; string tails run from the bridge down to the holes. -->
   <rect class="tailpiece" [attr.x]="tailpiece.x" [attr.y]="tailpiece.y" [attr.width]="tailpiece.width" [attr.height]="tailpiece.height" rx="6" />
   <g class="tails">
-    @for (s of strings; track s.def.id) {
+    @for (s of strings(); track s.def.id) {
       <line [attr.x1]="s.tail.x1" [attr.y1]="s.tail.y1" [attr.x2]="s.tail.x2" [attr.y2]="s.tail.y2" />
       <circle class="hole" [attr.cx]="s.tail.x2" [attr.cy]="s.tail.y2" r="1.8" />
     }
@@ -65,7 +65,7 @@
   </g>
 
   <!-- Strings: one <g data-string> each; the frame loop toggles is-now / is-next on it. -->
-  @for (s of strings; track s.def.id) {
+  @for (s of strings(); track s.def.id) {
     <g class="string" [attr.data-string]="s.def.id" [attr.data-group]="s.def.group">
       <title>{{ s.def.order }} · {{ s.def.name }}</title>
       <line class="glow" [attr.x1]="s.line.x1" [attr.y1]="s.line.y1" [attr.x2]="s.line.x2" [attr.y2]="s.line.y2" />
@@ -78,7 +78,7 @@
 
   @if (showLabels()) {
     <g class="labels">
-      @for (s of strings; track s.def.id) {
+      @for (s of strings(); track s.def.id) {
         <text [attr.x]="s.label.x" [attr.y]="s.label.y" [attr.text-anchor]="s.label.anchor" [attr.transform]="s.label.transform">{{ s.def.name }}</text>
       }
     </g>

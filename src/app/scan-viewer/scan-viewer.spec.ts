@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { myBandura } from '../../core/instrument';
+import { createInstrument, MY_BANDURA } from '../../core/instrument';
 import { fixture } from '../../core/fixtures/load';
 import { scoreFromScan } from '../../core/recognition';
 import { Fraction, type Score } from '../../core/score';
@@ -13,6 +13,8 @@ import { TRANSPORT } from '../transport/transport.token';
 import { ScanIndex } from './model/scan-index';
 import { ScanLink } from './scan-link';
 import { revealScroll, zoomByWheel, zoomIn, zoomOut, ZOOM_MAX, ZOOM_MIN } from './view/zoom';
+
+const myBandura = createInstrument(MY_BANDURA);
 
 const scanned = (): Score =>
   scoreFromScan([{ parts: [fixture('omr/audiveris/p1.musicxml')], omrSheet: fixture('omr/audiveris/p1.sheet.xml') }]).score;

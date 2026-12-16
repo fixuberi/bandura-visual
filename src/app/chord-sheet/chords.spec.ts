@@ -1,8 +1,10 @@
 import { readFileSync } from 'node:fs';
-import { myBandura } from '../../core/instrument';
+import { createInstrument, MY_BANDURA } from '../../core/instrument';
 import { importMusicXml } from '../../core/score';
 import { buildTimeline } from '../../core/timeline';
 import { CHORDS } from './chords';
+
+const myBandura = createInstrument(MY_BANDURA);
 
 describe('chord sheet and the chords demo', () => {
   const timeline = buildTimeline(importMusicXml(readFileSync('public/demo/chords.musicxml', 'utf8')), myBandura);

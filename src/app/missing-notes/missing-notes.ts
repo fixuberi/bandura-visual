@@ -6,7 +6,9 @@ import { describeMissing } from './describe-missing';
 
 /**
  * Warning about notes this bandura cannot play (PRD scenario 4). Click an item to jump there; the select gives the
- * note a string by hand (M3a: stringOverride through EditSession, undoable); «—» puts it back to «поза строєм».
+ * note a string by hand (M3a: stringOverride through EditSession, undoable); «—» drops the choice (back to «поза строєм»,
+ * or to the bandura's own string). «Струну вибрано вручну» lists every choice that differs from the active bandura's
+ * own string (N11, describe-missing.ts); the select names the active bandura's strings (N10).
  */
 @Component({
   selector: 'app-missing-notes',
@@ -39,7 +41,7 @@ import { describeMissing } from './describe-missing';
         </button>
         <select #pick aria-label="Струна для цієї ноти" (change)="edit.setString(item.id, pick.value || null)">
           <option value="" [selected]="!item.stringId">—</option>
-          @for (s of strings; track s.id) {
+          @for (s of strings(); track s.id) {
             <option [value]="s.id" [selected]="s.id === item.stringId">{{ s.order }} {{ s.name }}</option>
           }
         </select>
@@ -103,6 +105,7 @@ import { describeMissing } from './describe-missing';
 export class MissingNotes {
   protected readonly session = inject(PlayerSession);
   protected readonly edit = inject(EditSession);
-  protected readonly strings = [...this.session.instrument.strings].sort((a, b) => b.order - a.order);
-  protected readonly report = computed(() => describeMissing(this.session.piece(), this.session.instrument));
+  /** The active bandura's strings, treble first (N10). */
+  protected readonly strings = computed(() => [...this.session.instrument().strings].sort((a, b) => b.order - a.order));
+  protected readonly report = computed(() => describeMissing(this.session.piece(), this.session.instrument()));
 }

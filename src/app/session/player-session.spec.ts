@@ -1,6 +1,10 @@
 import { TestBed } from '@angular/core/testing';
+import { MY_BANDURA, createInstrument } from '../../core/instrument';
 import { fixture } from '../../core/fixtures/load';
 import { importMusicXml } from '../../core/score';
+import { EditSession } from '../editing/edit-session';
+import { otherBandura } from '../testing/banduras';
+import { SpyTransport } from '../testing/spy-transport';
 import { SilentTransport } from '../transport/silent-transport';
 import { TRANSPORT } from '../transport/transport.token';
 import { PlayerSession } from './player-session';
@@ -85,6 +89,68 @@ describe('PlayerSession', () => {
     await session.openFile(new File(['x'], 'song.pdf'));
     expect(session.error()).toContain('Не вдалося відкрити «song.pdf»');
     expect(session.piece()).toBeNull();
+  });
+});
+
+describe('PlayerSession.setInstrument (another bandura while playing)', () => {
+  let clock = 0;
+  let transport: SpyTransport;
+  let session: PlayerSession;
+
+  beforeEach(() => {
+    clock = 0;
+    transport = new SpyTransport(() => clock);
+    TestBed.configureTestingModule({ providers: [{ provide: TRANSPORT, useValue: transport }] });
+    session = TestBed.inject(PlayerSession);
+  });
+
+  it('starts on «Моя бандура»; the same strings and Hz again change nothing', () => {
+    expect(session.instrument().id).toBe('my-bandura');
+    session.load('Демо', importMusicXml(fixture('musicxml/voice-and-bandura.musicxml')));
+    const before = session.instrument();
+    session.setInstrument(createInstrument(MY_BANDURA));
+    expect(session.instrument()).toBe(before);
+    expect(transport.loads).toHaveLength(1);
+  });
+
+  it('keeps position, loop range, loop on, tempo, playing and undo; the Transport gets the new instrument', async () => {
+    const edit = TestBed.inject(EditSession);
+    session.load('Демо', importMusicXml(fixture('musicxml/voice-and-bandura.musicxml')));
+    const fSharp = session.piece()!.timeline.missing[0].id;
+    expect(edit.setString(fSharp, 's9')).toBe(true);
+    const score = session.piece()!.score;
+    session.selectLoop({ from: 1, to: 3 });
+    session.setTempo(0.5);
+    session.seek(1.2);
+    session.togglePlay();
+    await Promise.resolve();
+    clock = 300; // 0.3 s at half speed → 1.35
+    const loads = transport.loads.length;
+
+    const druha = createInstrument(otherBandura());
+    session.setInstrument(druha);
+    await Promise.resolve();
+
+    expect(transport.loads).toHaveLength(loads + 1);
+    expect(transport.instrument).toBe(druha);
+    expect(session.instrument()).toBe(druha);
+    expect(session.piece()!.score).toBe(score);
+    expect(session.piece()!.timeline.events.find((e) => e.noteId === fSharp)?.stringId).toBe('s9');
+    expect(session.playing()).toBe(true);
+    expect(transport.now()).toBeCloseTo(1.35, 6);
+    expect(session.loopRange()).toEqual({ from: 1, to: 3 });
+    expect(session.loopOn()).toBe(true);
+    expect(session.playback().tempoFactor).toBe(0.5);
+    expect(edit.canUndo()).toBe(true);
+    expect(edit.undo()).toBe(true);
+    expect(session.piece()!.timeline.missing.map((n) => n.id)).toEqual([fSharp]);
+  });
+
+  it('without a piece only the instrument changes', () => {
+    const druha = createInstrument(otherBandura());
+    session.setInstrument(druha);
+    expect(session.instrument()).toBe(druha);
+    expect(transport.loads).toHaveLength(0);
   });
 });
 

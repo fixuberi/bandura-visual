@@ -1,8 +1,10 @@
-import { myBandura } from '../instrument';
+import { createInstrument, MY_BANDURA } from '../instrument';
 import { fixture } from '../fixtures/load';
 import { buildTimeline } from '../timeline';
 import { exportMusicXml, Fraction, importMusicXml, type Score } from '../score';
 import { scoreFromScan, titleFromFileName } from './index';
+
+const myBandura = createInstrument(MY_BANDURA);
 
 const page = (n: string) => fixture(`omr/audiveris/${n}.musicxml`);
 

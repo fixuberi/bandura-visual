@@ -1,7 +1,8 @@
 import Dexie, { type Table } from 'dexie';
-import type { CalibrationRow, CompositionRow, PageRow, ScanRow, VersionRow } from '../model/records';
+import type { CalibrationRow, CompositionRow, InstrumentRow, PageRow, ScanRow, SettingRow, VersionRow } from '../model/records';
 import { backfillScans } from './migration/backfill-scans';
 import { upgradeToScans } from './migration/v3-scans';
+import { seedInstruments, upgradeToInstruments } from './migration/v5-instruments';
 
 export const DEFAULT_DB_NAME = 'bandura-visual-library';
 
@@ -12,6 +13,8 @@ export interface LibraryDb {
   readonly versions: Table<VersionRow, string>;
   readonly pages: Table<PageRow, [string, number]>;
   readonly calibrations: Table<CalibrationRow, string>;
+  readonly instruments: Table<InstrumentRow, string>;
+  readonly settings: Table<SettingRow, string>;
 }
 
 export interface DbOptions {
@@ -25,7 +28,7 @@ export interface DbOptions {
  * Schema. Indexed fields only; rows carry more (records.ts). `deletedAt` is not indexed: IndexedDB skips null keys,
  * and the library is small enough to filter in memory. A new schema = a new `version(n)` with an upgrade, never an edit.
  */
-export function openDb(opts: DbOptions = {}): LibraryDb {
+export function openDb(opts: DbOptions = {}, now: () => number = Date.now): LibraryDb {
   const dexie = new Dexie(opts.name ?? DEFAULT_DB_NAME, {
     ...(opts.indexedDB ? { indexedDB: opts.indexedDB } : {}),
     ...(opts.IDBKeyRange ? { IDBKeyRange: opts.IDBKeyRange } : {}),
@@ -45,6 +48,13 @@ export function openDb(opts: DbOptions = {}): LibraryDb {
     .upgrade(upgradeToScans);
   // 4: the old pages are copied by 3.
   dexie.version(4).stores({ scanPages: null });
+  // 5 (BV-30): banduras and settings (`activeInstrumentId`); calibrations get rev / deletedAt. «Моя бандура» is seeded
+  // once: here for an existing database, in 'populate' for a new one (store/migration/v5-instruments.ts).
+  dexie
+    .version(5)
+    .stores({ instruments: 'id', settings: 'key' })
+    .upgrade((tx) => upgradeToInstruments(tx, now()));
+  dexie.on('populate', (tx) => seedInstruments(tx, now()));
   // Sticky: runs on every open of this instance. Dexie holds every other query until the returned promise settles.
   dexie.on('ready', (vip) => backfillScans(vip).catch((e) => console.error('[library] scan backfill failed; scans stay unmerged', e)), true);
   return {
@@ -54,5 +64,7 @@ export function openDb(opts: DbOptions = {}): LibraryDb {
     versions: dexie.table('versions'),
     pages: dexie.table('pages'),
     calibrations: dexie.table('calibrations'),
+    instruments: dexie.table('instruments'),
+    settings: dexie.table('settings'),
   };
 }

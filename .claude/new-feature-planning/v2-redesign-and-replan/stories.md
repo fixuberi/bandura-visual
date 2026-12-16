@@ -124,7 +124,7 @@ Other refactoring stories are added by the refactoring-sessions workflow.
 ## E4 Instruments (D25, D28, D32)
 
 ### BV-30 (Linear BV-11) Multiple banduras: model and active bandura
-- **Status:** ⬜ · **Priority:** High · **Estimate:** 5 · **Assignee:** agent:opus · **Depends on:** BV-01
+- **Status:** 🔄 · **Priority:** High · **Estimate:** 5 · **Assignee:** agent:opus · **Depends on:** BV-01
 - **What:** instruments in the library (name, tuning transposition, strings: note + measured Hz), one active; calibration — per instrument.
 - **Done when:**
   - [ ] The «моя бандура» (my bandura) preset — the first instrument, transposition ≈ −3 semitones (D14, D37)

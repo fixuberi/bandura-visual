@@ -1,4 +1,4 @@
-import { myBandura } from '../../../core/instrument';
+import { createInstrument } from '../../../core/instrument';
 import { calibrateStrings, transcribeRecording } from '../../../core/recognition/recording';
 import type { DspJob, DspReply } from './protocol';
 
@@ -8,12 +8,12 @@ export function runJob(job: DspJob, reply: (r: DspReply) => void): void {
   const seconds = () => Math.round(performance.now() - t0) / 1000;
   try {
     if (job.kind === 'calibrate') {
-      const result = calibrateStrings(job.samples, job.sampleRate, myBandura);
+      const result = calibrateStrings(job.samples, job.sampleRate, createInstrument(job.instrument));
       reply({ kind: 'calibrated', result, seconds: seconds() });
     } else {
       let last = -1;
       const tr = transcribeRecording(job.samples, job.sampleRate, job.calibration, {
-        instrument: myBandura,
+        instrument: createInstrument(job.instrument, job.calibration),
         title: job.title,
         onProgress: (phase, fraction) => {
           const pct = Math.floor(fraction * 100);

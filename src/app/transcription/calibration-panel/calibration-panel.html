@@ -6,14 +6,14 @@
     <button type="button" class="close" (click)="close()">Закрити</button>
   </header>
 
-  @if (rec.active(); as a) {
+  @if (instruments.calibration(); as a) {
     <p>Зараз: <strong>{{ a.sourceName }}</strong> · {{ date(a.createdAt) }}</p>
   } @else {
     <p>Ще не відкалібровано — без калібрування запис не розпізнається.</p>
   }
   <p class="dim">
     Защипніть струни по черзі від 1 до 21, по одному разу, з паузою ≈ 3 с — рядком «Запис» у панелі (потім «Калібрувати за
-    цим записом») або відкрийте такий запис. Частоти пресета не змінюються: калібрування потрібне лише для розпізнавання.
+    цим записом») або відкрийте такий запис. Збережене калібрування стає поточним: за ним звучать струни і розпізнається запис.
   </p>
 
   <p class="actions">
@@ -57,7 +57,7 @@
     </p>
   }
 
-  @if (rec.history().length) {
-    <p class="dim">Збережених калібрувань: {{ rec.history().length }} (діє найновіше).</p>
+  @if (instruments.history().length) {
+    <p class="dim">Збережених калібрувань: {{ instruments.history().length }} (діє найновіше).</p>
   }
 </dialog>

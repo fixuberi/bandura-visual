@@ -1,6 +1,8 @@
-import { myBandura } from '../../instrument';
+import { createInstrument, MY_BANDURA } from '../../instrument';
 import { createClick } from './click';
 import { createString } from './string';
+
+const myBandura = createInstrument(MY_BANDURA);
 
 const SR = 48000;
 

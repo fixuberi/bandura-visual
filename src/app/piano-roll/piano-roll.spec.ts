@@ -1,10 +1,12 @@
-import { myBandura } from '../../core/instrument';
+import { createInstrument, MY_BANDURA } from '../../core/instrument';
 import { fixture } from '../../core/fixtures/load';
 import { importMusicXml } from '../../core/score';
 import { buildTimeline } from '../../core/timeline';
 import { MISSING_ROW_LABEL, buildRollModel } from './model/roll-model';
 import { buildVoiceLane, pitchY } from './model/voice-lane';
 import { followWindow, firstVisible, tickStep, timeOf, xOf } from './view/time-window';
+
+const myBandura = createInstrument(MY_BANDURA);
 
 describe('roll model', () => {
   it('has a row per string, treble on top, and «поза строєм» last', () => {

@@ -71,7 +71,7 @@ export class EditSession {
   apply(edit: ScoreEdit): boolean {
     const score = this.score();
     if (!score) return false;
-    const next = applyEdit(score, edit, this.session.instrument);
+    const next = applyEdit(score, edit, this.session.instrument());
     if (next === score) return false;
     this.history.push(score);
     this.commit(next);

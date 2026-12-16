@@ -1,10 +1,12 @@
-import { myBandura } from '../../../instrument';
+import { createInstrument, MY_BANDURA } from '../../../instrument';
 import { fixture } from '../../../fixtures/load';
 import { scoreFromScan } from '../../../recognition';
 import { Fraction } from '../../model/fraction';
 import type { Note, Score, Staff } from '../../model/score';
 import { spell } from '../../model/spelling';
 import { applyEdit, referenceStaff, type ScoreEdit } from '../index';
+
+const myBandura = createInstrument(MY_BANDURA);
 
 const q = (n: number, d = 1) => Fraction.of(n, d);
 const frac = (f: Fraction) => Fraction.toString(f);

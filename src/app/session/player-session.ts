@@ -1,8 +1,9 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
-import { myBandura, type Instrument } from '../../core/instrument';
+import { MY_BANDURA, createInstrument, type Instrument } from '../../core/instrument';
 import type { LoopRange, PlaybackState } from '../../core/playback/contract';
 import type { Score } from '../../core/score';
 import { buildTimeline, type Timeline } from '../../core/timeline';
+import { sameInstrument } from '../instrument/same-instrument';
 import { TRANSPORT } from '../transport/transport.token';
 import { readScoreFile } from './read-score-file';
 
@@ -24,12 +25,16 @@ export interface LoadedPiece {
  * and call these methods. Playback state is mirrored from `transport.subscribe` — the Transport stays the truth
  * (e.g. "loop on" = `playback().loop !== null`). The live position is NOT a signal: views read it per frame
  * through FrameClock.
+ * The instrument is the active bandura (app/instrument InstrumentSession → `setInstrument`); until it is read, and
+ * without a library, «Моя бандура». A new instrument rebuilds the loaded piece like an edit does (`replaceScore`).
  */
 @Injectable({ providedIn: 'root' })
 export class PlayerSession {
   private readonly transport = inject(TRANSPORT);
 
-  readonly instrument: Instrument = myBandura;
+  private readonly current = signal<Instrument>(createInstrument(MY_BANDURA), { equal: sameInstrument });
+  /** What plays and how notes map to strings. Set by InstrumentSession. */
+  readonly instrument = this.current.asReadonly();
   readonly piece = signal<LoadedPiece | null>(null);
   readonly playback = signal<PlaybackState>(this.transport.state());
   /** The selected range, kept while the loop is switched off. */
@@ -57,9 +62,10 @@ export class PlayerSession {
   }
 
   load(name: string, score: Score, compositionId: string | null = null): void {
-    const timeline = buildTimeline(score, this.instrument);
+    const instrument = this.instrument();
+    const timeline = buildTimeline(score, instrument);
     this.transport.pause();
-    this.transport.load(timeline, this.instrument, score.tempoBpm);
+    this.transport.load(timeline, instrument, score.tempoBpm);
     if (score.source === 'recording') this.transport.setMetronome(false); // free time (Q13b): no beat to click
     this.loopRange.set(null);
     this.transport.setLoop(null);
@@ -75,15 +81,29 @@ export class PlayerSession {
   replaceScore(score: Score): void {
     const piece = this.piece();
     if (!piece) return;
-    const timeline = buildTimeline(score, this.instrument);
+    const instrument = this.instrument();
+    const timeline = buildTimeline(score, instrument);
     const state = this.transport.state();
     const playing = state.status === 'playing';
     const position = playing ? this.transport.now() : state.position;
-    this.transport.load(timeline, this.instrument, score.tempoBpm);
+    this.transport.load(timeline, instrument, score.tempoBpm);
     this.transport.seek(Math.max(0, Math.min(position, timeline.duration)));
     if (state.loop) this.transport.setLoop(state.loop);
     this.piece.set({ ...piece, score, timeline });
     if (playing) this.transport.play().catch((e) => this.error.set(`Не вдалося продовжити відтворення: ${message(e)}`));
+  }
+
+  /**
+   * Another bandura (or its new calibration) plays (N3, critic #4b): the loaded piece is rebuilt through `replaceScore`
+   * with the same Score object, so position, loop (range and on/off), tempo, play state and the edit history stay.
+   * No-op when the instrument is the same (`sameInstrument`).
+   */
+  setInstrument(instrument: Instrument): void {
+    const before = this.instrument();
+    this.current.set(instrument);
+    if (this.instrument() === before) return;
+    const piece = this.piece();
+    if (piece) this.replaceScore(piece.score);
   }
 
   /** Marks the loaded piece as a library entry (after it was saved). No-op if another piece was loaded meanwhile. */
