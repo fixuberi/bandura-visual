@@ -1,6 +1,6 @@
 # The «Відкрити» dialog — plan (BV-12, Linear BV-6)
 
-Status: **approved for execution** · 2026-12-17 · branch `feat/bv-6-open-dialog` (from `main`; PR #9 BV-15 is open, no shared code)
+Status: **waiting for UI check** · 2026-12-17 · branch `feat/bv-6-open-dialog` (from `main`; PR #9 BV-15 is open, no shared code)
 Story: [stories.md → BV-12](../v2-redesign-and-replan/stories.md) · D27 (exercises via scan upload), D38, B1 ([library-page/plan.md](../library-page/plan.md)), K4 ([composition-page/plan.md](../composition-page/plan.md)) · No wireframe of the dialog itself; the entry points are in [library.html](../page-wireframes/wireframes/library.html) and [composition-b.html](../page-wireframes/wireframes/composition-b.html)
 
 ## What exists
@@ -58,8 +58,8 @@ app/open/
 - [x] Plan + critic (12 objections) + user answers ✅
 - [x] Chunk 1 — services: `ScanImport` phases / result / late cancel / `scanType`; `RecordingRecognizer` cancel + phases; `LibrarySession.keep` result; `OpenFlow` + `library-list.ts`. Specs: double start, picker cancelled, late cancel, hidden job keeps only, shown job loads + navigates, error keeps `choose`, known-pages notice, calibration busy, recording cancel (angular-specialist, Opus) ✅
 - [x] Chunk 2 — UI: `<app-open-dialog>` in the shell, `<app-open-button>` on both pages + piece header chip, `OpenActions` + menu + flyout + file inputs removed, headers. Specs: steps render, Esc in `working` hides, list search / current disabled, chip states (angular-specialist, Opus) ✅
-- [ ] Chunk 3 — docs (headers, `app.ts` map, CLAUDE.md if needed), review: tests, build (size delta), electron tsc ← next
-- [ ] You: UI check
+- [x] Chunk 3 — docs (headers, `app.ts` map, CLAUDE.md if needed), review: tests, build (size delta), electron tsc ✅: 489 tests (3 runs green; the occasional `instrument-session.spec` flake is the same-millisecond `createdAt` one, fixed on PR #9 by `nextMillisecond`), build 626.68 kB (+23.4 vs main, dialog +15.04 — at the O5 limit, not deferred), electron tsc ✅; CLAUDE.md needs no change
+- [ ] You: UI check ← next. Look at: dialog steps, chip on «Відкрити» (library) / dot on the rail icon + piece header line, Esc in every step = hide, «Запис…» without calibration, known-pages notice
 - [ ] Story BV-12 ✅, Linear BV-6 Done
 
 ## Log
@@ -70,3 +70,4 @@ app/open/
 | 2026-12-17 | Critic: 12 objections; O7, O8, O12, O13 answered by the user (recommended options); design revised |
 | 2026-12-17 | Chunk 1: `ScanImport` / `RecordingRecognizer` phases + results (no load / save), late cancel, recording cancel (worker abort), `keep` → `CreateResult` (background keep leaves the player alone), `OpenFlow`, `library-list.ts`; `OpenActions` = temporary adapter; disk-full interruption recovered; 480 tests, 611.64 kB (+8.36) |
 | 2026-12-17 | Chunk 2: `<app-open-dialog>` in the shell, `<app-open-button>` (primary / icon + dot) + shared `job-chip/` (library header, piece header), recording «Скасувати» in the piece header; `OpenActions`, the «Відкрити ▾» menu, the rail flyout and both file inputs removed; 489 tests, 626.68 kB (+15.04, not deferred) |
+| 2026-12-17 | Chunk 3: review green; waiting for UI check. Left as is: `ui/menu` `trigger` / `primary` / `align` inputs now used only by its spec |

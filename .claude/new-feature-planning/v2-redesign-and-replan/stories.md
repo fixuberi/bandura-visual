@@ -73,12 +73,12 @@ Other refactoring stories are added by the refactoring-sessions workflow.
   - [x] Tests, build, electron:compile green
 
 ### BV-12 (Linear BV-6) The «Відкрити» dialog
-- **Status:** ⬜ · **Priority:** High · **Estimate:** 3 · **Assignee:** agent:sonnet · **Depends on:** BV-11, BV-20
+- **Status:** 🔄 · **Priority:** High · **Estimate:** 3 · **Assignee:** agent:sonnet · **Depends on:** BV-11, BV-20 · **Plan:** [open-dialog/plan.md](../open-dialog/plan.md)
 - **What:** one dialog instead of separate buttons: scan / file (MusicXML, MIDI) / recording (WAV) / from the library. («Відкрити» = Open)
 - **Done when:**
-  - [ ] For a scan the dialog asks «Композиція чи вправа» (Composition or exercise) (D27), the type is stored on the scan
-  - [ ] "From the library" opens what is already recognized without re-recognition
-  - [ ] Scan recognition progress and «Скасувати» (Cancel) — in the dialog
+  - [x] For a scan the dialog asks «Композиція чи вправа» (Composition or exercise) (D27), the type is stored on the scan
+  - [x] "From the library" opens what is already recognized without re-recognition
+  - [x] Scan recognition progress and «Скасувати» (Cancel) — in the dialog
   - [ ] You: UI check
 
 ### BV-13 (Linear BV-7) Redesign of the «Композиція» page
