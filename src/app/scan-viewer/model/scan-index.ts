@@ -93,7 +93,18 @@ export class ScanIndex {
 
   /** Ids of the notes with a box that sound at second `t`. */
   soundingAt(t: number): string[] {
-    const out: string[] = [];
+    return this.spansAt(t).map((s) => s.id);
+  }
+
+  /** The sounding notes that started last (onsets within 1 ms are one group): what playback is at, not what is held. */
+  leadingAt(t: number): string[] {
+    const spans = this.spansAt(t);
+    const latest = spans.reduce((m, s) => Math.max(m, s.tOn), -Infinity);
+    return spans.filter((s) => latest - s.tOn <= 0.001).map((s) => s.id);
+  }
+
+  private spansAt(t: number): Sounding[] {
+    const out: Sounding[] = [];
     let lo = 0;
     let hi = this.sounding.length;
     while (lo < hi) {
@@ -103,7 +114,7 @@ export class ScanIndex {
     }
     for (let i = lo; i < this.sounding.length && this.sounding[i].tOn <= t; i++) {
       const s = this.sounding[i];
-      if (t < s.tOff && this.byId.has(s.id)) out.push(s.id);
+      if (t < s.tOff && this.byId.has(s.id)) out.push(s);
     }
     return out;
   }

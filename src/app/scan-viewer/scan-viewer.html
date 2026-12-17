@@ -9,7 +9,7 @@
   </label>
   <button type="button" class="close" title="Закрити панель" (click)="link.open.set(false)">×</button>
 </header>
-<div class="scroller" #scroller (wheel)="wheel($event)">
+<div class="scroller" #scroller (wheel)="wheel($event)" (pointerdown)="touch()" (keydown)="touch()">
   @if (loading()) {
     <p class="empty">Завантажую сторінки…</p>
   } @else if (!pages().length) {

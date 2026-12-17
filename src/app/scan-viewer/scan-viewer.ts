@@ -17,7 +17,8 @@ import { PlayerSession } from '../session/player-session';
 import { FrameClock } from '../transport/frame-clock';
 import type { NoteBox } from './model/scan-index';
 import { ScanLink } from './scan-link';
-import { revealScroll, zoomByWheel, zoomIn, zoomOut } from './view/zoom';
+import { followScroll, FollowPause, unionBox } from './view/follow';
+import { revealScroll, zoomByWheel, zoomIn, zoomOut, type ScreenBox } from './view/zoom';
 
 interface PageView {
   /** 1-based, = Note.scanBox.page. */
@@ -43,6 +44,7 @@ const PAD = 3;
  *                       it; a click here → `pick` → EditSession selection + seek
  *   model/scan-index.ts boxes per page, hit-test, note → seconds, notes sounding at a second (pure)
  *   view/zoom.ts        zoom steps (1 = fit width), where to scroll to show a box (pure)
+ *   view/follow.ts      follow-playback scroll: per axis, smooth, to the newest notes; 3 s rest after a manual scroll (pure)
  *   this component      loads pages (Blob → object URL, revoked on destroy), draws <img> + an SVG of boxes per page;
  *                       selection / focus are Angular bindings, the playback highlight is per frame (FrameClock) by
  *                       toggling a class on the boxes — outside change detection, like the bandura (O14)
@@ -72,6 +74,13 @@ export class ScanViewer {
   protected readonly focusId = computed(() => this.link.focus()?.id ?? null);
   private loadedFor: string | null = null;
   private sounding: string[] = [];
+  /** The newest notes the follow scroll last handled. */
+  private leading: string[] = [];
+  private readonly pause = new FollowPause();
+  /** After a pause: scroll to the current notes even if they did not change. */
+  private catchUp = false;
+  /** The last smooth scroll issued (F6); null once reached or the user took over. */
+  private inFlight: { top: number; left: number; at: number } | null = null;
 
   constructor() {
     const destroyRef = inject(DestroyRef);
@@ -118,6 +127,7 @@ export class ScanViewer {
   }
 
   protected wheel(e: WheelEvent): void {
+    this.touch();
     if (!e.ctrlKey) return;
     e.preventDefault();
     this.rezoom(zoomByWheel(this.zoom(), e.deltaY));
@@ -174,27 +184,67 @@ export class ScanViewer {
     this.pages.set(pages);
   }
 
+  /** A note's box on the scroller's content, screen px (page offset and the outline pad included). */
+  private screenBox(el: HTMLElement, box: NoteBox): ScreenBox | null {
+    const page = this.pages().find((p) => p.page === box.page);
+    const pageEl = el.querySelector<HTMLElement>(`[data-page="${box.page}"]`);
+    if (!page || !pageEl) return null;
+    const scale = this.pageWidth() / page.width;
+    return { x: pageEl.offsetLeft + (box.x - PAD) * scale, y: pageEl.offsetTop + (box.y - PAD) * scale, w: (box.w + 2 * PAD) * scale, h: (box.h + 2 * PAD) * scale };
+  }
+
   private scrollTo(id: string, behavior: ScrollBehavior): void {
     const el = this.scroller()?.nativeElement;
     const box = this.link.index().box(id);
-    const page = this.pages().find((p) => p.page === box?.page);
-    const pageEl = el?.querySelector<HTMLElement>(`[data-page="${box?.page}"]`);
-    if (!el || !box || !page || !pageEl) return;
-    const scale = this.pageWidth() / page.width;
-    const target = revealScroll(
-      { x: pageEl.offsetLeft + (box.x - PAD) * scale, y: pageEl.offsetTop + (box.y - PAD) * scale, w: (box.w + 2 * PAD) * scale, h: (box.h + 2 * PAD) * scale },
-      { top: el.scrollTop, left: el.scrollLeft, width: el.clientWidth, height: el.clientHeight },
-    );
+    const screen = el && box ? this.screenBox(el, box) : null;
+    if (!el || !screen) return;
+    const target = revealScroll(screen, { top: el.scrollTop, left: el.scrollLeft, width: el.clientWidth, height: el.clientHeight });
     if (target) el.scrollTo({ ...target, behavior });
   }
 
-  /** Per frame: boxes of the sounding notes; while playing, keep the first one in view. */
+  /** The user took the scroll: following rests for 3 s, then catches up with one move. */
+  protected touch(): void {
+    this.pause.touch(performance.now());
+    this.inFlight = null;
+    this.catchUp = true;
+  }
+
+  /** Per frame: highlight the sounding notes; while playing, keep the newest ones in view (one smooth move per need). */
   private frame(now: number): void {
     if (!this.link.followPlayback() || !this.pages().length) return;
-    const ids = this.link.index().soundingAt(now);
-    if (ids.length === this.sounding.length && ids.every((id, i) => id === this.sounding[i])) return;
-    this.mark(ids);
-    if (ids.length && this.session.playing()) this.scrollTo(ids[0], 'auto');
+    const index = this.link.index();
+    const ids = index.soundingAt(now);
+    if (ids.length !== this.sounding.length || ids.some((id, i) => id !== this.sounding[i])) this.mark(ids);
+    if (!this.session.playing()) return;
+    const leading = index.leadingAt(now);
+    const changed = leading.length !== this.leading.length || leading.some((id, i) => id !== this.leading[i]);
+    if (!changed && !this.catchUp) return;
+    if (this.pause.paused(performance.now())) return;
+    this.leading = leading;
+    this.catchUp = false;
+    this.followTo(leading);
+  }
+
+  private followTo(ids: string[]): void {
+    const el = this.scroller()?.nativeElement;
+    const first = ids.length ? this.link.index().box(ids[0]) : null;
+    if (!el || !first) return;
+    const boxes = ids.flatMap((id) => {
+      const b = this.link.index().box(id);
+      const s = b && b.page === first.page ? this.screenBox(el, b) : null;
+      return s ? [s] : [];
+    });
+    if (!boxes.length) return;
+    // F6: while a smooth scroll is in flight, judge against where it is going, not where it is.
+    const flight = this.inFlight;
+    if (flight && (performance.now() - flight.at > 1500 || (Math.abs(el.scrollTop - flight.top) < 2 && Math.abs(el.scrollLeft - flight.left) < 2))) this.inFlight = null;
+    const from = this.inFlight ?? { top: el.scrollTop, left: el.scrollLeft };
+    const move = followScroll(unionBox(boxes), { ...from, width: el.clientWidth, height: el.clientHeight });
+    if (!move) return;
+    const top = move.top ?? from.top;
+    const left = move.left ?? from.left;
+    this.inFlight = { top, left, at: performance.now() };
+    el.scrollTo({ top, left, behavior: 'smooth' });
   }
 
   private mark(ids: string[]): void {

@@ -35,9 +35,9 @@ While a piece plays with «За грою» (Follow playback) on, the «Скан�
 ## Steps
 
 - [x] Plan + user answers (F1–F4) ✅
-- [ ] Chunk 1 — `leadingAt`, `view/follow.ts`, `frame()` + pause listeners; specs: leading group (held note excluded, same-onset chord + voice), `followScroll` per axis (only vertical / only horizontal / both / inside → null / clamp / tall box), `FollowPause` (angular-specialist, Sonnet) ← next
-- [ ] Review: tests, build, electron tsc
-- [ ] You: UI check — play a scan with «За грою», at «По ширині» and zoomed in: no back-and-forth, one smooth move per line / screen; scroll by hand → 3 s later it catches up; click on the roll still reveals the note
+- [x] ✅ Chunk 1 — `leadingAt`, `view/follow.ts`, `frame()` + pause listeners; specs: leading group (held note excluded, same-onset chord + voice), `followScroll` per axis (only vertical / only horizontal / both / inside → null / clamp / tall box), `FollowPause` (angular-specialist, Sonnet): done — 508 specs green, build Initial total 610.41 kB, electron tsc clean
+- [x] ✅ Review: tests, build, electron tsc
+- [ ] You: UI check — play a scan with «За грою», at «По ширині» and zoomed in: no back-and-forth, one smooth move per line / screen; scroll by hand → 3 s later it catches up; click on the roll still reveals the note ← next
 - [ ] Linear BV-27 Done, PR
 
 ## Log
@@ -45,3 +45,4 @@ While a piece plays with «За грою» (Follow playback) on, the «Скан�
 | Date | Event |
 |---|---|
 | 2026-12-17 | Cause found (oldest note as anchor, both axes re-centred, instant); F1–F4 answered by the user (recommended options); plan drafted |
+| 2026-12-17 | Chunk 1 done: `leadingAt`, `view/follow.ts`, per-axis smooth follow with in-flight target (F6) and 3 s pause; 508 specs, build 610.41 kB, electron tsc clean |
