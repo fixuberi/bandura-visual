@@ -1,6 +1,6 @@
 # The «Інструменти» page — plan (BV-34, Linear BV-15)
 
-Status: **waiting for UI check** · 2026-12-17 · branch `feat/bv-15-instruments-page` (from `main`)
+Status: **done** · 2026-12-17 · branch `feat/bv-15-instruments-page` (from `main`)
 Story: [stories.md → BV-34](../v2-redesign-and-replan/stories.md) · Wireframe: [instruments.html](../page-wireframes/wireframes/instruments.html) (D38, W9, W10, W15) · Model: [banduras/plan.md](../banduras/plan.md)
 
 Questions were answered with the recommended option automatically (user, 2026-12-17: "pick recommended option automatically"). Deliberate deviation from the wireframe: no bandura drawing next to the strings table (I8).
@@ -97,8 +97,8 @@ instruments/
 - [x] Chunk 2 — app services: `InstrumentSession` on `banduras()` + add / rename / remove / setCurrentCalibration; recognizer `panelTarget` + `pending` id; `RenameField` → `ui/`. Specs: stale read dropped, error keeps state, no-library fallback, pin on non-active does not call `setInstrument`, pin on active rebuilds once, remove clears pending (angular-specialist, Opus) ✅
 - [x] Chunk 3 — page: tabs, meta line, strings table, history, dialog wiring (I12, I13), wording. Specs: wording (plurals, midiLabel with −3, deviation), delete the viewed tab, tab switch does not call `setInstrument`, last bandura delete disabled (angular-specialist, Opus) ✅
 - [x] Chunk 4 — docs (module headers, `app.ts` map; CLAUDE.md needs no change), review: 498 tests ✅ (1 unidentified failure in the first cold run, 10 reruns green — same as the known flaky one), build 608.56 kB ✅, electron tsc ✅
-- [ ] You: UI check ← next. Look at: I8 (no drawing), section width 760 px (no tuner column yet), «Калібрувати» vs «Перекалібрувати» by «has a calibration», «Калібрувати» selects that tab, dialog hint for a non-active bandura
-- [ ] Story BV-34 ✅, Linear BV-15 Done
+- [x] You: UI check ✅
+- [x] Story BV-34 ✅, Linear BV-15 Done
 
 ## Execution notes (agent interpretations, for the UI check)
 
@@ -119,3 +119,4 @@ instruments/
 | 2026-12-17 | Chunk 2: `InstrumentSession` on `banduras()` (+ add / rename / remove / setCurrentCalibration, `bandura(id)`; player reloads only when `!sameInstrument`); recognizer `panelTarget`, `pending` hidden once its bandura is gone (no DI cycle); dialog without own button, closes on save; `RenameField` → `ui/`; 479 tests, 608.06 kB |
 | 2026-12-17 | Chunk 3: page (`requestedId` → viewed), `bandura-tabs/`, `strings-table/`, `calibration-history/`, `wording.ts`; wording fixes in recognizer and dialog; 498 tests, 608.56 kB (instruments chunk 24.68 kB) |
 | 2026-12-17 | Chunk 4: review green; waiting for UI check |
+| 2026-12-17 | UI check passed; story BV-34 ✅, Linear BV-15 Done |

@@ -160,13 +160,13 @@ Other refactoring stories are added by the refactoring-sessions workflow.
   - [ ] You: UI check
 
 ### BV-34 (Linear BV-15) The «Інструменти» page
-- **Status:** 🔄 · **Priority:** High · **Estimate:** 3 · **Assignee:** agent:sonnet · **Depends on:** BV-10, BV-11, BV-30 · **Plan:** [instruments-page/plan.md](../instruments-page/plan.md)
+- **Status:** ✅ · **Priority:** High · **Estimate:** 3 · **Assignee:** agent:sonnet · **Depends on:** BV-10, BV-11, BV-30 · **Plan:** [instruments-page/plan.md](../instruments-page/plan.md)
 - **What:** the list of banduras and the calibration history; the «Калібрування» dialog moves here. Per [instruments.html](../page-wireframes/wireframes/instruments.html) (D38). Dashed annotation blocks in the wireframes are notes, not UI — do not build them.
 - **Done when:**
   - [x] Banduras as horizontal tabs; make active, rename, delete, recalibrate in the tab's «⋯» menu; delete asks in a confirm dialog (D38)
   - [x] Strings of the active one: note, Hz, deviation in cents
   - [x] Calibration history: date, notes, Hz; «Зробити поточним» (Make current) for an earlier one
-  - [ ] You: UI check
+  - [x] You: UI check
 
 ### BV-35 (Linear BV-16) Tuner
 - **Status:** ⬜ · **Priority:** High · **Estimate:** 3 · **Assignee:** agent:opus · **Depends on:** BV-34
