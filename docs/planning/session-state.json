@@ -1,38 +1,78 @@
 {
   "schemaVersion": "1.0.0",
   "session": {
-    "id": "session-2026-12-16-1027",
-    "startedAt": "2026-12-16T10:27:46+02:00",
-    "lastActivity": "2026-12-16T15:03:05+02:00",
+    "id": "session-2026-12-17-1038",
+    "startedAt": "2026-12-17T10:38:49+02:00",
+    "lastActivity": "2026-12-17T14:29:10+02:00",
     "status": "ended",
     "focus": "general",
-    "endedAt": "2026-12-16T15:03:05+02:00"
+    "endedAt": "2026-12-17T14:29:10+02:00"
   },
   "work": {
     "currentTask": {
-      "title": "UI check of «Multiple banduras» (PR #7 merged), then «Інструменти» page",
-      "issueId": "BV-11",
-      "storyRef": "BV-30",
+      "title": "BV-27 scan follow scroll: push, PR to main, Linear Done",
+      "issueId": "BV-27",
+      "branch": "fix/bv-27-scan-scroll",
       "next": {
-        "issueId": "BV-15",
-        "storyRef": "BV-34",
-        "alternative": "BV-6 «Відкрити» dialog"
+        "issueId": "BV-13",
+        "storyRef": "BV-32",
+        "alternative": "BV-14 wizard (story BV-33)"
       }
     },
     "inProgress": [
       {
-        "title": "Multiple banduras — PR #7 merged, waiting for UI check",
-        "issueId": "BV-11",
-        "storyRef": "BV-30",
-        "branch": "feat/bv-11-banduras",
-        "plan": ".claude/new-feature-planning/banduras/plan.md",
-        "pr": 7,
+        "title": "Scan follow scroll jumps (bug): UI check passed, not pushed",
+        "issueId": "BV-27",
+        "branch": "fix/bv-27-scan-scroll",
+        "plan": ".claude/new-feature-planning/scan-follow-scroll/plan.md",
         "commits": [
-          "4a45337"
+          "df1a85b",
+          "5bec81c",
+          "eddbad5"
         ]
       }
     ],
     "completed": [
+      {
+        "title": "The «Відкрити» dialog",
+        "issueId": "BV-6",
+        "storyRef": "BV-12",
+        "plan": ".claude/new-feature-planning/open-dialog/plan.md",
+        "pr": 10,
+        "commits": [
+          "8e1e529",
+          "cae9675",
+          "af3dc2f",
+          "d7edaac",
+          "7eba686"
+        ]
+      },
+      {
+        "title": "The «Інструменти» page",
+        "issueId": "BV-15",
+        "storyRef": "BV-34",
+        "plan": ".claude/new-feature-planning/instruments-page/plan.md",
+        "pr": 9,
+        "commits": [
+          "f72105f",
+          "67084f1",
+          "d5b8e4d",
+          "65813e4",
+          "8bef323",
+          "40a47e8"
+        ]
+      },
+      {
+        "title": "Multiple banduras: model and active bandura (UI check passed 2026-12-17)",
+        "issueId": "BV-11",
+        "storyRef": "BV-30",
+        "plan": ".claude/new-feature-planning/banduras/plan.md",
+        "pr": 7,
+        "commits": [
+          "4a45337",
+          "da52a7d"
+        ]
+      },
       {
         "title": "Check existing features before refactoring",
         "issueId": "BV-1",
@@ -116,10 +156,10 @@
     ]
   },
   "git": {
-    "branch": "main",
+    "branch": "fix/bv-27-scan-scroll",
     "uncommittedAtStart": 0,
-    "commitsThisSession": 2,
-    "lastCommit": "84694f3"
+    "commitsThisSession": 15,
+    "lastCommit": "eddbad5"
   },
   "blockers": [],
   "decisions": [
@@ -177,18 +217,34 @@
       "description": "N1–N11 banduras: active bandura in library settings; referenceHz per string (calibration/tuner) vs sounding hz (calibration); seed «Моя бандура» once (v5 upgrade/populate); switch keeps playing; names follow active bandura, chords fixed; budget warning 700 kB",
       "rationale": "banduras/plan.md + critic-objections.md",
       "relatedTask": "BV-11"
+    },
+    {
+      "description": "I1–I14 «Інструменти» page: soft-delete bandura with its calibrations, last bandura cannot be deleted, pin calibration, calibration panel = dialog only",
+      "rationale": "instruments-page/plan.md (auto-picked recommended), 15 critic objections",
+      "relatedTask": "BV-15"
+    },
+    {
+      "description": "O1–O15 «Відкрити» dialog: modal, scan type before pages, library list in dialog, progress + Скасувати + Сховати; hidden job only saves + chip; recording cancel; known pages keep type + notice; «Запис…» disabled without calibration; Esc always hides",
+      "rationale": "open-dialog/plan.md, user answers, 12 critic objections",
+      "relatedTask": "BV-6"
+    },
+    {
+      "description": "F1–F4 scan follow: anchor = newest sounding notes; per-axis scroll (⅓ height, ¼ width); smooth; 3 s pause after manual scroll",
+      "rationale": "user answers; scan-follow-scroll/plan.md",
+      "relatedTask": "BV-27"
     }
   ],
   "notes": [
     "Linear IDs (BV-1…26) differ from story refs (BV-00…72); mapping in stories.md headings. Linear auto-links «BV-NN» text to its own issues — do not write story refs in Linear docs.",
     "Library on Dexie schema 5 (instruments, settings). Real dev library lives on the localhost:4300 origin; profile copy smoke via --dev migrated v4 → v5 ok; real profile still v4 until this build runs.",
-    "Bundle 603.28 kB initial; warning budget 700 kB (BV-11 decision).",
-    "BV-11 UI check: N4, N10, N11, calibration panel sentence; N10/N11 need a second bandura row + settings.activeInstrumentId in DevTools.",
-    "One unidentified flaky test (first cold ng test run); 8 reruns green.",
     "Kept preset-era names: MAX_CENTS_FROM_PRESET, stored presetHz, UI «від пресета».",
     "CI review workflows fail: no ANTHROPIC_API_KEY secret.",
-    "Merged branches to delete: refactor/remove-hands, feat/bv-5-routing, feat/bv-9-library-scans, feat/bv-10-library-page, infr/session-state-15-12, feat/bv-7-composition-page.",
-    "Linear BV issues are unassigned; list by team, not «assigned to me»."
+    "Linear BV issues are unassigned; list by team, not «assigned to me».",
+    "Bundle on main 632.02 kB initial after BV-6; warning budget 700 kB.",
+    "instrument-session.spec same-millisecond createdAt flake fixed on main by PR #9 (nextMillisecond).",
+    "Merged branches to delete: see CURRENT-STATE.md Technical Debt.",
+    "ui/menu trigger/primary/align inputs only used by its spec since BV-6.",
+    "Linear IDs now BV-1…27 (BV-27 = scan follow bug)."
   ],
   "mcpConnections": {
     "taskManagement": true,
