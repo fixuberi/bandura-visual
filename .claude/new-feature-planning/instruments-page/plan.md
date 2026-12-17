@@ -1,6 +1,6 @@
 # The «Інструменти» page — plan (BV-34, Linear BV-15)
 
-Status: **approved for execution** · 2026-12-17 · branch `feat/bv-15-instruments-page` (from `main`)
+Status: **waiting for UI check** · 2026-12-17 · branch `feat/bv-15-instruments-page` (from `main`)
 Story: [stories.md → BV-34](../v2-redesign-and-replan/stories.md) · Wireframe: [instruments.html](../page-wireframes/wireframes/instruments.html) (D38, W9, W10, W15) · Model: [banduras/plan.md](../banduras/plan.md)
 
 Questions were answered with the recommended option automatically (user, 2026-12-17: "pick recommended option automatically"). Deliberate deviation from the wireframe: no bandura drawing next to the strings table (I8).
@@ -95,10 +95,19 @@ instruments/
 - [x] Plan + critic (15 objections, all accepted) ✅
 - [x] Chunk 1 — core/library: `banduras()`, `renameInstrument`, `deleteInstrument`, `setActiveCalibration`; header. Specs: single-transaction read, fallback active id, delete (+ calibrations rev+1, last → error, twice → error, pinned bandura, rollback), rename (trim, empty, deleted), pin (same no-op, other bandura's, deleted, cleared by save) (code-writer, Sonnet) ✅
 - [x] Chunk 2 — app services: `InstrumentSession` on `banduras()` + add / rename / remove / setCurrentCalibration; recognizer `panelTarget` + `pending` id; `RenameField` → `ui/`. Specs: stale read dropped, error keeps state, no-library fallback, pin on non-active does not call `setInstrument`, pin on active rebuilds once, remove clears pending (angular-specialist, Opus) ✅
-- [ ] Chunk 3 — page: tabs, meta line, strings table, history, dialog wiring (I12, I13), wording. Specs: wording (plurals, midiLabel with −3, deviation), delete the viewed tab, tab switch does not call `setInstrument`, last bandura delete disabled (angular-specialist, Opus) ← next
-- [ ] Chunk 4 — docs (module headers, CLAUDE.md), review: tests, build, electron tsc
-- [ ] You: UI check
+- [x] Chunk 3 — page: tabs, meta line, strings table, history, dialog wiring (I12, I13), wording. Specs: wording (plurals, midiLabel with −3, deviation), delete the viewed tab, tab switch does not call `setInstrument`, last bandura delete disabled (angular-specialist, Opus) ✅
+- [x] Chunk 4 — docs (module headers, `app.ts` map; CLAUDE.md needs no change), review: 498 tests ✅ (1 unidentified failure in the first cold run, 10 reruns green — same as the known flaky one), build 608.56 kB ✅, electron tsc ✅
+- [ ] You: UI check ← next. Look at: I8 (no drawing), section width 760 px (no tuner column yet), «Калібрувати» vs «Перекалібрувати» by «has a calibration», «Калібрувати» selects that tab, dialog hint for a non-active bandura
 - [ ] Story BV-34 ✅, Linear BV-15 Done
+
+## Execution notes (agent interpretations, for the UI check)
+
+- «Калібрувати» / «Перекалібрувати» depends on whether the bandura has a calibration, not on whether it is active (fits both wireframe examples and `NO_CALIBRATION_TEXT`).
+- Choosing «Калібрувати» also selects that tab, so after «Зберегти» the history shown is the calibrated bandura's. «Зробити активною» does not change the selected tab.
+- Sections are capped at 760 px (no tuner column, no drawing).
+- A tab = `role=tab` button + a sibling «⋯» menu in a `role=presentation` wrapper; no arrow-key navigation between tabs.
+- Cents use U+2212 minus, as the dialog does.
+- `NO_CALIBRATION_TEXT` now points to «Інструменти» → «⋯» → «Калібрувати»; the dialog hint says a calibration of a non-active bandura sounds once it becomes active.
 
 ## Log
 
@@ -108,3 +117,5 @@ instruments/
 | 2026-12-17 | Critic: 15 objections (0 blockers, 7 major), all accepted; design revised |
 | 2026-12-17 | Chunk 1: core `banduras()` (one read, shared `activeRow()` with `activeInstrument`), `renameInstrument`, `deleteInstrument`, `setActiveCalibration`; 465 tests |
 | 2026-12-17 | Chunk 2: `InstrumentSession` on `banduras()` (+ add / rename / remove / setCurrentCalibration, `bandura(id)`; player reloads only when `!sameInstrument`); recognizer `panelTarget`, `pending` hidden once its bandura is gone (no DI cycle); dialog without own button, closes on save; `RenameField` → `ui/`; 479 tests, 608.06 kB |
+| 2026-12-17 | Chunk 3: page (`requestedId` → viewed), `bandura-tabs/`, `strings-table/`, `calibration-history/`, `wording.ts`; wording fixes in recognizer and dialog; 498 tests, 608.56 kB (instruments chunk 24.68 kB) |
+| 2026-12-17 | Chunk 4: review green; waiting for UI check |
