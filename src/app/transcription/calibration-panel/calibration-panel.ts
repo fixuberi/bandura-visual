@@ -30,6 +30,8 @@ export class CalibrationPanel {
     return p ? this.instruments.bandura(p.instrumentId) : this.rec.panelBandura();
   });
   protected readonly name = computed(() => this.rec.pending()?.name ?? this.bandura().def.name);
+  /** A saved calibration plays at once only on the active bandura. */
+  protected readonly active = computed(() => this.bandura().def.id === this.instruments.activeId());
 
   constructor() {
     effect(() => {

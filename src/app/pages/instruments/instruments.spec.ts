@@ -1,0 +1,222 @@
+import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
+import { MY_BANDURA } from '../../../core/instrument';
+import { openLibrary, type Library } from '../../../core/library';
+import { InstrumentSession } from '../../instrument/instrument-session';
+import { LIBRARY } from '../../library/library-session';
+import { PlayerSession } from '../../session/player-session';
+import { fakeCalibration, nextMillisecond, saveOtherBandura } from '../../testing/banduras';
+import { RecordingRecognizer } from '../../transcription/recording-recognizer';
+import { SilentTransport } from '../../transport/silent-transport';
+import { TRANSPORT } from '../../transport/transport.token';
+import { ConfirmDialog } from '../../ui/confirm/confirm-dialog';
+import { InstrumentsPage } from './instruments';
+
+describe('InstrumentsPage', () => {
+  let library: Library;
+  let f: ComponentFixture<InstrumentsPage>;
+  let el: HTMLElement;
+  let dialog: HTMLDialogElement;
+
+  /** IndexedDB round trips, then a render. */
+  const settle = async () => {
+    for (let i = 0; i < 3; i++) {
+      await new Promise((r) => setTimeout(r, 20));
+      await f.whenStable();
+    }
+  };
+  const button = (text: string, root: ParentNode = el) => {
+    const b = [...root.querySelectorAll('button')].find((x) => x.textContent?.trim() === text);
+    if (!b) throw new Error(`no button «${text}»`);
+    return b;
+  };
+  const click = async (b: HTMLElement) => {
+    b.click();
+    await settle();
+  };
+  const tabs = () => [...el.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+  const tabNames = () => tabs().map((t) => t.querySelector('.label')?.textContent);
+  const tab = (name: string) => tabs().find((t) => t.querySelector('.label')?.textContent === name)!;
+  /** The «⋯» menu of a tab. */
+  const menu = (name: string) => tab(name).closest('.tab')!.querySelector('app-menu')!;
+  const heading = () => el.querySelector('section h2')?.textContent?.trim();
+  const meta = () => el.querySelector('.tab-meta')?.textContent?.trim();
+
+  /** «Моя бандура» (oldest, active) + `more` banduras, then the page. */
+  const start = async (opts: { other?: boolean } = {}) => {
+    if (opts.other !== false) await saveOtherBandura(library);
+    await TestBed.inject(InstrumentSession).ready;
+    const host = TestBed.createComponent(ConfirmDialog); // the shell's dialog
+    await host.whenStable();
+    dialog = (host.nativeElement as HTMLElement).querySelector('dialog')!;
+    f = TestBed.createComponent(InstrumentsPage);
+    el = f.nativeElement;
+    await settle();
+  };
+
+  beforeEach(() => {
+    library = openLibrary({ indexedDB: new IDBFactory(), IDBKeyRange });
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: TRANSPORT, useValue: new SilentTransport(() => 0) },
+        { provide: LIBRARY, useValue: library },
+      ],
+    });
+  });
+  afterEach(() => library.close());
+
+  it('tabs: the active one selected with «активна»; switching a tab only shows it (the player keeps its bandura)', async () => {
+    await start();
+    const setInstrument = vi.spyOn(TestBed.inject(PlayerSession), 'setInstrument');
+    expect(tabNames()).toEqual(['Моя бандура', 'Друга']);
+    expect(tab('Моя бандура').getAttribute('aria-selected')).toBe('true');
+    expect(tab('Моя бандура').querySelector('.tag')?.textContent).toBe('активна');
+    expect(heading()).toBe('Струни — Моя бандура');
+    expect(meta()).toBe('21 струна · стрій −3 півтони · не відкалібрована');
+    expect([...menu('Моя бандура').querySelectorAll('button')].map((b) => b.textContent?.trim())).toEqual(['⋯', 'Перейменувати', 'Калібрувати', 'Видалити']);
+
+    await click(tab('Друга'));
+    expect(tab('Друга').getAttribute('aria-selected')).toBe('true');
+    expect(tab('Моя бандура').getAttribute('aria-selected')).toBe('false');
+    expect(heading()).toBe('Струни — Друга');
+    expect(el.querySelector('app-strings-table td:nth-child(2)')?.textContent).toBe('Ре·2');
+    expect(button('Зробити активною', el.querySelector('.tab-meta')!)).toBeTruthy();
+    expect(setInstrument).not.toHaveBeenCalled();
+    expect(TestBed.inject(InstrumentSession).activeId()).toBe(MY_BANDURA.id);
+  });
+
+  it('«Зробити активною» (meta line) calls setActive; the tag moves', async () => {
+    await start();
+    const setActive = vi.spyOn(TestBed.inject(InstrumentSession), 'setActive');
+    await click(tab('Друга'));
+    await click(button('Зробити активною', el.querySelector('.tab-meta')!));
+    expect(setActive).toHaveBeenCalledWith('druha');
+    expect(tab('Друга').querySelector('.tag')?.textContent).toBe('активна');
+    expect(tab('Моя бандура').querySelector('.tag')).toBeNull();
+    expect(el.querySelector('.tab-meta button')).toBeNull();
+  });
+
+  it('deleting the viewed tab asks first, then falls back to the active bandura', async () => {
+    await start();
+    await click(tab('Друга'));
+    await click(button('Видалити', menu('Друга')));
+    expect(dialog.querySelector('h2')?.textContent).toBe('Видалити бандуру «Друга»?');
+    expect(dialog.textContent).not.toContain('Активною стане');
+    await click(button('Видалити', dialog));
+    expect(tabNames()).toEqual(['Моя бандура']);
+    expect(tab('Моя бандура').getAttribute('aria-selected')).toBe('true');
+    expect(heading()).toBe('Струни — Моя бандура');
+  });
+
+  it('deleting the active bandura names the one that becomes active', async () => {
+    await start();
+    await click(button('Видалити', menu('Моя бандура')));
+    expect(dialog.textContent).toContain('Активною стане «Друга».');
+    await click(button('Скасувати', dialog));
+    expect(tabNames()).toEqual(['Моя бандура', 'Друга']);
+  });
+
+  it('«Видалити» is disabled on the last bandura', async () => {
+    await start({ other: false });
+    const del = button('Видалити', menu('Моя бандура'));
+    expect(del.disabled).toBe(true);
+    expect(del.title).toBe('Остання бандура');
+  });
+
+  it('«Видалити» is disabled while that bandura is being measured', async () => {
+    await start();
+    const rec = TestBed.inject(RecordingRecognizer);
+    rec.panelTarget.set('druha');
+    rec.busy.set('calibrate');
+    await settle();
+    expect(button('Видалити', menu('Друга')).disabled).toBe(true);
+    expect(button('Видалити', menu('Моя бандура')).disabled).toBe(false);
+    rec.busy.set(null);
+  });
+
+  it('«Калібрувати» opens the dialog for that bandura; the recorder row (no target) shows the active tab', async () => {
+    await start();
+    const rec = TestBed.inject(RecordingRecognizer);
+    await click(button('Калібрувати', menu('Друга')));
+    expect(rec.panelOpen()).toBe(true);
+    expect(rec.panelTarget()).toBe('druha');
+    expect(heading()).toBe('Струни — Друга');
+    rec.panelOpen.set(false);
+
+    rec.openPanel();
+    await settle();
+    expect(heading()).toBe('Струни — Моя бандура');
+    rec.panelOpen.set(false);
+  });
+
+  it('«+ Додати бандуру» adds «Бандура 3», selects it and opens its rename', async () => {
+    await start();
+    await click(button('+ Додати бандуру'));
+    expect(tabNames()).toEqual(['Моя бандура', 'Друга']); // the new tab shows the rename field instead of its name
+    const field = el.querySelector<HTMLInputElement>('.tab.selected app-rename-field input')!;
+    expect(field.value).toBe('Бандура 3');
+    field.value = 'Учнівська';
+    await click(button('Зберегти', el.querySelector('.tab.selected')!));
+    expect(tabNames()).toEqual(['Моя бандура', 'Друга', 'Учнівська']);
+    expect(heading()).toBe('Струни — Учнівська');
+  });
+
+  it('strings table: measured Hz and cents of the current calibration; beyond ±15 cents in red', async () => {
+    await start({ other: false });
+    expect([...el.querySelectorAll('app-strings-table td.dev')].every((td) => td.textContent === '—')).toBe(true);
+
+    const cal = fakeCalibration(MY_BANDURA, 2 ** (2 / 1200));
+    const sharp = 2 ** (22 / 1200);
+    await TestBed.inject(InstrumentSession).saveCalibration(
+      { ...cal, strings: cal.strings.map((s) => (s.order === 7 ? { ...s, hz: s.presetHz * sharp } : s)) },
+      'strings.wav',
+    );
+    await settle();
+    const bad = [...el.querySelectorAll('app-strings-table tr.bad')];
+    expect(bad).toHaveLength(1);
+    expect(bad[0].querySelector('td')?.textContent).toBe('7');
+    expect(bad[0].querySelector('td.dev')?.textContent).toBe('+22');
+    const row11 = el.querySelectorAll('app-strings-table tbody tr')[10];
+    expect([...row11.querySelectorAll('td')].map((td) => td.textContent)).toEqual([
+      '11',
+      MY_BANDURA.strings[10].name,
+      'фа♯4',
+      MY_BANDURA.strings[10].referenceHz.toFixed(1).replace('.', ','),
+      (MY_BANDURA.strings[10].referenceHz * 2 ** (2 / 1200)).toFixed(1).replace('.', ','),
+      '+2',
+    ]);
+    expect(meta()).toMatch(/· калібрування \d\d\.\d\d\.\d{4}$/);
+  });
+
+  it('history: newest first, «поточне» on the current one, «Зробити поточним» pins another; «Ноти й Гц ▾» opens its strings', async () => {
+    await library.saveCalibration(fakeCalibration(MY_BANDURA, 1.01), 'old.wav');
+    await nextMillisecond();
+    await library.saveCalibration(fakeCalibration(MY_BANDURA, 1.02), 'new.wav');
+    await start({ other: false });
+    const pin = vi.spyOn(TestBed.inject(InstrumentSession), 'setCurrentCalibration');
+    const rows = () => [...el.querySelectorAll<HTMLElement>('app-calibration-history tbody tr:not(.detail)')];
+    expect(rows().map((r) => r.children[1].textContent)).toEqual(['new.wav', 'old.wav']);
+    expect(rows()[0].querySelector('.tag')?.textContent).toBe('поточне');
+    expect(rows()[0].children[2].textContent).toBe('21');
+
+    await click(button('Зробити поточним', rows()[1]));
+    const old = TestBed.inject(InstrumentSession).history()[1];
+    expect(pin).toHaveBeenCalledWith(MY_BANDURA.id, old.id);
+    expect(rows()[1].querySelector('.tag')?.textContent).toBe('поточне');
+    expect(button('Зробити поточним', rows()[0])).toBeTruthy();
+
+    const toggle = button('Ноти й Гц ▾', rows()[0]);
+    await click(toggle);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    const detail = el.querySelectorAll('app-calibration-history tr.detail span');
+    expect(detail).toHaveLength(21);
+    expect(detail[0].textContent).toBe(`1 ${MY_BANDURA.strings[0].name} ${(MY_BANDURA.strings[0].referenceHz * 1.02).toFixed(1).replace('.', ',')}`);
+    await click(toggle);
+    expect(el.querySelector('app-calibration-history tr.detail')).toBeNull();
+  });
+
+  it('history without calibrations: a short line', async () => {
+    await start({ other: false });
+    expect(el.querySelector('app-calibration-history')?.textContent?.trim()).toBe('Ще не відкалібровано.');
+  });
+});

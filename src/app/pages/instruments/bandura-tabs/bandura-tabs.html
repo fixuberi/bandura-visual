@@ -1,0 +1,38 @@
+@let viewedId = viewed().def.id;
+@let activeId = instruments.activeId();
+@let blocked = deleteBlock();
+<div class="tabs" role="tablist" aria-label="Бандури">
+  @for (b of instruments.banduras(); track b.def.id) {
+    @let id = b.def.id;
+    <div class="tab" role="presentation" [class.selected]="id === viewedId">
+      @if (renaming() === id) {
+        <app-rename-field [value]="b.def.name" (renamed)="rename(id, $event)" (cancelled)="renaming.set(null)" />
+      } @else {
+        <button type="button" role="tab" class="name" [attr.aria-selected]="id === viewedId" (click)="selected.emit(id)">
+          <span class="label">{{ b.def.name }}</span>
+          @if (id === activeId) {
+            <span class="tag solid">активна</span>
+          }
+        </button>
+        <app-menu>
+          @if (id !== activeId) {
+            <button type="button" (click)="makeActive(id)">Зробити активною</button>
+          }
+          <button type="button" (click)="renaming.set(id)">Перейменувати</button>
+          <button type="button" (click)="calibrate(id)">{{ calibrateLabel(b) }}</button>
+          <hr />
+          @let why = blocked.get(id);
+          <button type="button" class="danger" [disabled]="!!why" [attr.title]="why || null" (click)="remove(b)">Видалити</button>
+        </app-menu>
+      }
+    </div>
+  }
+  <button type="button" class="add" (click)="add()">+ Додати бандуру</button>
+</div>
+<p class="tab-meta">
+  <span class="dim">{{ meta() }}</span>
+  @if (viewedId !== activeId) {
+    <button type="button" class="primary" (click)="makeActive(viewedId)">Зробити активною</button>
+    <button type="button" (click)="calibrate(viewedId)">{{ calibrateLabel(viewed()) }}</button>
+  }
+</p>

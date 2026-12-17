@@ -1,0 +1,27 @@
+// Tables of the «Інструменти» page (strings, calibration history): the house style of library/dialogs/versions.
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 5px 10px;
+  border-bottom: 1px solid color-mix(in srgb, var(--bv-ink) 15%, transparent);
+  white-space: nowrap;
+}
+
+th {
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.75;
+}
+
+.r {
+  text-align: right;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}

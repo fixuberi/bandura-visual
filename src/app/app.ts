@@ -12,7 +12,7 @@ import { RailSlot } from './ui/rail-slot';
  * How the app is put together:
  *
  *   pages/            one folder per route: library/ (header, «Зараз відкрито», library/shelf or library/trash), instruments/
- *                     («Калібрування» + recognizer progress/errors), composition/ (the player screen): rail/ (its rail tools: open,
+ *                     (bandura tabs + meta line, strings table, calibration history, the calibration dialog), composition/ (the player screen): rail/ (its rail tools: open,
  *                     play, time + vertical seek per frame, loop, view, ✎, «Запис»), piece-header/ (title, source + «грає на «…»», progress,
  *                     errors), sound-bar/ («Звук»), edit-bar/ (the roll's edit controls while editing), composition-view.ts;
  *                     Space = play / pause there.

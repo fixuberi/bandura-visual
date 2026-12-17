@@ -1,0 +1,38 @@
+@if (rows().length) {
+  <table aria-label="Історія калібрувань">
+    <thead>
+      <tr><th>Дата</th><th>Джерело</th><th class="r">Струн</th><th></th><th></th></tr>
+    </thead>
+    <tbody>
+      @for (r of rows(); track r.info.id) {
+        @let open = expanded().has(r.info.id);
+        <tr>
+          <td class="num">{{ formatDate(r.info.createdAt) }}</td>
+          <td>{{ r.info.sourceName }}</td>
+          <td class="r num">{{ r.strings.length }}</td>
+          <td>
+            @if (r.current) {
+              <span class="tag solid">поточне</span>
+            } @else {
+              <button type="button" (click)="makeCurrent(r.info.id)">Зробити поточним</button>
+            }
+          </td>
+          <td class="r">
+            <button type="button" [attr.aria-expanded]="open" (click)="toggle(r.info.id)">Ноти й Гц ▾</button>
+          </td>
+        </tr>
+        @if (open) {
+          <tr class="detail">
+            <td colspan="5">
+              @for (s of r.strings; track s.order) {
+                <span class="num"><b>{{ s.order }}</b> {{ s.name }} {{ hz(s.hz) }}</span>
+              }
+            </td>
+          </tr>
+        }
+      }
+    </tbody>
+  </table>
+} @else {
+  <p class="dim">Ще не відкалібровано.</p>
+}

@@ -1,0 +1,24 @@
+<table aria-label="Струни">
+  <thead>
+    <tr>
+      <th class="r">№</th>
+      <th>Нота</th>
+      <th>Звучить</th>
+      <th class="r">Пресет, Гц</th>
+      <th class="r">Виміряно, Гц</th>
+      <th class="r">Відхилення, цент</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (r of rows(); track r.order) {
+      <tr [class.bad]="r.bad">
+        <td class="r num">{{ r.order }}</td>
+        <td>{{ r.name }}</td>
+        <td>{{ r.sounds }}</td>
+        <td class="r num">{{ r.preset }}</td>
+        <td class="r num">{{ r.measured }}</td>
+        <td class="r num dev">{{ r.deviation }}</td>
+      </tr>
+    }
+  </tbody>
+</table>

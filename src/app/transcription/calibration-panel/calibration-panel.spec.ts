@@ -70,12 +70,14 @@ describe('CalibrationPanel', () => {
     expect(heading()).toBe('Калібрування струн — «Друга»');
     expect(el.textContent).toContain('Зараз: druha.wav');
     expect(el.textContent).not.toContain('Збережених калібрувань');
+    expect(el.textContent).toContain('Звучатиме, коли бандура стане активною.'); // «Друга» is not the active one
   });
 
   it('without a target: the active bandura, not calibrated', async () => {
     const { el, heading } = await open();
     expect(heading()).toBe('Калібрування струн — «Моя бандура»');
     expect(el.textContent).toContain('Ще не відкалібровано');
+    expect(el.textContent).toContain('за ним одразу звучать струни');
   });
 
   it('a pending result names its own bandura (the name it was measured under); a save closes the dialog', async () => {

@@ -1,11 +1,20 @@
+@let b = viewed();
 <h1>Інструменти</h1>
-<div class="row">
-  <button type="button" (click)="recognizer.openPanel()">Калібрування</button>
-  <app-calibration-panel />
-  @if (recognizer.busy()) {
-    <span class="dim">{{ recognizer.progressText() }}</span>
-  }
-</div>
+<app-bandura-tabs [viewed]="b" (selected)="requestedId.set($event)" />
+<app-calibration-panel />
+@if (recognizer.busy()) {
+  <p class="dim">{{ recognizer.progressText() }}</p>
+}
 @if (session.error(); as error) {
   <p class="error" role="alert">{{ error }}</p>
 }
+
+<section>
+  <h2>Струни — {{ b.def.name }}</h2>
+  <app-strings-table [bandura]="b" />
+</section>
+
+<section>
+  <h2>Історія калібрувань</h2>
+  <app-calibration-history [bandura]="b" />
+</section>
