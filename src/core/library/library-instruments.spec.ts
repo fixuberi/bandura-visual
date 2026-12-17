@@ -176,4 +176,196 @@ describe('Library banduras (Dexie on fake-indexeddb)', () => {
     expect((await lib.activeInstrument())!.calibration!.id).toBe(b.id);
     expect(await row('instruments', 'my-bandura')).toMatchObject({ activeCalibrationId: null, rev: 2, updatedAt: T0 + MIN });
   });
+
+  describe('BV-34: banduras(), rename, delete, pin', () => {
+    it('banduras(): an empty library gives no active id and no items', async () => {
+      await patch('instruments', 'my-bandura', { deletedAt: T0 });
+      expect(await lib.banduras()).toEqual({ activeId: null, items: [] });
+    });
+
+    it('banduras(): live banduras oldest first, history newest first, current = newest; deleted rows skipped', async () => {
+      clock += MIN;
+      await lib.saveInstrument(other());
+      const a = await lib.saveCalibration(cal('my-bandura', 59.1), 'a.wav');
+      clock += MIN;
+      const b = await lib.saveCalibration(cal('my-bandura', 59.3), 'b.wav');
+      clock += MIN;
+      const gone = await lib.saveCalibration(cal('my-bandura', 59.5), 'gone.wav');
+      await patch('calibrations', gone.id, { deletedAt: T0 });
+      await lib.saveCalibration(cal('b2', 120), 'інша.wav');
+
+      const { activeId, items } = await lib.banduras();
+      expect(activeId).toBe('my-bandura');
+      expect(items.map((i) => i.def.id)).toEqual(['my-bandura', 'b2']);
+      expect(items[0].def).toEqual(MY_BANDURA);
+      expect(items[0].history.map((h) => h.id)).toEqual([b.id, a.id]);
+      expect(items[0].current).toEqual(items[0].history[0]);
+      expect(items[0].current!.calibration.strings[0].hz).toBe(59.3);
+      expect(items[1].history.map((h) => h.sourceName)).toEqual(['інша.wav']);
+      expect(items[0].def).not.toHaveProperty('createdAt');
+    });
+
+    it('banduras(): a bandura without calibrations has current null and empty history', async () => {
+      expect((await lib.banduras()).items[0]).toEqual({ def: MY_BANDURA, current: null, history: [] });
+    });
+
+    it('banduras(): activeId follows the settings row and falls back to the oldest like activeInstrument()', async () => {
+      clock += MIN;
+      await lib.saveInstrument(other('b2'));
+      clock += MIN;
+      await lib.saveInstrument(other('b3', 'Третя'));
+      await lib.setActiveInstrument('b3');
+      expect((await lib.banduras()).activeId).toBe('b3');
+
+      await patch('instruments', 'b3', { deletedAt: T0 }); // settings point at a deleted row
+      const fallback = await lib.banduras();
+      expect(fallback.activeId).toBe('my-bandura');
+      expect(fallback.activeId).toBe((await lib.activeInstrument())!.def.id);
+
+      await raw.table('instruments').delete('b3'); // ... and at a missing one
+      expect((await lib.banduras()).activeId).toBe('my-bandura');
+    });
+
+    it('banduras(): current is the pinned calibration', async () => {
+      const a = await lib.saveCalibration(cal('my-bandura', 59.1), 'a.wav');
+      clock += MIN;
+      const b = await lib.saveCalibration(cal('my-bandura', 59.3), 'b.wav');
+      await patch('instruments', 'my-bandura', { activeCalibrationId: a.id });
+      const [item] = (await lib.banduras()).items;
+      expect(item.current!.id).toBe(a.id);
+      expect(item.history.map((h) => h.id)).toEqual([b.id, a.id]);
+    });
+
+    it('renameInstrument: trims, rev+1, other fields kept', async () => {
+      clock += MIN;
+      await lib.renameInstrument('my-bandura', '  Нова  ');
+      expect(await row('instruments', 'my-bandura')).toMatchObject({ name: 'Нова', rev: 2, updatedAt: T0 + MIN, createdAt: T0, transposition: MY_BANDURA.transposition });
+      expect((await lib.banduras()).items[0].def.name).toBe('Нова');
+    });
+
+    it('renameInstrument: the same name (after trim) is a no-op', async () => {
+      clock += MIN;
+      await lib.renameInstrument('my-bandura', ` ${MY_BANDURA.name} `);
+      expect(await row('instruments', 'my-bandura')).toMatchObject({ rev: 1, updatedAt: T0 });
+    });
+
+    it('renameInstrument: empty, unknown and deleted are rejected, nothing changes', async () => {
+      await expect(lib.renameInstrument('my-bandura', '   ')).rejects.toThrow('назва порожня');
+      await expect(lib.renameInstrument('nope', 'X')).rejects.toThrow('бандуру не знайдено: nope');
+      await lib.saveInstrument(other());
+      await patch('instruments', 'b2', { deletedAt: T0 });
+      await expect(lib.renameInstrument('b2', 'X')).rejects.toThrow('бандуру не знайдено: b2');
+      expect(await row('instruments', 'my-bandura')).toMatchObject({ name: MY_BANDURA.name, rev: 1 });
+      expect(await row('instruments', 'b2')).toMatchObject({ name: 'Друга', rev: 1 });
+    });
+
+    it('deleteInstrument: soft-deletes the bandura and its live calibrations (rev+1), leaves the others', async () => {
+      await lib.saveInstrument(other());
+      const a = await lib.saveCalibration(cal('b2', 120), 'a.wav');
+      const b = await lib.saveCalibration(cal('b2', 121), 'b.wav');
+      const mine = await lib.saveCalibration(cal('my-bandura', 59.1), 'm.wav');
+      await patch('calibrations', b.id, { deletedAt: 5 }); // already deleted: untouched
+      clock += MIN;
+      await lib.deleteInstrument('b2');
+
+      expect(await row('instruments', 'b2')).toMatchObject({ deletedAt: T0 + MIN, rev: 2, updatedAt: T0 + MIN });
+      expect(await row('calibrations', a.id)).toMatchObject({ deletedAt: T0 + MIN, rev: 2 });
+      expect(await row('calibrations', b.id)).toMatchObject({ deletedAt: 5, rev: 1 });
+      expect(await row('calibrations', mine.id)).toMatchObject({ deletedAt: null, rev: 1 });
+      expect(await row('instruments', 'my-bandura')).toMatchObject({ deletedAt: null, rev: 1 });
+      expect(await raw.table('settings').toArray()).toEqual([]); // the settings row is not written
+      expect((await lib.banduras()).items.map((i) => i.def.id)).toEqual(['my-bandura']);
+      expect(await lib.calibrations('b2')).toEqual([]);
+    });
+
+    it('deleteInstrument: the last live bandura, an unknown one and a second delete are rejected', async () => {
+      await expect(lib.deleteInstrument('my-bandura')).rejects.toThrow('Остання бандура');
+      await expect(lib.deleteInstrument('nope')).rejects.toThrow('бандуру не знайдено: nope');
+      await lib.saveInstrument(other());
+      await lib.deleteInstrument('b2');
+      await expect(lib.deleteInstrument('b2')).rejects.toThrow('бандуру не знайдено: b2');
+      await expect(lib.deleteInstrument('my-bandura')).rejects.toThrow('Остання бандура');
+      expect(await row('instruments', 'my-bandura')).toMatchObject({ deletedAt: null, rev: 1 });
+    });
+
+    it('deleteInstrument: a failure leaves the rows and calibrations untouched', async () => {
+      const c = await lib.saveCalibration(cal('my-bandura', 59.1), 'a.wav');
+      await expect(lib.deleteInstrument('my-bandura')).rejects.toThrow('Остання бандура');
+      expect(await row('instruments', 'my-bandura')).toMatchObject({ deletedAt: null, rev: 1 });
+      expect(await row('calibrations', c.id)).toMatchObject({ deletedAt: null, rev: 1 });
+    });
+
+    it('deleteInstrument: deleting the active bandura makes the oldest live one active', async () => {
+      clock += MIN;
+      await lib.saveInstrument(other('b2'));
+      clock += MIN;
+      await lib.saveInstrument(other('b3', 'Третя'));
+      await lib.setActiveInstrument('b3');
+      await lib.deleteInstrument('b3');
+      expect((await lib.banduras()).activeId).toBe('my-bandura');
+      expect((await lib.activeInstrument())!.def.id).toBe('my-bandura');
+      expect(await row('settings', 'activeInstrumentId')).toMatchObject({ value: 'b3', rev: 1 });
+    });
+
+    it('deleteInstrument: a bandura with a pinned calibration goes with it', async () => {
+      await lib.saveInstrument(other());
+      const a = await lib.saveCalibration(cal('b2', 120), 'a.wav');
+      await lib.saveCalibration(cal('b2', 121), 'b.wav');
+      await lib.setActiveCalibration('b2', a.id);
+      await lib.deleteInstrument('b2');
+      expect(await row('instruments', 'b2')).toMatchObject({ deletedAt: T0, activeCalibrationId: a.id });
+      expect(await row('calibrations', a.id)).toMatchObject({ deletedAt: T0, rev: 2 });
+      expect((await lib.banduras()).items.map((i) => i.def.id)).toEqual(['my-bandura']);
+    });
+
+    it('setActiveCalibration: pins, rev+1; banduras() and activeInstrument() play the pinned one', async () => {
+      const a = await lib.saveCalibration(cal('my-bandura', 59.1), 'a.wav');
+      clock += MIN;
+      const b = await lib.saveCalibration(cal('my-bandura', 59.3), 'b.wav');
+      expect((await lib.banduras()).items[0].current!.id).toBe(b.id);
+
+      clock += MIN;
+      await lib.setActiveCalibration('my-bandura', a.id);
+      expect(await row('instruments', 'my-bandura')).toMatchObject({ activeCalibrationId: a.id, rev: 2, updatedAt: T0 + 2 * MIN });
+      expect((await lib.banduras()).items[0].current!.id).toBe(a.id);
+      expect((await lib.activeInstrument())!.calibration!.id).toBe(a.id);
+    });
+
+    it('setActiveCalibration: pinning the newest one is an explicit pin; pinning the same one again is a no-op', async () => {
+      const a = await lib.saveCalibration(cal('my-bandura', 59.1), 'a.wav');
+      clock += MIN;
+      await lib.setActiveCalibration('my-bandura', a.id);
+      expect(await row('instruments', 'my-bandura')).toMatchObject({ activeCalibrationId: a.id, rev: 1 + 1 });
+      clock += MIN;
+      await lib.setActiveCalibration('my-bandura', a.id);
+      expect(await row('instruments', 'my-bandura')).toMatchObject({ rev: 2, updatedAt: T0 + MIN });
+    });
+
+    it('setActiveCalibration: another bandura\'s, a deleted, an unknown calibration and a bad bandura are rejected', async () => {
+      await lib.saveInstrument(other());
+      const mine = await lib.saveCalibration(cal('my-bandura', 59.1), 'm.wav');
+      const theirs = await lib.saveCalibration(cal('b2', 120), 't.wav');
+      const dead = await lib.saveCalibration(cal('my-bandura', 59.2), 'd.wav');
+      await patch('calibrations', dead.id, { deletedAt: T0 });
+
+      await expect(lib.setActiveCalibration('my-bandura', theirs.id)).rejects.toThrow('калібрування не знайдено');
+      await expect(lib.setActiveCalibration('my-bandura', dead.id)).rejects.toThrow('калібрування не знайдено');
+      await expect(lib.setActiveCalibration('my-bandura', 'nope')).rejects.toThrow('калібрування не знайдено');
+      await expect(lib.setActiveCalibration('nope', mine.id)).rejects.toThrow('бандуру не знайдено: nope');
+      await patch('instruments', 'b2', { deletedAt: T0 });
+      await expect(lib.setActiveCalibration('b2', theirs.id)).rejects.toThrow('бандуру не знайдено: b2');
+      expect(await row('instruments', 'my-bandura')).toMatchObject({ activeCalibrationId: null, rev: 1 });
+    });
+
+    it('setActiveCalibration: a later saveCalibration clears the pin, the new one plays', async () => {
+      const a = await lib.saveCalibration(cal('my-bandura', 59.1), 'a.wav');
+      clock += MIN;
+      await lib.saveCalibration(cal('my-bandura', 59.3), 'b.wav');
+      await lib.setActiveCalibration('my-bandura', a.id);
+      clock += MIN;
+      const c = await lib.saveCalibration(cal('my-bandura', 59.5), 'c.wav');
+      expect(await row('instruments', 'my-bandura')).toMatchObject({ activeCalibrationId: null });
+      expect((await lib.banduras()).items[0].current!.id).toBe(c.id);
+    });
+  });
 });
