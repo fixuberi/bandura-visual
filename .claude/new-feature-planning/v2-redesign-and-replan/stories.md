@@ -124,15 +124,16 @@ Other refactoring stories are added by the refactoring-sessions workflow.
 ## E4 Instruments (D25, D28, D32)
 
 ### BV-30 (Linear BV-11) Multiple banduras: model and active bandura
-- **Status:** 🔄 · **Priority:** High · **Estimate:** 5 · **Assignee:** agent:opus · **Depends on:** BV-01
+- **Status:** ✅ · **Priority:** High · **Estimate:** 5 · **Assignee:** agent:opus · **Depends on:** BV-01 · **Plan:** [banduras/plan.md](../banduras/plan.md)
 - **What:** instruments in the library (name, tuning transposition, strings: note + measured Hz), one active; calibration — per instrument.
 - **Done when:**
-  - [ ] The «моя бандура» (my bandura) preset — the first instrument, transposition ≈ −3 semitones (D14, D37)
-  - [ ] The «Акорди» cheat sheet is the same for all banduras (D37)
-  - [ ] A composition always plays on the active bandura (D32): changing the active one recomputes note → string and «поза строєм»
-  - [ ] Synth plays the measured Hz of the latest calibration (D32, replaces part of D21); without calibration — the preset Hz
-  - [ ] Recording recognition uses the active bandura's calibration
-  - [ ] Tests
+  - [x] The «моя бандура» (my bandura) preset — the first instrument, transposition ≈ −3 semitones (D14, D37)
+  - [x] The «Акорди» cheat sheet is the same for all banduras (D37)
+  - [x] A composition always plays on the active bandura (D32): changing the active one recomputes note → string and «поза строєм»
+  - [x] Synth plays the measured Hz of the latest calibration (D32, replaces part of D21); without calibration — the preset Hz
+  - [x] Recording recognition uses the active bandura's calibration
+  - [x] Tests
+  - [x] You: UI check
 
 ### BV-31 (Linear BV-12) Bandura drawing for N strings
 - **Status:** ❌ canceled (D39: always 21 strings, the current drawing stays) · **Priority:** High · **Estimate:** 5 · **Assignee:** agent:opus · **Depends on:** BV-30
@@ -159,13 +160,13 @@ Other refactoring stories are added by the refactoring-sessions workflow.
   - [ ] You: UI check
 
 ### BV-34 (Linear BV-15) The «Інструменти» page
-- **Status:** ⬜ · **Priority:** High · **Estimate:** 3 · **Assignee:** agent:sonnet · **Depends on:** BV-10, BV-11, BV-30
+- **Status:** ✅ · **Priority:** High · **Estimate:** 3 · **Assignee:** agent:sonnet · **Depends on:** BV-10, BV-11, BV-30 · **Plan:** [instruments-page/plan.md](../instruments-page/plan.md)
 - **What:** the list of banduras and the calibration history; the «Калібрування» dialog moves here. Per [instruments.html](../page-wireframes/wireframes/instruments.html) (D38). Dashed annotation blocks in the wireframes are notes, not UI — do not build them.
 - **Done when:**
-  - [ ] Banduras as horizontal tabs; make active, rename, delete, recalibrate in the tab's «⋯» menu; delete asks in a confirm dialog (D38)
-  - [ ] Strings of the active one: note, Hz, deviation in cents
-  - [ ] Calibration history: date, notes, Hz; «Зробити поточним» (Make current) for an earlier one
-  - [ ] You: UI check
+  - [x] Banduras as horizontal tabs; make active, rename, delete, recalibrate in the tab's «⋯» menu; delete asks in a confirm dialog (D38)
+  - [x] Strings of the active one: note, Hz, deviation in cents
+  - [x] Calibration history: date, notes, Hz; «Зробити поточним» (Make current) for an earlier one
+  - [x] You: UI check
 
 ### BV-35 (Linear BV-16) Tuner
 - **Status:** ⬜ · **Priority:** High · **Estimate:** 3 · **Assignee:** agent:opus · **Depends on:** BV-34

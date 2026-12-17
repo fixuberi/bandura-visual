@@ -100,6 +100,30 @@ describe('RecordingRecognizer (calibrate → save → transcribe → player + li
     expect(await library.latestCalibration('druha')).toBeNull();
   }, 60_000);
 
+  it('the panel target: calibrate measures against that bandura; its deletion drops the pending result', async () => {
+    await instruments.add(otherBandura());
+    await instruments.setActive('my-bandura'); // not the createdAt tie-break
+    rec.openPanel();
+    expect(rec.panelTarget()).toBeNull();
+    expect(rec.panelBandura().def.id).toBe('my-bandura');
+
+    rec.openPanel('druha');
+    expect(rec.panelOpen()).toBe(true);
+    expect(rec.panelBandura().def.name).toBe('Друга');
+    await rec.calibrate(take('strings-1-21', 15));
+    const p = rec.pending()!;
+    expect(p).toMatchObject({ fileName: 'strings-1-21.wav', instrumentId: 'druha', name: 'Друга' });
+    expect(p.result.strings[6].name).toBe('ре·2');
+    expect(p.result.strings[6].presetHz).toBe(otherBandura().strings[6].referenceHz);
+    expect(instruments.activeId()).toBe('my-bandura');
+
+    rec.discardPendingFor('my-bandura');
+    expect(rec.pending()).toBe(p);
+    expect(await instruments.remove('druha')).toBe(true);
+    expect(rec.pending()).toBeNull();
+    expect(rec.panelBandura().def.id).toBe('my-bandura'); // the target is gone → the active one
+  }, 60_000);
+
   it('a rejected calibration cannot be saved', async () => {
     await rec.calibrate(take('strings-1-21', 15));
     expect(rec.pending()?.result.calibration).toBeNull();

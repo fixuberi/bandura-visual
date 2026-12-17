@@ -5,7 +5,7 @@ import { Menu } from '../../../ui/menu/menu';
 import { LibrarySession } from '../../library-session';
 import { CONFIRM, SCAN_TYPE_LABEL, SWITCH_TYPE_LABEL, scanMeta } from '../../wording';
 import { CompositionRow } from '../composition-row/composition-row';
-import { RenameField } from '../rename-field/rename-field';
+import { RenameField } from '../../../ui/rename-field/rename-field';
 
 /**
  * A scan on the shelf: title, tag «композиція» / «вправа», «Переглянути скан» (only with stored pages), «⋯»

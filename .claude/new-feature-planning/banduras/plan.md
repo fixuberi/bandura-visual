@@ -1,6 +1,6 @@
 # Multiple banduras: model and active bandura — plan (BV-30, Linear BV-11)
 
-Status: **waiting for UI check** · 2026-12-16 · branch `feat/bv-11-banduras` (stacked on `feat/bv-7-composition-page`, PR #6)
+Status: **done** · 2026-12-17 · branch `feat/bv-11-banduras` (PR #7, merged)
 Story: [stories.md → BV-30](../v2-redesign-and-replan/stories.md) · decisions D14, D21, D25, D28, D32, D37, D39 in [plan.md](../v2-redesign-and-replan/plan.md) · critic: [critic-objections.md](critic-objections.md)
 
 ## What exists
@@ -80,12 +80,12 @@ Story: [stories.md → BV-30](../v2-redesign-and-replan/stories.md) · decisions
 
 - [x] Answers N1–N6 ✅
 - [x] Critic → 15 objections; N10, N11 answered; answers above ✅
-- [ ] Chunk 1 — core/instrument: `layout.ts`, `InstrumentDef` with `referenceHz` + transposition, `createInstrument(def, calibration?)`, `checkInstrument`, `equalTemperedHz`; calibration on `referenceHz`; `transcribeRecording` needs an instrument; specs (code-writer, Opus) ✅
-- [ ] Chunk 2 — core/library v5: `instruments`, `settings`, calibrations rev / deletedAt, seed once, API, checks; v4 fixture → v5 specs (code-writer, Opus) ✅
-- [ ] Chunk 3 — app: `InstrumentSession`, `main.ts` order, `PlayerSession.setInstrument`, consumers (N10), chord sheet fixed, N11 panel, recognizer + worker, piece header (N4); specs (angular-specialist, Opus) ✅
+- [x] Chunk 1 — core/instrument: `layout.ts`, `InstrumentDef` with `referenceHz` + transposition, `createInstrument(def, calibration?)`, `checkInstrument`, `equalTemperedHz`; calibration on `referenceHz`; `transcribeRecording` needs an instrument; specs (code-writer, Opus) ✅
+- [x] Chunk 2 — core/library v5: `instruments`, `settings`, calibrations rev / deletedAt, seed once, API, checks; v4 fixture → v5 specs (code-writer, Opus) ✅
+- [x] Chunk 3 — app: `InstrumentSession`, `main.ts` order, `PlayerSession.setInstrument`, consumers (N10), chord sheet fixed, N11 panel, recognizer + worker, piece header (N4); specs (angular-specialist, Opus) ✅
 - [x] Chunk 4 — docs (module headers, `app.ts` map, CLAUDE.md: schema 5, instrument flow); budget 700 kB (routing G7); review: 448 tests ✅ (1 unidentified failure in the first cold run, 8 reruns green), build 603.28 kB ✅, electron tsc ✅, smoke ✅: `_IDB` write/read, a copy of the real profile through `--dev` (localhost:4300 origin, v4 → v5: 2 scans / 2 compositions / 7 versions read, «Моя бандура» row seeded) ✅
-- [ ] You: UI check (N4, N10, N11, calibration panel wording) ← next
-- [ ] Story BV-30 ✅, Linear BV-11 Done
+- [x] You: UI check (N4, N10, N11, calibration panel wording) ✅
+- [x] Story BV-30 ✅, Linear BV-11 Done
 
 ## Log
 
@@ -99,3 +99,4 @@ Story: [stories.md → BV-30](../v2-redesign-and-replan/stories.md) · decisions
 | 2026-12-16 | Chunk 3: `InstrumentSession` (one owner; `ready` awaited in main.ts), `PlayerSession.setInstrument` via replaceScore, consumers on the signal (N10), chord sheet on `MY_BANDURA` (N6), N11 listing, worker jobs carry `InstrumentDef`, N4 «грає на «…»»; `myBandura` export removed; calibration panel sentence changed (synth now plays calibration Hz); 448 tests; 603.28 kB |
 | 2026-12-16 | Bundle: warning budget 700 kB (user, instead of more lazy routes) |
 | 2026-12-16 | Chunk 4: docs, checks, smoke on a real-profile copy (v4 → v5 ok) |
+| 2026-12-17 | UI check passed; story BV-30 ✅, Linear BV-11 Done |

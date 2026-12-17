@@ -1,0 +1,10 @@
+@use '../table';
+
+:host {
+  display: block;
+}
+
+tr.bad td.dev {
+  color: var(--bv-error);
+  font-weight: 600;
+}

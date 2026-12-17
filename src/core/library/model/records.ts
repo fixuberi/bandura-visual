@@ -115,6 +115,19 @@ export interface ActiveInstrument {
   readonly calibration: StoredCalibration | null;
 }
 
+/** One bandura for the «Інструменти» page: its def, the calibration that plays, all calibrations (newest first). */
+export interface BanduraState {
+  readonly def: InstrumentDef;
+  readonly current: StoredCalibration | null;
+  readonly history: readonly StoredCalibration[];
+}
+
+/** All live banduras (oldest first) and the one that plays (null = no banduras). */
+export interface Banduras {
+  readonly activeId: string | null;
+  readonly items: readonly BanduraState[];
+}
+
 export interface Composition extends CompositionInfo {
   /** `score.id` = composition id, `score.title` = composition title. */
   readonly score: Score;

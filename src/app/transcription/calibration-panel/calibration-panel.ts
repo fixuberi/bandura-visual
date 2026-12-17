@@ -1,15 +1,17 @@
-import { ChangeDetectionStrategy, Component, ElementRef, effect, inject, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, viewChild } from '@angular/core';
 import type { MeasuredString } from '../../../core/recognition/recording';
 import { InstrumentSession } from '../../instrument/instrument-session';
 import { formatDate } from '../../library/wording';
 import { RecordingRecognizer } from '../recording-recognizer';
 
 /**
- * Toolbar button «Калібрування» + its modal <dialog> (F15): measure strings 1 → 21 from the last take of «Запис» or
- * from a WAV, show per string the measured Hz and cents vs the reference (rows out of range / out of order marked),
- * «Зберегти» makes it the active calibration. Opens itself when RecordingRecognizer.panelOpen turns true
- * (the recorder row's «Калібрувати за цим записом»). The work is in RecordingRecognizer; the active calibration and
- * the history are the active bandura's (InstrumentSession).
+ * The «Калібрування струн — «name»» modal <dialog> (F15), hosted on the «Інструменти» page; it has no button of its own
+ * (I12): it opens itself when RecordingRecognizer.panelOpen turns true (`openPanel(id?)` from the page, or the recorder
+ * row's «Калібрувати за цим записом» → the active bandura). Measure strings 1 → 21 from the last take of «Запис» or from
+ * a WAV, show per string the measured Hz and cents vs the reference (rows out of range / out of order marked);
+ * «Зберегти» makes it that bandura's current calibration and closes the dialog (I13).
+ * Whose: the pending result's bandura if there is one, else the recognizer's `panelBandura` (target or active). The
+ * work is in RecordingRecognizer; banduras and their calibrations in InstrumentSession.
  */
 @Component({
   selector: 'app-calibration-panel',
@@ -22,6 +24,14 @@ export class CalibrationPanel {
   protected readonly instruments = inject(InstrumentSession);
   protected readonly date = formatDate;
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  /** The bandura the dialog is about: the pending result's, else the panel target (or the active one). */
+  protected readonly bandura = computed(() => {
+    const p = this.rec.pending();
+    return p ? this.instruments.bandura(p.instrumentId) : this.rec.panelBandura();
+  });
+  protected readonly name = computed(() => this.rec.pending()?.name ?? this.bandura().def.name);
+  /** A saved calibration plays at once only on the active bandura. */
+  protected readonly active = computed(() => this.bandura().def.id === this.instruments.activeId());
 
   constructor() {
     effect(() => {
@@ -31,10 +41,6 @@ export class CalibrationPanel {
       if (typeof d.showModal === 'function') d.showModal();
       else d.setAttribute('open', '');
     });
-  }
-
-  protected show(): void {
-    this.rec.openPanel();
   }
 
   protected close(): void {
@@ -55,7 +61,7 @@ export class CalibrationPanel {
   }
 
   protected async save(): Promise<void> {
-    await this.rec.saveCalibration();
+    if (await this.rec.saveCalibration()) this.close();
   }
 
   protected hz(v: number | null): string {

@@ -40,6 +40,12 @@
  *   saveCalibration         string calibration (F15), append-only, rev 1; an unknown / deleted instrument → error. It
  *                           becomes the active one (a pinned `activeCalibrationId` is cleared, instrument rev+1)
  *   latestCalibration / calibrations   newest first, deleted rows skipped
+ *   banduras()              BV-34: { activeId (same fallback as activeInstrument), items: {def, current, history}[] } in one
+ *                           read; live banduras oldest first, history newest first
+ *   renameInstrument(id, n) trim; empty / unknown / deleted → error; same name → no-op; else rev+1
+ *   deleteInstrument(id)    soft delete of the row and its calibrations (rev+1 each); the last bandura → error; the settings
+ *                           row is not touched (readers fall back to the oldest)
+ *   setActiveCalibration(i, c)  pins `activeCalibrationId` (rev+1); same → no-op; unknown / deleted / other's → error
  *
  * Opening (store/database.ts): Dexie versions 1–5; 3 turns every scanned composition into a scan
  * (store/migration/v3-scans.ts); 5 adds `instruments` / `settings` and seeds «Моя бандура» once — upgrade for an old
@@ -59,6 +65,8 @@ import type { RecordingCalibration } from '../recognition/recording';
 import { activeCalibrations, activeInstruments, instrumentInfo, newInstrumentRow, pickCalibration, storedDef } from './instruments/rules';
 import type {
   ActiveInstrument,
+  BanduraState,
+  Banduras,
   CalibrationInfo,
   CalibrationRow,
   Composition,
@@ -88,6 +96,8 @@ import { needsAutoVersion } from './versions/policy';
 
 export type {
   ActiveInstrument,
+  BanduraState,
+  Banduras,
   CalibrationInfo,
   Composition,
   CompositionInfo,
@@ -166,6 +176,14 @@ export interface Library {
   activeInstrument(): Promise<ActiveInstrument | null>;
   /** Rejects an unknown or deleted bandura. */
   setActiveInstrument(id: string): Promise<void>;
+  /** All banduras with their calibrations and the active id, in one read (same active fallback as `activeInstrument`). */
+  banduras(): Promise<Banduras>;
+  /** Trims; empty → error; unknown or deleted → error; same name → no-op. */
+  renameInstrument(id: string, name: string): Promise<void>;
+  /** Soft delete with its calibrations; unknown / deleted / the last bandura → error. The active setting is not rewritten. */
+  deleteInstrument(id: string): Promise<void>;
+  /** Pins a calibration of that bandura as the playing one; already pinned → no-op; unknown / deleted / foreign → error. */
+  setActiveCalibration(instrumentId: string, calibrationId: string): Promise<void>;
   close(): void;
 }
 
@@ -283,6 +301,13 @@ export function openLibrary(opts: LibraryOptions = {}): Library {
     const r = await db.instruments.get(id);
     if (!r || r.deletedAt !== null) throw new Error(`бандуру не знайдено: ${id}`);
     return r;
+  }
+
+  /** The bandura that plays: the settings id if live, else the oldest live one; none → undefined. Inside a transaction. */
+  async function activeRow(): Promise<InstrumentRow | undefined> {
+    const id = (await db.settings.get('activeInstrumentId'))?.value;
+    const chosen = id === undefined ? undefined : await db.instruments.get(id);
+    return chosen && chosen.deletedAt === null ? chosen : activeInstruments(await db.instruments.toArray())[0];
   }
 
   return {
@@ -533,12 +558,53 @@ export function openLibrary(opts: LibraryOptions = {}): Library {
 
     activeInstrument() {
       return db.dexie.transaction('r', [db.instruments, db.settings, db.calibrations], async () => {
-        const id = (await db.settings.get('activeInstrumentId'))?.value;
-        const chosen = id === undefined ? undefined : await db.instruments.get(id);
-        const row = chosen && chosen.deletedAt === null ? chosen : activeInstruments(await db.instruments.toArray())[0];
+        const row = await activeRow();
         if (!row) return null;
         const cal = pickCalibration(row, await db.calibrations.where('instrumentId').equals(row.id).toArray());
-        return { def: storedDef(row), calibration: cal ? { ...calibrationInfo(cal), calibration: cal.calibration } : null };
+        return { def: storedDef(row), calibration: cal ? storedCalibration(cal) : null };
+      });
+    },
+
+    banduras() {
+      return db.dexie.transaction('r', [db.instruments, db.settings, db.calibrations], async (): Promise<Banduras> => {
+        const active = await activeRow();
+        const all = await db.calibrations.toArray();
+        const items = activeInstruments(await db.instruments.toArray()).map((r): BanduraState => {
+          const own = all.filter((c) => c.instrumentId === r.id);
+          const current = pickCalibration(r, own);
+          return { def: storedDef(r), current: current ? storedCalibration(current) : null, history: activeCalibrations(own).map(storedCalibration) };
+        });
+        return { activeId: active?.id ?? null, items };
+      });
+    },
+
+    renameInstrument(id, name) {
+      const clean = name.trim();
+      if (!clean) return Promise.reject(new Error('назва порожня'));
+      return db.dexie.transaction('rw', [db.instruments], async () => {
+        const r = await liveInstrument(id);
+        if (r.name === clean) return;
+        await db.instruments.update(id, { name: clean, rev: r.rev + 1, updatedAt: now() });
+      });
+    },
+
+    deleteInstrument(id) {
+      return db.dexie.transaction('rw', [db.instruments, db.calibrations], async () => {
+        const r = await liveInstrument(id);
+        if (activeInstruments(await db.instruments.toArray()).length < 2) throw new Error('Остання бандура не видаляється');
+        const t = now();
+        await db.instruments.update(id, { deletedAt: t, rev: r.rev + 1, updatedAt: t });
+        for (const c of await calibrationRows(id)) await db.calibrations.update(c.id, { deletedAt: t, rev: c.rev + 1 });
+      });
+    },
+
+    setActiveCalibration(instrumentId, calibrationId) {
+      return db.dexie.transaction('rw', [db.instruments, db.calibrations], async () => {
+        const r = await liveInstrument(instrumentId);
+        const c = await db.calibrations.get(calibrationId);
+        if (!c || c.deletedAt !== null || c.instrumentId !== instrumentId) throw new Error(`калібрування не знайдено: ${calibrationId}`);
+        if (r.activeCalibrationId === calibrationId) return;
+        await db.instruments.update(instrumentId, { activeCalibrationId: calibrationId, rev: r.rev + 1, updatedAt: now() });
       });
     },
 
@@ -555,6 +621,10 @@ export function openLibrary(opts: LibraryOptions = {}): Library {
       db.dexie.close();
     },
   };
+}
+
+function storedCalibration(r: CalibrationRow): StoredCalibration {
+  return { ...calibrationInfo(r), calibration: r.calibration };
 }
 
 function calibrationInfo(r: CalibrationRow): CalibrationInfo {
