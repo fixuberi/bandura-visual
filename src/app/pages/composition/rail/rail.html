@@ -1,19 +1,4 @@
-<app-flyout #openFly label="Відкрити">
-  <app-icon icon name="open" />
-  <div class="items">
-    @if (open.desktop) {
-      <button type="button" (click)="openFly.close(); open.scan()">Скан…</button>
-    }
-    <button type="button" (click)="openFly.close(); fileInput.click()">Файл… <span class="dim">MusicXML, MIDI</span></button>
-    @if (open.desktop) {
-      <button type="button" (click)="openFly.close(); open.recording()">Запис… <span class="dim">WAV</span></button>
-    }
-    <hr />
-    <button type="button" (click)="openFly.close(); toLibrary()">З бібліотеки…</button>
-    <button type="button" (click)="openFly.close(); open.demo()">Демо</button>
-  </div>
-</app-flyout>
-<input #fileInput type="file" hidden accept=".musicxml,.xml,.mid,.midi" (change)="openFile(fileInput)" />
+<app-open-button variant="icon" />
 
 <hr />
 

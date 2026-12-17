@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, DestroyRef, TemplateRef, inject, vi
 import { TestBed } from '@angular/core/testing';
 import { App } from '../app';
 import { provideRouter } from '@angular/router';
+import { SilentTransport } from '../transport/silent-transport';
+import { TRANSPORT } from '../transport/transport.token';
 import { RailSlot } from './rail-slot';
 
 @Component({
@@ -21,7 +23,8 @@ class Page {
 
 describe('RailSlot', () => {
   it('a page template renders inside the shell rail; clearing on destroy removes it', async () => {
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    // the shell's «Відкрити» dialog reaches the player
+    TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: TRANSPORT, useValue: new SilentTransport(() => 0) }] });
     const shell = TestBed.createComponent(App);
     await shell.whenStable();
     const el = shell.nativeElement as HTMLElement;

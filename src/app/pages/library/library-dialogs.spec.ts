@@ -1,11 +1,12 @@
+import { signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
+import { provideRouter } from '@angular/router';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { openLibrary, type Library } from '../../../core/library';
 import { fixture } from '../../../core/fixtures/load';
 import { importMusicXml, type Score } from '../../../core/score';
 import { LIBRARY, LibrarySession } from '../../library/library-session';
-import { OpenActions } from '../../library/open-actions';
+import { OpenFlow } from '../../open/open-flow';
 import { ScanImport } from '../../scan/scan-import';
 import { PlayerSession } from '../../session/player-session';
 import { SilentTransport } from '../../transport/silent-transport';
@@ -16,13 +17,11 @@ import { LibraryPage } from './library';
 const score = (file: string, source: Score['source'] = 'musicxml'): Score => ({ ...importMusicXml(fixture(`musicxml/${file}.musicxml`)), source });
 const page = (fileName: string, bytes: number[]) => ({ fileName, png: new Uint8Array(bytes), width: 100, height: 200, scale: 1 });
 
-describe('Library page: dialogs, «Відкрити ▾», «Показати файл»', () => {
+describe('Library page: dialogs, «Відкрити», «Показати файл»', () => {
   let library: Library;
   let f: ComponentFixture<LibraryPage>;
   let el: HTMLElement;
   let ids: { scan: string; file: string; recording: string };
-  const scanOpen = vi.fn(async (onPicked?: () => void) => onPicked?.());
-  const recordingOpen = vi.fn(async (onPicked?: () => void) => onPicked?.());
 
   const settle = async () => {
     for (let i = 0; i < 3; i++) {
@@ -50,8 +49,14 @@ describe('Library page: dialogs, «Відкрити ▾», «Показати ф
         provideRouter([]),
         { provide: TRANSPORT, useValue: new SilentTransport(() => 0) },
         { provide: LIBRARY, useValue: library },
-        { provide: ScanImport, useValue: { available: !!desktop, open: scanOpen } },
-        { provide: RecordingRecognizer, useValue: { openAndTranscribe: recordingOpen } },
+        {
+          provide: ScanImport,
+          useValue: { available: !!desktop, phase: signal('idle'), busy: signal(false), progressText: signal(''), cancel: vi.fn(), open: vi.fn() },
+        },
+        {
+          provide: RecordingRecognizer,
+          useValue: { busy: signal(null), phase: signal('idle'), progressText: signal(''), cancel: vi.fn(), openRecording: vi.fn() },
+        },
       ],
     });
     await TestBed.compileComponents(); // the page's @defer-ed dialogs load asynchronously (needs LibraryPage in imports)
@@ -72,8 +77,6 @@ describe('Library page: dialogs, «Відкрити ▾», «Показати ф
 
   afterEach(() => {
     delete window.banduraDesktop;
-    scanOpen.mockClear();
-    recordingOpen.mockClear();
     library.close();
   });
 
@@ -157,81 +160,15 @@ describe('Library page: dialogs, «Відкрити ▾», «Показати ф
     });
   });
 
-  describe('«Відкрити ▾»', () => {
-    let navigate: ReturnType<typeof vi.spyOn>;
-    const menu = () => el.querySelector<HTMLElement>('.toolbar app-menu')!;
-    const item = (prefix: string) => [...menu().querySelectorAll('.bv-menu-list > button')].find((b) => b.textContent?.trim().startsWith(prefix)) as HTMLElement;
-
-    describe('in Electron', () => {
-      beforeEach(async () => {
-        await setup({});
-        navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-      });
-
-      it('has the four actions: Скан…, Файл…, Запис…, Демо', () => {
-        expect(menu().querySelector('.bv-menu-button')?.textContent?.trim()).toBe('Відкрити ▾');
-        expect(menu().querySelector('.bv-menu-button')?.classList.contains('primary')).toBe(true);
-        expect([...menu().querySelectorAll('.bv-menu-list > button')].map((b) => b.textContent?.replace(/\s+/g, ' ').trim())).toEqual([
-          'Скан…',
-          'Файл… MusicXML, MIDI',
-          'Запис… WAV',
-          'Демо',
-        ]);
-      });
-
-      it('«Скан…» and «Запис…» go to «Композиція» once a file is picked, not when the dialog is cancelled', async () => {
-        await click(item('Скан…'));
-        expect(scanOpen).toHaveBeenCalledTimes(1);
-        expect(navigate).toHaveBeenCalledWith(['/composition']);
-
-        navigate.mockClear();
-        recordingOpen.mockImplementationOnce(async () => undefined); // cancelled
-        await click(item('Запис…'));
-        expect(navigate).not.toHaveBeenCalled();
-        await click(item('Запис…'));
-        expect(recordingOpen).toHaveBeenCalledTimes(2);
-        expect(navigate).toHaveBeenCalledWith(['/composition']);
-      });
-
-      it('«Демо» loads the demo, then goes to «Композиція»; a failed demo stays', async () => {
-        const session = TestBed.inject(PlayerSession);
-        const openDemo = vi.spyOn(session, 'openDemo').mockResolvedValue();
-        await click(item('Демо'));
-        expect(openDemo).toHaveBeenCalled();
-        expect(navigate).toHaveBeenCalledWith(['/composition']);
-
-        navigate.mockClear();
-        openDemo.mockImplementation(async () => session.error.set('демо недоступне'));
-        await click(item('Демо'));
-        expect(navigate).not.toHaveBeenCalled();
-      });
-
-      it('«Файл…» opens the file input; a picked file is opened through the library and then «Композиція» shows', async () => {
-        const input = el.querySelector<HTMLInputElement>('input[type=file]')!;
-        const pick = vi.spyOn(input, 'click').mockImplementation(() => undefined);
-        await click(item('Файл…'));
-        expect(pick).toHaveBeenCalled();
-
-        const openFile = vi.spyOn(TestBed.inject(LibrarySession), 'openFile').mockResolvedValue();
-        const file = new File(['x'], 'a.musicxml');
-        Object.defineProperty(input, 'files', { value: [file], configurable: true });
-        input.dispatchEvent(new Event('change'));
-        await settle();
-        expect(openFile).toHaveBeenCalledWith(file);
-        expect(navigate).toHaveBeenCalledWith(['/composition']);
-      });
-
-      it('OpenActions.file does not navigate after an error', async () => {
-        const session = TestBed.inject(PlayerSession);
-        vi.spyOn(TestBed.inject(LibrarySession), 'openFile').mockImplementation(async () => session.error.set('погано'));
-        await TestBed.inject(OpenActions).file(new File(['x'], 'a.mid'));
-        expect(navigate).not.toHaveBeenCalled();
-      });
-    });
-
-    it('without the desktop bridge «Скан…» and «Запис…» are hidden', async () => {
-      await setup(undefined);
-      expect([...menu().querySelectorAll('.bv-menu-list > button')].map((b) => b.textContent?.trim().split(' ')[0])).toEqual(['Файл…', 'Демо']);
+  describe('«Відкрити»', () => {
+    it('the header button opens the «Відкрити» dialog (app/open); the page has no menu or file input of its own', async () => {
+      await setup({});
+      const open = button('Відкрити', el.querySelector('.toolbar')!);
+      expect(open.classList.contains('primary')).toBe(true);
+      expect(el.querySelector('.toolbar app-menu')).toBeNull();
+      expect(el.querySelector('input[type=file]')).toBeNull();
+      await click(open);
+      expect(TestBed.inject(OpenFlow).visible()).toBe(true);
     });
   });
 

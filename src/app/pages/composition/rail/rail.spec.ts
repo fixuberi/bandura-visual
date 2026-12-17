@@ -1,8 +1,9 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
+import { provideRouter } from '@angular/router';
 import { fixture } from '../../../../core/fixtures/load';
 import { importMusicXml } from '../../../../core/score';
 import { EditSession } from '../../../editing/edit-session';
+import { OpenFlow } from '../../../open/open-flow';
 import { ScanLink } from '../../../scan-viewer/scan-link';
 import { PlayerSession } from '../../../session/player-session';
 import { SilentTransport } from '../../../transport/silent-transport';
@@ -55,12 +56,11 @@ describe('CompositionRail', () => {
     expect(el.querySelector<HTMLInputElement>('input.seek')!.max).toBe(String(session.piece()!.timeline.duration));
   });
 
-  it('«Відкрити»: the desktop-only items are hidden in a browser; «З бібліотеки…» goes to «Бібліотека»', async () => {
-    const nav = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-    const open = panel('Відкрити');
-    expect([...open.querySelectorAll('button')].map((b) => b.textContent?.trim().split(' ')[0])).toEqual(['Файл…', 'З', 'Демо']);
-    button('З бібліотеки…', open).click();
-    expect(nav).toHaveBeenCalledWith(['/library']);
+  it('«Відкрити» is a plain rail tool that opens the dialog (app/open), not a flyout', () => {
+    expect(el.querySelector('.bv-flyout-panel[aria-label="Відкрити"]')).toBeNull();
+    expect(el.querySelector('input[type=file]')).toBeNull();
+    tool('Відкрити').click();
+    expect(TestBed.inject(OpenFlow).visible()).toBe(true);
   });
 
   it('«Вигляд» toggles the string names and the «Скан» panel (disabled without a piece)', async () => {

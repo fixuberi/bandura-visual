@@ -26,7 +26,7 @@ let nextId = 0;
 export class Menu {
   /** Name of the button (aria-label, tooltip). */
   readonly label = input('Дії');
-  /** Text of the trigger button; «⋯» by default («Відкрити ▾» on the library page). */
+  /** Text of the trigger button; «⋯» by default. */
   readonly trigger = input('⋯');
   /** The trigger in the primary button style. */
   readonly primary = input(false);

@@ -1,5 +1,5 @@
 import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
-import { openLibrary, type Library, type RecordingRef, type ScanPage, type ScanPageInput, type ScanType, type Shelf, type SnapshotResult, type Trash, type VersionInfo } from '../../core/library';
+import { openLibrary, type CreateResult, type Library, type RecordingRef, type ScanPage, type ScanPageInput, type ScanType, type Shelf, type SnapshotResult, type Trash, type VersionInfo } from '../../core/library';
 import type { Score } from '../../core/score';
 import { PlayerSession } from '../session/player-session';
 import { Autosave } from './autosave';
@@ -76,15 +76,28 @@ export class LibrarySession {
     if (score) await this.keep(score, file.name.replace(/\.[^.]+$/, '') || file.name);
   }
 
-  /** Saves a just-loaded piece (file, scan or transcribed recording) and marks it as the current entry. */
-  async keep(score: Score, title: string, extra: { pages?: readonly ScanPageInput[]; scanType?: ScanType; recording?: RecordingRef } = {}): Promise<void> {
-    if (!this.library) return;
-    await this.guard('зберегти в бібліотеку', async () => {
-      const created = await this.library!.create(score, { title, ...extra });
-      this.session.attachComposition(score, created.id, created.title);
-      remember(created.id);
-      await this.refresh();
-    });
+  /**
+   * Saves a piece (file, scan or transcribed recording). If it is the playing one (same Score object) it is marked
+   * as the current entry and remembered for the next start; a piece kept in the background (O7) changes neither.
+   * null = no library or the save failed (the error is in PlayerSession.error).
+   */
+  async keep(
+    score: Score,
+    title: string,
+    extra: { pages?: readonly ScanPageInput[]; scanType?: ScanType; recording?: RecordingRef } = {},
+  ): Promise<CreateResult | null> {
+    if (!this.library) return null;
+    return (
+      (await this.guard('зберегти в бібліотеку', async () => {
+        const created = await this.library!.create(score, { title, ...extra });
+        if (this.session.piece()?.score === score) {
+          this.session.attachComposition(score, created.id, created.title);
+          remember(created.id);
+        }
+        await this.refresh();
+        return created;
+      })) ?? null
+    );
   }
 
   async open(id: string): Promise<boolean> {

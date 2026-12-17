@@ -1,0 +1,11 @@
+@if (variant() === 'icon') {
+  <button type="button" class="bv-rail-tool" aria-label="Відкрити" [title]="title()" (click)="flow.show()">
+    <app-icon name="open" />
+    @if (flow.job(); as j) {
+      <span class="badge" [class.failed]="j.state === 'failed'" aria-hidden="true"></span>
+    }
+  </button>
+} @else {
+  <button type="button" class="primary" (click)="flow.show()">Відкрити</button>
+  <app-open-job-chip />
+}

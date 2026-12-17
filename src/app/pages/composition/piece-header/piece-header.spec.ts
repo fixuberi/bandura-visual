@@ -1,5 +1,5 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { fixture } from '../../../../core/fixtures/load';
 import { importMusicXml, type Score } from '../../../../core/score';
@@ -8,6 +8,9 @@ import { createInstrument, MY_BANDURA } from '../../../../core/instrument';
 import { openLibrary } from '../../../../core/library';
 import { InstrumentSession } from '../../../instrument/instrument-session';
 import { LIBRARY } from '../../../library/library-session';
+import { OpenFlow } from '../../../open/open-flow';
+import type { ScanReport } from '../../../../core/recognition';
+import { fakeRecognition } from '../../../testing/recognition-jobs';
 import { otherBandura } from '../../../testing/banduras';
 import { ScanImport } from '../../../scan/scan-import';
 import { DEMO_NAME, PlayerSession, type LoadedPiece } from '../../../session/player-session';
@@ -93,17 +96,72 @@ describe('PieceHeader', () => {
     expect(el.querySelector('.meta')?.textContent?.trim()).toBe('MusicXML · грає на «Моя бандура»');
   });
 
-  it('status: scan progress with «Скасувати», recording recognition progress, the error as an alert', async () => {
+  it('status: scan progress with «Скасувати», recording recognition progress with «Скасувати», the error as an alert', async () => {
     const scan = TestBed.inject(ScanImport);
     const cancel = vi.spyOn(scan, 'cancel');
-    scan.busy.set(true);
+    const cancelRecording = vi.spyOn(TestBed.inject(RecordingRecognizer), 'cancel');
+    scan.phase.set('running');
     TestBed.inject(RecordingRecognizer).busy.set('transcribe');
     session.error.set('Не вдалося відкрити «x»');
     await f.whenStable();
     const status = [...el.querySelectorAll('.status')].map((p) => p.textContent?.trim());
-    expect(status).toEqual(['Розпізнаю…Скасувати', 'Розпізнаю…']);
-    el.querySelector<HTMLButtonElement>('.status button')!.click();
+    expect(status).toEqual(['Розпізнаю…Скасувати', 'Розпізнаю…Скасувати']);
+    const [scanCancel, recordingCancel] = el.querySelectorAll<HTMLButtonElement>('.status button');
+    scanCancel.click();
     expect(cancel).toHaveBeenCalled();
+    recordingCancel.click();
+    expect(cancelRecording).toHaveBeenCalled();
     expect(el.querySelector('[role="alert"]')?.textContent?.trim()).toBe('Не вдалося відкрити «x»');
+  });
+});
+
+describe('PieceHeader: the «Відкрити» job chip (O7, O12)', () => {
+  it('a hidden job that ended shows «Готово: … — Відкрити» / «Не вдалося: …» with «×»; a running one only the progress line', async () => {
+    const library = openLibrary({ indexedDB: new IDBFactory(), IDBKeyRange });
+    const rec = fakeRecognition();
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: TRANSPORT, useValue: new SilentTransport(() => 0) }, { provide: LIBRARY, useValue: library }, ...rec.providers],
+    });
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const flow = TestBed.inject(OpenFlow);
+    const f = TestBed.createComponent(PieceHeader);
+    const el = f.nativeElement as HTMLElement;
+    const chip = () => el.querySelector<HTMLElement>('app-open-job-chip')!;
+    const settle = async () => {
+      for (let i = 0; i < 3; i++) {
+        await new Promise((r) => setTimeout(r, 10));
+        await f.whenStable();
+      }
+    };
+    const hiddenScan = async () => {
+      flow.show();
+      const job = flow.startScan();
+      rec.scan.run();
+      flow.hide();
+      await settle();
+      return { job };
+    };
+
+    let { job } = await hiddenScan();
+    expect(el.querySelector('.status')?.textContent).toContain('Розпізнаю сторінку 1 з 2…');
+    expect(chip().hidden).toBe(true);
+    rec.scan.end({ kind: 'ok', score: { ...score(), source: 'omr' }, title: 'Скан', report: { boxedNotes: 1 } as ScanReport, scanType: 'composition' });
+    await job;
+    await settle();
+    expect([...chip().children].map((x) => x.textContent?.trim())).toEqual(['Готово: «Скан» —', 'Відкрити', '×']);
+    chip().querySelector<HTMLButtonElement>('button')!.click();
+    await settle();
+    expect(TestBed.inject(PlayerSession).piece()?.name).toBe('Скан');
+    expect(chip().hidden).toBe(true);
+
+    ({ job } = await hiddenScan());
+    rec.scan.end({ kind: 'failed', message: 'Рушій не знайдено' });
+    await job;
+    await settle();
+    expect(chip().querySelector('[role="alert"]')?.textContent).toBe('Не вдалося: Рушій не знайдено');
+    chip().querySelector<HTMLButtonElement>('button[aria-label="Прибрати"]')!.click();
+    await settle();
+    expect(chip().hidden).toBe(true);
+    library.close();
   });
 });
