@@ -96,7 +96,7 @@ describe('PieceHeader', () => {
   it('status: scan progress with «Скасувати», recording recognition progress, the error as an alert', async () => {
     const scan = TestBed.inject(ScanImport);
     const cancel = vi.spyOn(scan, 'cancel');
-    scan.busy.set(true);
+    scan.phase.set('running');
     TestBed.inject(RecordingRecognizer).busy.set('transcribe');
     session.error.set('Не вдалося відкрити «x»');
     await f.whenStable();

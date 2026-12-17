@@ -56,8 +56,8 @@ app/open/
 ## Steps
 
 - [x] Plan + critic (12 objections) + user answers ✅
-- [ ] Chunk 1 — services: `ScanImport` phases / result / late cancel / `scanType`; `RecordingRecognizer` cancel + phases; `LibrarySession.keep` result; `OpenFlow` + `library-list.ts`. Specs: double start, picker cancelled, late cancel, hidden job keeps only, shown job loads + navigates, error keeps `choose`, known-pages notice, calibration busy, recording cancel (angular-specialist, Opus) ← next
-- [ ] Chunk 2 — UI: `<app-open-dialog>` in the shell, `<app-open-button>` on both pages + piece header chip, `OpenActions` + menu + flyout + file inputs removed, headers. Specs: steps render, Esc in `working` hides, list search / current disabled, chip states (angular-specialist, Opus)
+- [x] Chunk 1 — services: `ScanImport` phases / result / late cancel / `scanType`; `RecordingRecognizer` cancel + phases; `LibrarySession.keep` result; `OpenFlow` + `library-list.ts`. Specs: double start, picker cancelled, late cancel, hidden job keeps only, shown job loads + navigates, error keeps `choose`, known-pages notice, calibration busy, recording cancel (angular-specialist, Opus) ✅
+- [ ] Chunk 2 — UI: `<app-open-dialog>` in the shell, `<app-open-button>` on both pages + piece header chip, `OpenActions` + menu + flyout + file inputs removed, headers. Specs: steps render, Esc in `working` hides, list search / current disabled, chip states (angular-specialist, Opus) ← next
 - [ ] Chunk 3 — docs (headers, `app.ts` map, CLAUDE.md if needed), review: tests, build (size delta), electron tsc
 - [ ] You: UI check
 - [ ] Story BV-12 ✅, Linear BV-6 Done
@@ -68,3 +68,4 @@ app/open/
 |---|---|
 | 2026-12-17 | O1–O4 answered by the user (recommended options); plan drafted |
 | 2026-12-17 | Critic: 12 objections; O7, O8, O12, O13 answered by the user (recommended options); design revised |
+| 2026-12-17 | Chunk 1: `ScanImport` / `RecordingRecognizer` phases + results (no load / save), late cancel, recording cancel (worker abort), `keep` → `CreateResult` (background keep leaves the player alone), `OpenFlow`, `library-list.ts`; `OpenActions` = temporary adapter; disk-full interruption recovered; 480 tests, 611.64 kB (+8.36) |

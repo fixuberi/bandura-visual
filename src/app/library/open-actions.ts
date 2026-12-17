@@ -1,48 +1,53 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, effect, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { ScanImport } from '../scan/scan-import';
-import { PlayerSession } from '../session/player-session';
-import { RecordingRecognizer } from '../transcription/recording-recognizer';
-import { LibrarySession } from './library-session';
+import { OpenFlow } from '../open/open-flow';
 
 /**
- * «Відкрити» of both pages (B1): the library's «Відкрити ▾» and the «Композиція» rail flyout. Each one goes to
- * «Композиція» when the piece is on its way, so loading / recognition progress shows there (already there: a no-op).
- * File and demo: after the piece is loaded; scan and recording: as soon as a file is picked (a cancelled
- * dialog stays on the page). A failed open stays on the page, where the error shows.
+ * Interim (BV-12 chunk 1, removed in chunk 2): the library's «Відкрити ▾» and the «Композиція» rail flyout, as a thin
+ * adapter over OpenFlow (app/open). Each call runs as if the dialog were shown (O4: the result is loaded, then
+ * «Композиція»). Scan and recording also go to «Композиція» as soon as pages / a file were picked, because their
+ * progress and «Скасувати» show there (piece header); a cancelled OS dialog stays on the page.
  */
 @Injectable({ providedIn: 'root' })
 export class OpenActions {
-  private readonly lib = inject(LibrarySession);
-  private readonly session = inject(PlayerSession);
-  private readonly scanImport = inject(ScanImport);
-  private readonly recognizer = inject(RecordingRecognizer);
+  private readonly flow = inject(OpenFlow);
   private readonly router = inject(Router);
+  private followPick = false;
 
   /** Scan and recording need the Electron bridge. */
-  readonly desktop = this.scanImport.available;
+  readonly desktop = this.flow.desktop;
 
-  async file(file: File): Promise<void> {
-    this.session.error.set(null);
-    await this.lib.openFile(file);
-    if (!this.session.error()) await this.toComposition();
+  constructor() {
+    effect(() => {
+      if (this.flow.step() !== 'working' || !this.followPick) return;
+      this.followPick = false;
+      void this.router.navigate(['/composition']);
+    });
   }
 
-  async demo(): Promise<void> {
-    this.session.error.set(null);
-    await this.session.openDemo();
-    if (!this.session.error()) await this.toComposition();
+  file(file: File): Promise<void> {
+    return this.flow.openFile(file);
+  }
+
+  demo(): Promise<void> {
+    return this.flow.openDemo();
   }
 
   scan(): Promise<void> {
-    return this.scanImport.open(() => void this.toComposition());
+    return this.job(() => this.flow.startScan());
   }
 
   recording(): Promise<void> {
-    return this.recognizer.openAndTranscribe(() => void this.toComposition());
+    return this.job(() => this.flow.startRecording());
   }
 
-  private toComposition(): Promise<boolean> {
-    return this.router.navigate(['/composition']);
+  private async job(start: () => Promise<void>): Promise<void> {
+    this.flow.show();
+    this.followPick = true;
+    try {
+      await start();
+    } finally {
+      this.followPick = false;
+    }
   }
 }

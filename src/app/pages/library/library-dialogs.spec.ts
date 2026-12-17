@@ -1,3 +1,4 @@
+import { computed, signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
@@ -21,8 +22,18 @@ describe('Library page: dialogs, «Відкрити ▾», «Показати ф
   let f: ComponentFixture<LibraryPage>;
   let el: HTMLElement;
   let ids: { scan: string; file: string; recording: string };
-  const scanOpen = vi.fn(async (onPicked?: () => void) => onPicked?.());
-  const recordingOpen = vi.fn(async (onPicked?: () => void) => onPicked?.());
+  type Phase = 'idle' | 'picking' | 'running';
+  const scanPhase = signal<Phase>('idle');
+  const recordingPhase = signal<Phase>('idle');
+  /** Pages / a file were picked: 'running' for a while, then the job ends as cancelled. */
+  const picked = (phase: typeof scanPhase) => async (): Promise<{ kind: 'cancelled' | 'picked-none' }> => {
+    phase.set('running');
+    await new Promise((r) => setTimeout(r, 30));
+    phase.set('idle');
+    return { kind: 'cancelled' };
+  };
+  const scanOpen = vi.fn(picked(scanPhase));
+  const recordingOpen = vi.fn(picked(recordingPhase));
 
   const settle = async () => {
     for (let i = 0; i < 3; i++) {
@@ -50,8 +61,14 @@ describe('Library page: dialogs, «Відкрити ▾», «Показати ф
         provideRouter([]),
         { provide: TRANSPORT, useValue: new SilentTransport(() => 0) },
         { provide: LIBRARY, useValue: library },
-        { provide: ScanImport, useValue: { available: !!desktop, open: scanOpen } },
-        { provide: RecordingRecognizer, useValue: { openAndTranscribe: recordingOpen } },
+        {
+          provide: ScanImport,
+          useValue: { available: !!desktop, phase: scanPhase, busy: computed(() => scanPhase() !== 'idle'), progressText: signal(''), cancel: vi.fn(), open: scanOpen },
+        },
+        {
+          provide: RecordingRecognizer,
+          useValue: { busy: signal(null), phase: recordingPhase, progressText: signal(''), cancel: vi.fn(), openRecording: recordingOpen },
+        },
       ],
     });
     await TestBed.compileComponents(); // the page's @defer-ed dialogs load asynchronously (needs LibraryPage in imports)
@@ -185,7 +202,7 @@ describe('Library page: dialogs, «Відкрити ▾», «Показати ф
         expect(navigate).toHaveBeenCalledWith(['/composition']);
 
         navigate.mockClear();
-        recordingOpen.mockImplementationOnce(async () => undefined); // cancelled
+        recordingOpen.mockImplementationOnce(async () => ({ kind: 'picked-none' as const })); // OS dialog cancelled
         await click(item('Запис…'));
         expect(navigate).not.toHaveBeenCalled();
         await click(item('Запис…'));

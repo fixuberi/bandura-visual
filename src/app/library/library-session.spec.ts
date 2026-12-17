@@ -174,4 +174,40 @@ describe('LibrarySession', () => {
     expect(session.error()).toBe('Бібліотека: не вдалося прочитати бібліотеку: диск');
     expect(lib.shelf()).toBe(before);
   });
+
+  it('keep: the playing piece becomes the current entry; a piece kept in the background (O7) changes neither the player nor the last one', async () => {
+    setup();
+    const playing = importMusicXml(fixture('musicxml/voice-and-bandura.musicxml'));
+    session.load('Грає', playing);
+    const first = await lib.keep(playing, 'Грає');
+    expect(first).toMatchObject({ title: 'Грає', existing: false, scanId: null });
+    expect(lib.currentId()).toBe(first!.id);
+    expect(localStorage.getItem('bandura.lastComposition')).toBe(first!.id);
+
+    const background = { ...importMusicXml(fixture('musicxml/no-time-signature.musicxml')), source: 'omr' as const };
+    const kept = await lib.keep(background, 'Фон', { pages: [page('p1.png', [7])], scanType: 'exercise' });
+    expect(kept).toMatchObject({ title: 'Фон', existing: false });
+    expect(kept!.scanId).toBeTruthy();
+    expect(lib.currentId()).toBe(first!.id);
+    expect(session.piece()?.score).toBe(playing);
+    expect(localStorage.getItem('bandura.lastComposition')).toBe(first!.id);
+    expect(lib.shelf().scans.map((x) => [x.title, x.type])).toEqual([['Фон', 'exercise']]);
+
+    // the same pages again with another type: the stored type stays (the caller tells, O12)
+    const again = await lib.keep(background, 'Фон', { pages: [page('p1.png', [7])], scanType: 'composition' });
+    expect(again?.scanId).toBe(kept!.scanId);
+    expect(lib.shelf().scans.map((x) => x.type)).toEqual(['exercise']);
+  });
+
+  it('keep without a library → null', async () => {
+    setup(false);
+    expect(await lib.keep(importMusicXml(fixture('musicxml/voice-and-bandura.musicxml')), 'X')).toBeNull();
+  });
+
+  it('keep: a failed save → null, the error in the player', async () => {
+    setup();
+    vi.spyOn(library, 'create').mockRejectedValueOnce(new Error('диск'));
+    expect(await lib.keep(importMusicXml(fixture('musicxml/voice-and-bandura.musicxml')), 'X')).toBeNull();
+    expect(session.error()).toMatch(/^Бібліотека: не вдалося зберегти в бібліотеку: диск/);
+  });
 });
