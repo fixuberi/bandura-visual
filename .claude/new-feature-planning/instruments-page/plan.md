@@ -94,8 +94,8 @@ instruments/
 
 - [x] Plan + critic (15 objections, all accepted) ✅
 - [x] Chunk 1 — core/library: `banduras()`, `renameInstrument`, `deleteInstrument`, `setActiveCalibration`; header. Specs: single-transaction read, fallback active id, delete (+ calibrations rev+1, last → error, twice → error, pinned bandura, rollback), rename (trim, empty, deleted), pin (same no-op, other bandura's, deleted, cleared by save) (code-writer, Sonnet) ✅
-- [ ] Chunk 2 — app services: `InstrumentSession` on `banduras()` + add / rename / remove / setCurrentCalibration; recognizer `panelTarget` + `pending` id; `RenameField` → `ui/`. Specs: stale read dropped, error keeps state, no-library fallback, pin on non-active does not call `setInstrument`, pin on active rebuilds once, remove clears pending (angular-specialist, Opus) ← next
-- [ ] Chunk 3 — page: tabs, meta line, strings table, history, dialog wiring (I12, I13), wording. Specs: wording (plurals, midiLabel with −3, deviation), delete the viewed tab, tab switch does not call `setInstrument`, last bandura delete disabled (angular-specialist, Opus)
+- [x] Chunk 2 — app services: `InstrumentSession` on `banduras()` + add / rename / remove / setCurrentCalibration; recognizer `panelTarget` + `pending` id; `RenameField` → `ui/`. Specs: stale read dropped, error keeps state, no-library fallback, pin on non-active does not call `setInstrument`, pin on active rebuilds once, remove clears pending (angular-specialist, Opus) ✅
+- [ ] Chunk 3 — page: tabs, meta line, strings table, history, dialog wiring (I12, I13), wording. Specs: wording (plurals, midiLabel with −3, deviation), delete the viewed tab, tab switch does not call `setInstrument`, last bandura delete disabled (angular-specialist, Opus) ← next
 - [ ] Chunk 4 — docs (module headers, CLAUDE.md), review: tests, build, electron tsc
 - [ ] You: UI check
 - [ ] Story BV-34 ✅, Linear BV-15 Done
@@ -107,3 +107,4 @@ instruments/
 | 2026-12-17 | Plan drafted; I1–I14 answered with the recommended option |
 | 2026-12-17 | Critic: 15 objections (0 blockers, 7 major), all accepted; design revised |
 | 2026-12-17 | Chunk 1: core `banduras()` (one read, shared `activeRow()` with `activeInstrument`), `renameInstrument`, `deleteInstrument`, `setActiveCalibration`; 465 tests |
+| 2026-12-17 | Chunk 2: `InstrumentSession` on `banduras()` (+ add / rename / remove / setCurrentCalibration, `bandura(id)`; player reloads only when `!sameInstrument`); recognizer `panelTarget`, `pending` hidden once its bandura is gone (no DI cycle); dialog without own button, closes on save; `RenameField` → `ui/`; 479 tests, 608.06 kB |

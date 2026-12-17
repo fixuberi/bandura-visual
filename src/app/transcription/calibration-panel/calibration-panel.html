@@ -1,12 +1,10 @@
-<button type="button" (click)="show()">Калібрування</button>
-
 <dialog #dialog aria-labelledby="calibration-title" (close)="rec.panelOpen.set(false)">
   <header class="head">
-    <h2 id="calibration-title">Калібрування струн</h2>
+    <h2 id="calibration-title">Калібрування струн — «{{ name() }}»</h2>
     <button type="button" class="close" (click)="close()">Закрити</button>
   </header>
 
-  @if (instruments.calibration(); as a) {
+  @if (bandura().current; as a) {
     <p>Зараз: <strong>{{ a.sourceName }}</strong> · {{ date(a.createdAt) }}</p>
   } @else {
     <p>Ще не відкалібровано — без калібрування запис не розпізнається.</p>
@@ -55,9 +53,5 @@
       <button type="button" class="save" [disabled]="!p.result.calibration" (click)="save()">Зберегти</button>
       <button type="button" (click)="rec.discardPending()">Відкинути</button>
     </p>
-  }
-
-  @if (instruments.history().length) {
-    <p class="dim">Збережених калібрувань: {{ instruments.history().length }} (діє найновіше).</p>
   }
 </dialog>

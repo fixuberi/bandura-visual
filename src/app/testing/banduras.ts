@@ -1,4 +1,5 @@
 import { MY_BANDURA, equalTemperedHz, type InstrumentDef } from '../../core/instrument';
+import type { Library } from '../../core/library';
 import { CALIBRATION_VERSION, type RecordingCalibration } from '../../core/recognition/recording';
 
 /**
@@ -32,4 +33,22 @@ export function fakeCalibration(def: InstrumentDef, ratio = 1.01): RecordingCali
       template: [1, 0],
     })),
   };
+}
+
+/**
+ * Specs only: saves `otherBandura(over)` strictly after «Моя бандура» (seeded when the database opens), so «Моя бандура»
+ * stays the oldest — the default active one and the first in `banduras()` — instead of tying on `createdAt`.
+ */
+export async function saveOtherBandura(library: Library, over: Partial<InstrumentDef> = {}): Promise<InstrumentDef> {
+  await library.instruments();
+  await nextMillisecond();
+  const def = otherBandura(over);
+  await library.saveInstrument(def);
+  return def;
+}
+
+/** Specs only: waits until `Date.now()` has moved on, so the next stored row is strictly newer (no `createdAt` tie). */
+export async function nextMillisecond(): Promise<void> {
+  const t = Date.now();
+  while (Date.now() === t) await new Promise((r) => setTimeout(r, 1));
 }

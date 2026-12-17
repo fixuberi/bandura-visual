@@ -3,7 +3,7 @@ import { PlayerSession } from '../../session/player-session';
 import { CalibrationPanel } from '../../transcription/calibration-panel/calibration-panel';
 import { RecordingRecognizer } from '../../transcription/recording-recognizer';
 
-/** «Інструменти»: heading + «Калібрування» (button + dialog), with the recognizer's progress and errors. */
+/** «Інструменти»: heading + «Калібрування» (a temporary button until BV-34 chunk 3 + the dialog), with the recognizer's progress and errors. */
 @Component({
   selector: 'app-instruments-page',
   imports: [CalibrationPanel],

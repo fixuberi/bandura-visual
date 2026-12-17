@@ -15,7 +15,7 @@ import { ScanCard } from './scan-card/scan-card';
  *   filter.ts           W6 rules
  *   scan-card/          a scan: title, type tag, «⋯», its compositions
  *   composition-row/    a composition: «Відкрити», «Версії (N)», «⋯»; a line under a scan or a card in a column
- *   rename-field/       inline rename (scan cards and rows)
+ *   inline rename: ui/rename-field/ (shared with the «Інструменти» tabs)
  */
 @Component({
   selector: 'app-shelf',

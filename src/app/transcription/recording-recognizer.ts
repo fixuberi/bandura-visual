@@ -11,6 +11,9 @@ export type { Take } from './audio-file';
 /** A calibration take measured but not saved yet: the panel shows its table, «Зберегти» keeps it. */
 export interface PendingCalibration {
   readonly fileName: string;
+  /** The bandura it was measured on, and its name then. */
+  readonly instrumentId: string;
+  readonly name: string;
   readonly result: CalibrationResult;
 }
 
@@ -23,10 +26,16 @@ const PHASE_TEXT: Record<TranscribePhase, string> = { spectrum: 'спектр', 
  * F15 in the app: a recording → notes. How it works:
  *   takes        the last take of «Запис» (app/recording, `lastTake`) or an audio file («Відкрити запис…»: Electron dialog
  *                in main → bytes + path; in a browser a file input) → audio-file.ts → mono PCM
- *   calibrate    take of strings 1 → 21 + the active bandura's def → dsp/ (Web Worker: core/recognition/recording
- *                calibrateStrings, against each string's referenceHz) → `pending` (table: Hz, cents vs the reference,
- *                problems) → `saveCalibration` → InstrumentSession.saveCalibration: stored for the bandura it was measured
- *                on, becomes its active calibration, and the synth plays its Hz (D32).
+ *   panel        `openPanel(instrumentId?)` opens the calibration dialog for `panelTarget` (null = the active bandura;
+ *                the recorder row and the «Інструменти» page open it, I3); `panelBandura` = that bandura, or the active
+ *                one once it is gone.
+ *   calibrate    take of strings 1 → 21 + the panel bandura's def → dsp/ (Web Worker: core/recognition/recording
+ *                calibrateStrings, against each string's referenceHz) → `pending` {fileName, instrumentId, name, result}
+ *                (table: Hz, cents vs the reference, problems) → `saveCalibration` → InstrumentSession.saveCalibration:
+ *                stored for the bandura it was measured on, becomes its current calibration; the synth plays its Hz
+ *                only if that bandura is active (D32).
+ *                `pending` is derived: shown only while its bandura is in InstrumentSession.banduras, so deleting the
+ *                bandura (InstrumentSession.remove) drops it without a call back into this service (no DI cycle).
  *   transcribe   take + the active bandura's def and calibration (InstrumentSession — the one owner, critic #2) → dsp/
  *                (transcribeRecording) → Score (source 'recording', tempo 60) →
  *                player → library with a reference to the audio file (name, path, rate, length; no audio stored).
@@ -40,11 +49,20 @@ export class RecordingRecognizer {
   private readonly instruments = inject(InstrumentSession);
   private readonly desktop = window.banduraDesktop;
 
-  readonly pending = signal<PendingCalibration | null>(null);
+  private readonly measured = signal<PendingCalibration | null>(null);
+  /** The measured, unsaved calibration; null once its bandura is deleted. */
+  readonly pending = computed(() => {
+    const p = this.measured();
+    return p && this.instruments.banduras().some((b) => b.def.id === p.instrumentId) ? p : null;
+  });
   /** The newest take of «Запис» in this session (kept in memory). */
   readonly lastTake = signal<Take | null>(null);
   /** The calibration panel shows itself when this turns true (also from the recorder row). */
   readonly panelOpen = signal(false);
+  /** The bandura the panel calibrates; null = the active one. */
+  readonly panelTarget = signal<string | null>(null);
+  /** The panel's bandura: the target, or the active one when there is none or it is gone. */
+  readonly panelBandura = computed(() => this.instruments.bandura(this.panelTarget()));
   readonly busy = signal<'calibrate' | 'transcribe' | null>(null);
   private readonly progress = signal<{ phase: TranscribePhase; fraction: number } | null>(null);
   readonly progressText = computed(() => {
@@ -55,7 +73,9 @@ export class RecordingRecognizer {
     return p ? `Розпізнаю: ${PHASE_TEXT[p.phase]}, ${Math.round(p.fraction * 100)}%` : 'Розпізнаю…';
   });
 
-  openPanel(): void {
+  /** Opens the calibration panel for a bandura (default: the active one). */
+  openPanel(instrumentId?: string): void {
+    this.panelTarget.set(instrumentId ?? null);
     this.panelOpen.set(true);
   }
 
@@ -74,19 +94,20 @@ export class RecordingRecognizer {
     }
   }
 
-  /** Measures a take of strings 1 → 21; the result waits in `pending` for «Зберегти». */
+  /** Measures a take of strings 1 → 21 on the panel's bandura; the result waits in `pending` for «Зберегти». */
   async calibrate(take: Take): Promise<void> {
     if (this.busy()) return;
     this.busy.set('calibrate');
-    this.pending.set(null);
+    this.measured.set(null);
     try {
       await this.instruments.ready;
-      const { result, seconds } = await runCalibration(take.samples, take.sampleRate, this.instruments.def());
+      const { def } = this.panelBandura();
+      const { result, seconds } = await runCalibration(take.samples, take.sampleRate, def);
       console.info(
         `[recording] калібрування «${take.fileName}»: ${result.problems.length ? `помилки ${result.problems.length}` : 'ок'}, ` +
           `струн ${result.strings.filter((s) => s.ok).length}/${result.strings.length}, ${seconds} с на ${take.duration.toFixed(1)} с`,
       );
-      this.pending.set({ fileName: take.fileName, result });
+      this.measured.set({ fileName: take.fileName, instrumentId: def.id, name: def.name, result });
     } catch (e) {
       this.session.error.set(`Калібрування не вдалося: ${message(e)}`);
     } finally {
@@ -100,12 +121,17 @@ export class RecordingRecognizer {
     const calibration = p?.result.calibration;
     if (!p || !calibration) return false;
     if (!(await this.instruments.saveCalibration(calibration, p.fileName))) return false;
-    if (this.pending() === p) this.pending.set(null);
+    if (this.measured() === p) this.measured.set(null);
     return true;
   }
 
   discardPending(): void {
-    this.pending.set(null);
+    this.measured.set(null);
+  }
+
+  /** Drops the pending calibration if it was measured on this bandura. */
+  discardPendingFor(instrumentId: string): void {
+    if (this.measured()?.instrumentId === instrumentId) this.measured.set(null);
   }
 
   /** «Відкрити запис…»: pick a file, then transcribe it. `onPicked` runs once a file was chosen (not when cancelled). */

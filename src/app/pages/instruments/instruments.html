@@ -1,5 +1,6 @@
 <h1>Інструменти</h1>
 <div class="row">
+  <button type="button" (click)="recognizer.openPanel()">Калібрування</button>
   <app-calibration-panel />
   @if (recognizer.busy()) {
     <span class="dim">{{ recognizer.progressText() }}</span>

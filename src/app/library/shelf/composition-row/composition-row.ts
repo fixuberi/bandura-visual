@@ -5,7 +5,7 @@ import { Confirm } from '../../../ui/confirm/confirm';
 import { Menu } from '../../../ui/menu/menu';
 import { LibrarySession } from '../../library-session';
 import { CONFIRM, rowMeta, rowTag, type RowKind } from '../../wording';
-import { RenameField } from '../rename-field/rename-field';
+import { RenameField } from '../../../ui/rename-field/rename-field';
 
 /**
  * One composition on the shelf: under its scan (a line in the card) or in «Файли» / «Записи» (a card of its own).
