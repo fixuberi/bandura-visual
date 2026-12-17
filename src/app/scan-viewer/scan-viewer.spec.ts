@@ -52,6 +52,34 @@ describe('ScanIndex', () => {
   });
 });
 
+describe('ScanIndex.leadingAt', () => {
+  const note = (id: string, partId: string) => ({ id, partId, scanBox: { page: 1, bbox: [0, 0, 1, 1] } });
+  const score = { parts: [{ id: 'P1', role: 'bandura' }], notes: [note('held', 'P2'), note('a', 'P1'), note('b', 'P1'), note('v', 'P2'), note('c', 'P1')] } as unknown as Score;
+  const timeline = {
+    events: [
+      { noteId: 'a', tOn: 1, tOff: 2 },
+      { noteId: 'b', tOn: 1.0004, tOff: 2 },
+      { noteId: 'c', tOn: 2, tOff: 3 },
+    ],
+    melody: [
+      { noteId: 'held', tOn: 0, tOff: 5 },
+      { noteId: 'v', tOn: 1, tOff: 2 },
+    ],
+    missing: [],
+  } as unknown as ReturnType<typeof buildTimeline>;
+  const index = new ScanIndex(score, timeline);
+
+  it('найновіший початок: акорд + голос разом, тримана нота не входить', () => {
+    expect(index.soundingAt(1.5).sort()).toEqual(['a', 'b', 'held', 'v']);
+    expect(index.leadingAt(1.5).sort()).toEqual(['a', 'b', 'v']);
+    expect(index.leadingAt(2.5)).toEqual(['c']);
+  });
+
+  it('до першої ноти порожньо', () => {
+    expect(index.leadingAt(-1)).toEqual([]);
+  });
+});
+
 describe('zoom / прокрутка', () => {
   it('кроки й межі', () => {
     expect(zoomIn(1)).toBe(1.25);
