@@ -1,12 +1,14 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { OpenDialog } from './open/open-dialog/open-dialog';
 import { ConfirmDialog } from './ui/confirm/confirm-dialog';
 import { Icon, type IconName } from './ui/icons';
 import { RailSlot } from './ui/rail-slot';
 
 /**
- * The shell: a left rail (nav icons, then the current page's own tools from ui/rail-slot) + <router-outlet> + the one confirm dialog (ui/confirm). Routes (app.routes.ts, path URLs, start on library):
+ * The shell: a left rail (nav icons, then the current page's own tools from ui/rail-slot) + <router-outlet> + the app-wide dialogs:
+ * confirm (ui/confirm) and «Відкрити» (open/). Routes (app.routes.ts, path URLs, start on library):
  *   library → «Бібліотека», composition → «Композиція» (the player screen), instruments → «Інструменти».
  *   PlayerSession & co. are root services, so leaving «Композиція» unloads nothing.
  * How the app is put together:
@@ -33,13 +35,16 @@ import { RailSlot } from './ui/rail-slot';
  *                     («Зсунути далі», «Вирівняти з іншим станом»); reloads the player and autosaves. Used by the piano-roll, the
  *                     edit bar, the missing-notes panel (M3a), the scan panel and scan import (states aligned by notehead x right
  *                     after recognition, D19).
- *   scan/             ScanImport: «Відкрити скан…» → Audiveris in main (+ .omr sheet) → Score with note boxes → player →
- *                     library (pages kept) → states aligned by notehead x (an undoable edit).
+ *   open/             «Відкрити» (BV-12): OpenFlow (open-flow.ts, the entry: steps, jobs, guards) behind one modal dialog in
+ *                     this shell (open-dialog/: Скан / Файл / Запис / З бібліотеки / Демо, library-list.ts), the button +
+ *                     job chip on «Бібліотека» and in the «Композиція» rail (open-button/, job-chip/ also in the piece header).
+ *   scan/             ScanImport: Audiveris in main (+ .omr sheet) → Score with note boxes, as a result for OpenFlow (which loads /
+ *                     keeps it); states aligned by notehead x after loading (an undoable edit).
  *   recording/        <app-recorder> (in the «Запис» flyout of the «Композиція» rail): record own playing from a microphone to WAV
  *                     (core/recording), saved via the Electron preload. The take stays in memory for «Розпізнати» / «Калібрувати за цим записом».
  *   transcription/    F15 recording → notes: RecordingRecognizer (entry) — «Калібрування» panel (strings 1 → 21 → Hz + spectra,
- *                     saved through InstrumentSession for the bandura measured, newest active), «Відкрити запис…» / «Розпізнати» → Score (source 'recording') →
- *                     player → library with the audio file reference; the DSP (core/recognition/recording) runs in a Web
+ *                     saved through InstrumentSession for the bandura measured, newest active), «Запис…» of «Відкрити» (a result for OpenFlow) /
+ *                     «Розпізнати» → Score (source 'recording') → player → library with the audio file reference; the DSP (core/recognition/recording) runs in a Web
  *                     Worker (dsp/), audio files are decoded in audio-file.ts.
  *   bandura/          SVG of the bandura; strings from the layout geometry with the active bandura's names, highlighted per frame.
  *   piano-roll/       canvas roll per string + hint line, no bar of its own; click = seek, drag = loop; while editing (rail ✎)
@@ -55,7 +60,7 @@ import { RailSlot } from './ui/rail-slot';
  */
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, ConfirmDialog, Icon, NgTemplateOutlet],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, ConfirmDialog, OpenDialog, Icon, NgTemplateOutlet],
   templateUrl: './app.html',
   styleUrl: './app.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

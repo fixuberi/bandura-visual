@@ -1,0 +1,184 @@
+// The look of the versions / confirm dialogs (library/dialogs/versions, ui/confirm).
+dialog {
+  width: min(480px, 94vw);
+  max-height: 80vh;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--bv-ink) 40%, transparent);
+  border-radius: 10px;
+  background: var(--bv-paper);
+  color: var(--bv-ink);
+  box-shadow: 0 10px 40px color-mix(in srgb, var(--bv-ink) 25%, transparent);
+
+  &::backdrop {
+    background: color-mix(in srgb, var(--bv-ink) 30%, transparent);
+  }
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid color-mix(in srgb, var(--bv-ink) 22%, transparent);
+}
+
+h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.close {
+  border: 0;
+  background: none;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 18px 18px;
+
+  p {
+    margin: 0;
+  }
+}
+
+.dim {
+  opacity: 0.6;
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  > button {
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    text-align: left;
+
+    .dim {
+      margin-left: auto;
+      font-size: 12px;
+    }
+  }
+}
+
+.hint {
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+.link {
+  border: 0;
+  background: none;
+  padding: 0;
+  text-decoration: underline;
+}
+
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+
+  &.start {
+    justify-content: flex-start;
+  }
+}
+
+// segmented control, as the library page's filter
+.seg {
+  display: inline-flex;
+  align-self: flex-start;
+  border: 1px solid color-mix(in srgb, var(--bv-ink) 40%, transparent);
+  border-radius: 8px;
+  overflow: hidden;
+
+  button {
+    border: 0;
+    border-radius: 0;
+    background: none;
+    padding: 5px 14px;
+  }
+
+  button + button {
+    border-left: 1px solid color-mix(in srgb, var(--bv-ink) 40%, transparent);
+  }
+
+  button[aria-pressed='true'] {
+    background: var(--bv-ink);
+    color: var(--bv-paper);
+  }
+}
+
+.progress {
+  font-variant-numeric: tabular-nums;
+}
+
+.search {
+  padding: 5px 8px;
+  border: 1px solid color-mix(in srgb, var(--bv-ink) 35%, transparent);
+  border-radius: 6px;
+  background: var(--bv-paper);
+}
+
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 50vh;
+  overflow: auto;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 4px;
+    border-bottom: 1px solid color-mix(in srgb, var(--bv-ink) 15%, transparent);
+  }
+
+  .what {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .title {
+    overflow-wrap: anywhere;
+  }
+
+  .current .title {
+    font-weight: 600;
+  }
+
+  .meta,
+  .now {
+    font-size: 12px;
+  }
+
+  // as the shelf's tags (library/shelf)
+  .tag {
+    font-size: 11px;
+    padding: 1px 7px;
+    border: 1px solid color-mix(in srgb, var(--bv-ink) 40%, transparent);
+    border-radius: 10px;
+    white-space: nowrap;
+  }
+
+  .empty {
+    justify-content: center;
+    border-bottom: 0;
+  }
+}
+
+.error {
+  white-space: pre-line;
+  color: var(--bv-error);
+  font-weight: 600;
+}

@@ -8,9 +8,8 @@ import {
   inject,
   viewChild,
 } from '@angular/core';
-import { Router } from '@angular/router';
 import { EditSession } from '../../../editing/edit-session';
-import { OpenActions } from '../../../library/open-actions';
+import { OpenButton } from '../../../open/open-button/open-button';
 import { Recorder } from '../../../recording/recorder';
 import { ScanLink } from '../../../scan-viewer/scan-link';
 import { PlayerSession } from '../../../session/player-session';
@@ -22,7 +21,7 @@ import { CompositionView } from '../composition-view';
 
 /**
  * «Композиція»'s tools in the shell rail (the page hands `<app-composition-rail>` to RailSlot), top to bottom:
- *   «Відкрити» flyout (library/open-actions.ts; «З бібліотеки…» goes to «Бібліотека», K4) · play / pause ·
+ *   «Відкрити» (open/open-button, icon: the dialog; a dot while a recognition runs or has ended) · play / pause ·
  *   time over duration · vertical seek, start at the top, taking the rest of the height (K10) · «Цикл» flyout ·
  *   «Вигляд» flyout (string names, «Скан» panel, K12) · ✎ «Редагувати» (K13) · «Запис» flyout hosting <app-recorder> (K2).
  * The seek, the time and the elapsed recording time under the mic follow the clock: written per frame from
@@ -30,18 +29,16 @@ import { CompositionView } from '../composition-view';
  */
 @Component({
   selector: 'app-composition-rail',
-  imports: [Flyout, Icon, Recorder],
+  imports: [Flyout, Icon, OpenButton, Recorder],
   templateUrl: './rail.html',
   styleUrl: './rail.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CompositionRail {
   protected readonly session = inject(PlayerSession);
-  protected readonly open = inject(OpenActions);
   protected readonly edit = inject(EditSession);
   protected readonly view = inject(CompositionView);
   protected readonly scanLink = inject(ScanLink);
-  private readonly router = inject(Router);
 
   protected readonly duration = computed(() => this.session.piece()?.timeline.duration ?? 0);
   protected readonly durationText = computed(() => formatTime(this.duration()));
@@ -80,15 +77,5 @@ export class CompositionRail {
       });
       destroyRef.onDestroy(stop);
     });
-  }
-
-  protected openFile(input: HTMLInputElement): void {
-    const file = input.files?.[0];
-    input.value = '';
-    if (file) void this.open.file(file);
-  }
-
-  protected toLibrary(): void {
-    void this.router.navigate(['/library']);
   }
 }

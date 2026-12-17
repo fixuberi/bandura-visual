@@ -1,0 +1,102 @@
+<dialog #dialog aria-labelledby="open-title" (cancel)="escape($event)" (close)="flow.hide()">
+  <header>
+    <h2 id="open-title">Відкрити</h2>
+    <button type="button" class="close" title="Закрити" aria-label="Закрити" (click)="flow.hide()">×</button>
+  </header>
+  <div class="body">
+    @switch (flow.step()) {
+      @case ('choose') {
+        <div class="choices">
+          @if (flow.desktop) {
+            <button type="button" [disabled]="!flow.canStart()" (click)="flow.chooseScan()">Скан… <span class="dim">сторінки нот</span></button>
+          }
+          <button type="button" [disabled]="!flow.canStart()" (click)="fileInput.click()">Файл… <span class="dim">MusicXML, MIDI</span></button>
+          @if (flow.desktop) {
+            <button type="button" [disabled]="!flow.canStart() || !flow.canRecord()" (click)="flow.startRecording()">
+              Запис… <span class="dim">WAV</span>
+            </button>
+            @if (!flow.canRecord()) {
+              <p class="hint">
+                Активна бандура ще не відкалібрована.
+                <button type="button" class="link" (click)="calibrate()">Калібрувати</button>
+              </p>
+            }
+          }
+          @if (!onLibrary()) {
+            <button type="button" (click)="flow.openLibrary()">З бібліотеки…</button>
+          }
+          <button type="button" [disabled]="!flow.canStart()" (click)="flow.openDemo()">Демо</button>
+        </div>
+        <input #fileInput type="file" hidden accept=".musicxml,.xml,.mid,.midi" (change)="pickFile(fileInput)" />
+      }
+      @case ('scan-type') {
+        <p class="lead">Що на сторінках?</p>
+        <div class="seg" role="group" aria-label="Тип скану">
+          @for (t of types; track t.value) {
+            <button type="button" [attr.aria-pressed]="flow.scanType() === t.value" (click)="flow.scanType.set(t.value)">{{ t.label }}</button>
+          }
+        </div>
+        <div class="buttons">
+          <button type="button" (click)="flow.back()">Назад</button>
+          <button type="button" class="primary" [disabled]="!flow.canStart()" (click)="flow.startScan()">Вибрати сторінки…</button>
+        </div>
+      }
+      @case ('picking') {
+        <p class="lead dim">{{ pickingText() }}</p>
+      }
+      @case ('working') {
+        <p class="lead progress" role="status">{{ progressText() }}</p>
+        <div class="buttons">
+          <button type="button" (click)="flow.cancelJob()">Скасувати</button>
+          <button type="button" class="primary" (click)="flow.hide()">Сховати</button>
+        </div>
+      }
+      @case ('library') {
+        <input
+          #search
+          class="search"
+          type="search"
+          placeholder="Пошук за назвою"
+          aria-label="Пошук за назвою"
+          autofocus
+          [value]="flow.query()"
+          (input)="flow.query.set(search.value)"
+        />
+        <ul class="rows">
+          @for (r of flow.rows(); track r.id) {
+            <li [class.current]="r.current">
+              <div class="what">
+                <span class="title">{{ r.title }}</span>
+                <span class="meta dim">
+                  @if (r.subtitle) {
+                    {{ r.subtitle }} ·
+                  }
+                  {{ formatDate(r.updatedAt) }}
+                </span>
+              </div>
+              <span class="tag">{{ r.kind }}</span>
+              @if (r.current) {
+                <span class="now dim">зараз відкрито</span>
+              }
+              <button type="button" [disabled]="r.current || !flow.canStart()" (click)="flow.openEntry(r.id)">Відкрити</button>
+            </li>
+          } @empty {
+            <li class="empty dim">Нічого не знайдено.</li>
+          }
+        </ul>
+        <div class="buttons start">
+          <button type="button" (click)="flow.back()">Назад</button>
+        </div>
+      }
+    }
+    @if (flow.blockedBy() === 'calibrate') {
+      <p class="hint">Йде калібрування</p>
+    }
+    @if (flow.notice(); as notice) {
+      <p class="notice" role="status">{{ notice }}</p>
+    }
+    @if (flow.error(); as error) {
+      <p class="error" role="alert">{{ error }}</p>
+    }
+  </div>
+</dialog>

@@ -1,0 +1,16 @@
+@if (runningJob(); as j) {
+  @if (running()) {
+    <button type="button" class="running" title="Показати розпізнавання" (click)="flow.show()">{{ j.text || 'Розпізнаю…' }}</button>
+  }
+} @else if (doneJob(); as j) {
+  <span class="text">Готово: «{{ j.title }}» —</span>
+  <button type="button" (click)="flow.openDone()">Відкрити</button>
+} @else if (failedJob(); as j) {
+  <span class="text failed" role="alert">Не вдалося: {{ j.message }}</span>
+}
+@if (flow.notice(); as notice) {
+  <span class="text notice" role="status">{{ notice }}</span>
+}
+@if (doneJob() || failedJob() || flow.notice()) {
+  <button type="button" class="dismiss" title="Прибрати" aria-label="Прибрати" (click)="flow.dismissJob()">×</button>
+}

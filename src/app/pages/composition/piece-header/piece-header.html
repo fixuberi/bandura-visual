@@ -11,9 +11,15 @@
     <button type="button" (click)="scan.cancel()">Скасувати</button>
   </p>
 }
-@if (recognizer.busy()) {
-  <p class="status dim">{{ recognizer.progressText() }}</p>
+@if (recognizer.busy(); as busy) {
+  <p class="status">
+    <span class="dim">{{ recognizer.progressText() }}</span>
+    @if (busy === 'transcribe') {
+      <button type="button" (click)="recognizer.cancel()">Скасувати</button>
+    }
+  </p>
 }
+<app-open-job-chip [running]="false" />
 @if (session.error(); as error) {
   <p class="error" role="alert">{{ error }}</p>
 }

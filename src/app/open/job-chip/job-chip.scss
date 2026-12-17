@@ -1,0 +1,31 @@
+:host {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.running {
+  font-variant-numeric: tabular-nums;
+}
+
+.failed {
+  color: var(--bv-error);
+  font-weight: 600;
+}
+
+.notice {
+  opacity: 0.75;
+}
+
+.dismiss {
+  border: 0;
+  background: none;
+  padding: 0 4px;
+  font-size: 16px;
+  line-height: 1;
+}

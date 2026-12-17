@@ -62,39 +62,6 @@ hr {
 }
 
 // flyout panels (projected into ui/flyout, so these rules still apply)
-.items {
-  display: flex;
-  flex-direction: column;
-  margin: -4px -6px;
-
-  > button {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    width: 100%;
-    border: 0;
-    background: none;
-    text-align: left;
-    padding: 6px 10px;
-    border-radius: 6px;
-
-    &:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--bv-ink) 10%, var(--bv-paper));
-    }
-
-    .dim {
-      margin-left: auto;
-      font-size: 12px;
-    }
-  }
-
-  > hr {
-    width: auto;
-    border-top-color: color-mix(in srgb, var(--bv-ink) 22%, transparent);
-    margin: 4px 0;
-  }
-}
-
 .stack {
   display: flex;
   flex-direction: column;
