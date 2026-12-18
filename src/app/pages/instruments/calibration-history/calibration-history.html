@@ -13,8 +13,10 @@
           <td>
             @if (r.current) {
               <span class="tag solid">поточне</span>
-            } @else {
+            } @else if (r.fits) {
               <button type="button" (click)="makeCurrent(r.info.id)">Зробити поточним</button>
+            } @else {
+              <span class="tag">інший стрій</span>
             }
           </td>
           <td class="r">

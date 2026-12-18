@@ -11,10 +11,13 @@ interface State {
   readonly activeId: string;
   /** Live banduras, oldest first; each with its current calibration and history (newest first). Never empty. */
   readonly banduras: readonly BanduraState[];
+  /** The library answered with no live banduras (W5); `banduras` is then the «Моя бандура» fallback for playing. */
+  readonly empty: boolean;
 }
 
-/** No library (jsdom, a browser without IndexedDB) or no banduras in it: «Моя бандура» with its table Hz. */
-const FALLBACK: State = { activeId: MY_BANDURA.id, banduras: [{ def: MY_BANDURA, current: null, history: [] }] };
+/** No library (jsdom, a browser without IndexedDB), or no banduras in it (`EMPTY`): «Моя бандура» with its table Hz. */
+const FALLBACK: State = { activeId: MY_BANDURA.id, banduras: [{ def: MY_BANDURA, current: null, history: [] }], empty: false };
+const EMPTY: State = { ...FALLBACK, empty: true };
 
 /**
  * The banduras (BV-30, BV-34): the one owner of all banduras, which one plays, their calibrations and histories
@@ -34,6 +37,11 @@ const FALLBACK: State = { activeId: MY_BANDURA.id, banduras: [{ def: MY_BANDURA,
  *   setActive(id)                        library `setActiveInstrument` → read.
  *   add(def?) → id                       `saveInstrument`; default = the «Моя бандура» preset, a new id, «Бандура N»
  *                                        (N = count + 1, a taken name skipped); BV-33's wizard passes its own def.
+ *   saveBandura(def, cal, sourceName)    BV-14 wizard: library `saveBandura` (def + calibration, one transaction, X5) → ONE read, so
+ *                                        at most one `player.setInstrument`. The new bandura is not made active (W7). False on an
+ *                                        error (also without a library).
+ *   empty                                signal: the library has no live banduras (W5: the wizard opens itself); the session
+ *                                        still plays «Моя бандура». False without a library.
  *   rename(id, name)                     `renameInstrument` → read.
  *   remove(id)                           `deleteInstrument` (with its calibrations) → read. A pending calibration of it
  *                                        in RecordingRecognizer disappears on its own: the recognizer shows `pending`
@@ -65,6 +73,8 @@ export class InstrumentSession {
   /** The active bandura's calibrations, newest first. */
   readonly history = computed<readonly CalibrationInfo[]>(() => this.active().history);
   readonly instrument = computed(() => createInstrument(this.def(), this.calibration()?.calibration), { equal: sameInstrument });
+  /** No live banduras in the library (W5). */
+  readonly empty = computed(() => this.state().empty);
   /** The first read is done (the player already has the active bandura). */
   readonly ready: Promise<void> = this.read();
 
@@ -92,6 +102,15 @@ export class InstrumentSession {
       return null;
     }
     return (await this.change(() => this.library!.saveInstrument(next), 'додати бандуру')) ? next.id : null;
+  }
+
+  /** Wizard save: the bandura and its calibration in one library transaction, then one read. False on an error. */
+  async saveBandura(def: InstrumentDef, calibration: RecordingCalibration, sourceName: string): Promise<boolean> {
+    if (!this.library) {
+      this.player.error.set('Бібліотека недоступна: бандуру не збережено');
+      return false;
+    }
+    return this.change(() => this.library!.saveBandura(def, calibration, sourceName), 'зберегти бандуру');
   }
 
   /** Renames a bandura (trimmed; empty → error). Never reloads the player. */
@@ -154,7 +173,7 @@ export class InstrumentSession {
     if (this.library) {
       try {
         const { activeId, items } = await this.library.banduras();
-        if (activeId && items.length) next = { activeId, banduras: items };
+        next = activeId && items.length ? { activeId, banduras: items, empty: false } : EMPTY;
       } catch (e) {
         if (n === this.reads) this.player.error.set(`Бібліотека: не вдалося прочитати бандуру: ${message(e)}`);
         return;
@@ -177,7 +196,7 @@ export class InstrumentSession {
     if (!own) return;
     const info: CalibrationInfo = { id: globalThis.crypto.randomUUID(), instrumentId: own.def.id, createdAt: Date.now(), sourceName };
     const stored: StoredCalibration = { ...info, calibration };
-    const item: BanduraState = { ...own, current: stored, history: [stored, ...own.history] };
+    const item: BanduraState = { ...own, current: stored, history: [{ ...stored, fits: true }, ...own.history] };
     this.apply({ ...s, banduras: s.banduras.map((b) => (b === own ? item : b)) });
   }
 

@@ -1,7 +1,7 @@
 import Dexie from 'dexie';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { MY_BANDURA, type InstrumentDef } from '../instrument';
-import { openLibrary, type Library } from './index';
+import { calibrationFits, openLibrary, type Library } from './index';
 import { DEFAULT_DB_NAME } from './store/database';
 
 const MIN = 60 * 1000;
@@ -43,7 +43,7 @@ describe('Library banduras (Dexie on fake-indexeddb)', () => {
     instrumentId,
     sampleRate: 48000,
     grid: { hzStart: 58.59, hzStep: 11.72 },
-    strings: [{ stringId: 's1', order: 1, presetHz: 59.5, hz, cents: 0, onset: 1, template: [0.6, 0.8] }],
+    strings: [{ stringId: 's1', order: 1, presetHz: (instrumentId === 'my-bandura' ? MY_BANDURA : other()).strings[0].referenceHz, hz, cents: 0, onset: 1, template: [0.6, 0.8] }],
   });
 
   it('a new library has «Моя бандура», active, uncalibrated', async () => {
@@ -199,7 +199,7 @@ describe('Library banduras (Dexie on fake-indexeddb)', () => {
       expect(items.map((i) => i.def.id)).toEqual(['my-bandura', 'b2']);
       expect(items[0].def).toEqual(MY_BANDURA);
       expect(items[0].history.map((h) => h.id)).toEqual([b.id, a.id]);
-      expect(items[0].current).toEqual(items[0].history[0]);
+      expect(items[0].current).toEqual({ ...items[0].history[0], fits: undefined });
       expect(items[0].current!.calibration.strings[0].hz).toBe(59.3);
       expect(items[1].history.map((h) => h.sourceName)).toEqual(['інша.wav']);
       expect(items[0].def).not.toHaveProperty('createdAt');
@@ -366,6 +366,87 @@ describe('Library banduras (Dexie on fake-indexeddb)', () => {
       const c = await lib.saveCalibration(cal('my-bandura', 59.5), 'c.wav');
       expect(await row('instruments', 'my-bandura')).toMatchObject({ activeCalibrationId: null });
       expect((await lib.banduras()).items[0].current!.id).toBe(c.id);
+    });
+  });
+
+  describe('BV-14: saveBandura and calibration fit (X5, W12)', () => {
+    /** A calibration of `def`: presetHz = its referenceHz, measured Hz × `ratio`. */
+    const full = (def: InstrumentDef, ratio = 1.01) => ({
+      version: 1 as const,
+      instrumentId: def.id,
+      sampleRate: 48000,
+      grid: { hzStart: 0, hzStep: 1 },
+      strings: def.strings.map((s) => ({ stringId: `s${s.order}`, order: s.order, presetHz: s.referenceHz, hz: s.referenceHz * ratio, cents: 0, onset: s.order, template: [1, 0] })),
+    });
+    const shifted = (def: InstrumentDef, cents: number): InstrumentDef => ({ ...def, strings: def.strings.map((s) => ({ ...s, referenceHz: s.referenceHz * 2 ** (cents / 1200) })) });
+
+    it('a new bandura: rev 1, its calibration is the current one, one transaction', async () => {
+      clock += MIN;
+      const saved = await lib.saveBandura(other(), full(other()), 'Майстер');
+      expect(saved.instrument).toEqual({ ...other(), createdAt: T0 + MIN, updatedAt: T0 + MIN });
+      expect(saved.calibration).toMatchObject({ instrumentId: 'b2', sourceName: 'Майстер', createdAt: T0 + MIN });
+      expect(await row('instruments', 'b2')).toMatchObject({ rev: 1, deletedAt: null, activeCalibrationId: null });
+      const b2 = (await lib.banduras()).items.find((i) => i.def.id === 'b2')!;
+      expect(b2.current?.id).toBe(saved.calibration.id);
+      expect(b2.history.map((h) => h.fits)).toEqual([true]);
+      expect((await lib.instruments()).map((i) => i.id)).toEqual(['my-bandura', 'b2']);
+    });
+
+    it('a known bandura: row replaced, rev+1 once, createdAt kept, the pin cleared, the new calibration plays', async () => {
+      const old = await lib.saveCalibration(full(MY_BANDURA, 1.01), 'old.wav');
+      clock += MIN;
+      await lib.saveCalibration(full(MY_BANDURA, 1.02), 'newer.wav');
+      await lib.setActiveCalibration('my-bandura', old.id);
+      expect(await row('instruments', 'my-bandura')).toMatchObject({ rev: 2, activeCalibrationId: old.id });
+      clock += MIN;
+      const next = { ...MY_BANDURA, name: 'Нова', transposition: -2 };
+      const saved = await lib.saveBandura(next, full(next), 'Майстер');
+      expect(await row('instruments', 'my-bandura')).toMatchObject({ name: 'Нова', transposition: -2, rev: 3, activeCalibrationId: null, createdAt: T0, updatedAt: T0 + 2 * MIN });
+      expect((await lib.activeInstrument())?.calibration?.id).toBe(saved.calibration.id);
+      expect((await lib.calibrations('my-bandura')).map((c) => c.sourceName)).toEqual(['Майстер', 'newer.wav', 'old.wav']);
+    });
+
+    it('calibration of another bandura: error, nothing is written', async () => {
+      await expect(lib.saveBandura(other(), full(MY_BANDURA), 'x')).rejects.toThrow('калібрування іншої бандури');
+      expect(await raw.table('instruments').count()).toBe(1);
+      expect(await raw.table('calibrations').count()).toBe(0);
+    });
+
+    it('an invalid def: error, nothing is written; a deleted id: error', async () => {
+      const bad = { ...other(), strings: other().strings.slice(1) };
+      await expect(lib.saveBandura(bad, full(other()), 'x')).rejects.toThrow('має бути 21 струна');
+      await lib.saveInstrument(other());
+      await patch('instruments', 'b2', { deletedAt: T0 });
+      await expect(lib.saveBandura(other(), full(other()), 'x')).rejects.toThrow('бандуру видалено: b2');
+      expect(await raw.table('calibrations').count()).toBe(0);
+      expect(await row('instruments', 'b2')).toMatchObject({ rev: 1, deletedAt: T0 });
+    });
+
+    it('calibrationFits: ±50 cents of the current referenceHz, boundary included; a missing string does not fit', () => {
+      const c = full(MY_BANDURA);
+      expect(calibrationFits(MY_BANDURA, c)).toBe(true);
+      expect(calibrationFits(shifted(MY_BANDURA, 49.9), c)).toBe(true);
+      expect(calibrationFits(shifted(MY_BANDURA, -49.9), c)).toBe(true);
+      expect(calibrationFits(shifted(MY_BANDURA, 50.1), c)).toBe(false);
+      expect(calibrationFits(shifted(MY_BANDURA, -50.1), c)).toBe(false);
+      const oneOff = { ...MY_BANDURA, strings: MY_BANDURA.strings.map((s) => (s.order === 21 ? { ...s, referenceHz: s.referenceHz * 2 ** (60 / 1200) } : s)) };
+      expect(calibrationFits(oneOff, c)).toBe(false);
+      expect(calibrationFits({ ...MY_BANDURA, strings: MY_BANDURA.strings.slice(1) }, c)).toBe(false);
+    });
+
+    it('history carries fits; setActiveCalibration rejects a non-fitting one, a fitting one is pinned', async () => {
+      const old = await lib.saveCalibration(full(MY_BANDURA, 1.01), 'old.wav');
+      clock += MIN;
+      const moved = shifted(MY_BANDURA, 100);
+      await lib.saveBandura(moved, full(moved), 'Майстер');
+      clock += MIN;
+      const near = await lib.saveCalibration({ ...full(moved), strings: full(moved).strings.map((s) => ({ ...s, presetHz: s.presetHz * 2 ** (30 / 1200) })) }, 'near.wav');
+      const state = (await lib.banduras()).items[0];
+      expect(state.history.map((h) => [h.sourceName, h.fits])).toEqual([['near.wav', true], ['Майстер', true], ['old.wav', false]]);
+      await expect(lib.setActiveCalibration('my-bandura', old.id)).rejects.toThrow('калібрування іншого строю');
+      expect(await row('instruments', 'my-bandura')).toMatchObject({ activeCalibrationId: null });
+      await lib.setActiveCalibration('my-bandura', near.id);
+      expect(await row('instruments', 'my-bandura')).toMatchObject({ activeCalibrationId: near.id });
     });
   });
 });

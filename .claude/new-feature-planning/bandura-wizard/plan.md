@@ -63,8 +63,8 @@ Done when: launched from «Інструменти» → «Додати банд�
 
 - [ ] Wireframe ([wireframe.html](wireframe.html)) drafted → your approval of it and its 17 UX choices ← next
 - [x] ✅ Chunk 1 — 21/21 strings < 1 cent (prior ±5 semitones too), chords parity 99.2 %, k = 6; wide search gained an inter-harmonic term (fifth-below error on s20) — core recognition + notes: X3 extract, `measureString`, `calibrationFromStrings`, `checkNotes`, `referenceHz`, `layoutPrior`. Specs: existing ones unmodified; cuts of `strings-1-21.wav` on hop multiples → Hz < 1 cent, templates cosine ≥ 0.999; transcription parity on `chords.wav` (≥ 98 % same onsets ±1.5 ms) with the wizard calibration vs `calibrateStrings`'; silent take, two plucks, pluck at 2.8 s; prior shifted ±5 semitones passes; 50 Hz hum on string 1; suggestions = MY_BANDURA notes; `referenceHz` = ET + −31.1 (code-writer, Opus)
-- [ ] Chunk 2 ← next — library: `saveBandura`, `calibrationFits`, `setActiveCalibration` guard; `InstrumentSession.saveBandura`, `empty`; specs incl. rollback (code-writer, Sonnet)
-- [ ] Chunk 3 — DSP job `measure-string` + `BanduraWizard` service + specs (mic release, device lock, re-record one row, T change, save disabled until valid, recalibration keeps `referenceHz`) (angular-specialist, Opus)
+- [x] ✅ Chunk 2 — library `saveBandura` (one tx, returns {instrument, calibration}), `calibrationFits` (±50 cents), history `fits`, `setActiveCalibration` guard (pickCalibration unchanged); `InstrumentSession.saveBandura` + `empty`; «інший стрій» tag in the history; 591/591 specs, build 636.88 kB, electron tsc green (code-writer, Sonnet)
+- [ ] Chunk 3 ← next — DSP job `measure-string` + `BanduraWizard` service + specs (mic release, device lock, re-record one row, T change, save disabled until valid, recalibration keeps `referenceHz`) (angular-specialist, Opus)
 - [ ] Chunk 4 — dialog per the approved wireframe + launch points + W5 trigger + specs (angular-specialist, Opus)
 - [ ] Chunk 5 — W4/W9 migration: old calibration dialog and recognizer calibrate/pending/panel removed, recorder button → wizard, `NO_CALIBRATION_TEXT`, `add()` without def removed, specs (angular-specialist, Sonnet)
 - [ ] Chunk 6 — docs: module headers, stories.md, N2 note in banduras plan; review: all specs, build, electron tsc (doc-writer, Sonnet)
@@ -81,3 +81,4 @@ Done when: launched from «Інструменти» → «Додати банд�
 | 2026-12-18 | Q1–Q8 → W9–W16 (recommended); objections → X1–X9; final plan v2, 6 chunks; wireframe + chunk 1 started |
 | 2026-12-18 | Wireframe drafted: [wireframe.html](wireframe.html) |
 | 2026-12-18 | Chunk 1 done: `pitchAt`/`templateAt` (X3), `measureString` (k = 6, two-plucks = flux ≥ ½ and level within 6 dB), `calibrationFromStrings`, `checkNotes` (returns `{orders, message}`), `referenceHz`, `layoutPrior`; ±600 search adds an inter-harmonic penalty (±150 path unchanged). 580/580 specs, build, electron tsc green |
+| 2026-12-18 | Chunk 2 done: `saveBandura` / `calibrationFits` / `fits` in history / `setActiveCalibration` guard, `InstrumentSession.saveBandura` + `empty`, tag «інший стрій» (W12). +11 specs: 591/591, build, electron tsc green |
