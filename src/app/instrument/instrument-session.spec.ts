@@ -105,6 +105,53 @@ describe('InstrumentSession on a library', () => {
     expect(instruments.def().id).toBe('my-bandura');
   });
 
+  describe('BV-14: saveBandura and empty', () => {
+    it('saveBandura: a new bandura with its calibration, one read, one player update, not made active (W7)', async () => {
+      const { instruments, player } = await start();
+      player.load('Демо', demo());
+      const read = vi.spyOn(library, 'banduras');
+      const setInstrument = vi.spyOn(player, 'setInstrument');
+      const def = otherBandura();
+      expect(await instruments.saveBandura(def, fakeCalibration(def, 1.01), 'Майстер')).toBe(true);
+      expect(read).toHaveBeenCalledTimes(1);
+      expect(setInstrument).not.toHaveBeenCalled(); // «Моя бандура» still plays, unchanged
+      expect(instruments.activeId()).toBe('my-bandura');
+      expect(instruments.bandura('druha').current?.sourceName).toBe('Майстер');
+      expect(instruments.bandura('druha').history.map((h) => h.fits)).toEqual([true]);
+    });
+
+    it('saveBandura on the active bandura: its new calibration plays after ONE setInstrument', async () => {
+      const { instruments, player } = await start();
+      player.load('Демо', demo());
+      const setInstrument = vi.spyOn(player, 'setInstrument');
+      const def = { ...MY_BANDURA, name: 'Нова' };
+      expect(await instruments.saveBandura(def, fakeCalibration(def, 1.02), 'Майстер')).toBe(true);
+      expect(setInstrument).toHaveBeenCalledTimes(1);
+      expect(instruments.def().name).toBe('Нова');
+      expect(instruments.instrument().strings[0].hz).toBeCloseTo(MY_BANDURA.strings[0].referenceHz * 1.02, 6);
+    });
+
+    it('saveBandura: an error (foreign calibration) goes to the player line, nothing changes, no re-read', async () => {
+      const { instruments, player } = await start();
+      const read = vi.spyOn(library, 'banduras');
+      const def = otherBandura();
+      expect(await instruments.saveBandura(def, fakeCalibration(MY_BANDURA), 'x')).toBe(false);
+      expect(player.error()).toContain('Бібліотека: не вдалося зберегти бандуру');
+      expect(read).not.toHaveBeenCalled();
+      expect(instruments.banduras().map((b) => b.def.id)).toEqual(['my-bandura']);
+    });
+
+    it('empty: false with banduras; true when the library has none, the session still plays «Моя бандура»', async () => {
+      const { instruments } = await start();
+      expect(instruments.empty()).toBe(false);
+      vi.spyOn(library, 'banduras').mockResolvedValue({ activeId: null, items: [] });
+      await instruments.setActive('my-bandura');
+      expect(instruments.empty()).toBe(true);
+      expect(instruments.def().id).toBe('my-bandura');
+      expect(instruments.banduras()).toHaveLength(1);
+    });
+  });
+
   describe('BV-34: banduras, add, rename, remove, pin', () => {
     const calibrated = async (def = MY_BANDURA) => {
       const old = await library.saveCalibration(fakeCalibration(def, 1.02), 'old.wav');
@@ -276,6 +323,9 @@ describe('InstrumentSession without a library', () => {
     expect(await instruments.rename('my-bandura', ' ')).toBe(false);
     expect(instruments.def().name).toBe('Моя');
 
+    expect(instruments.empty()).toBe(false);
+    expect(await instruments.saveBandura(otherBandura(), fakeCalibration(otherBandura()), 'x')).toBe(false);
+    expect(player.error()).toBe('Бібліотека недоступна: бандуру не збережено');
     expect(await instruments.add()).toBeNull();
     expect(player.error()).toBe('Бібліотека недоступна: бандуру не додано');
     expect(await instruments.remove('my-bandura')).toBe(false);

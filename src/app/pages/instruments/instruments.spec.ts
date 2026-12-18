@@ -215,6 +215,20 @@ describe('InstrumentsPage', () => {
     expect(el.querySelector('app-calibration-history tr.detail')).toBeNull();
   });
 
+  it('history: a calibration of other notes is tagged «інший стрій» and has no «Зробити поточним» (W12)', async () => {
+    await library.saveCalibration(fakeCalibration(MY_BANDURA, 1.01), 'old.wav');
+    await nextMillisecond();
+    const moved = { ...MY_BANDURA, strings: MY_BANDURA.strings.map((s) => ({ ...s, referenceHz: s.referenceHz * 2 ** (100 / 1200) })) };
+    await library.saveBandura(moved, fakeCalibration(moved, 1.01), 'Майстер');
+    await start({ other: false });
+    const rows = () => [...el.querySelectorAll<HTMLElement>('app-calibration-history tbody tr:not(.detail)')];
+    expect(rows().map((r) => r.children[1].textContent)).toEqual(['Майстер', 'old.wav']);
+    expect(rows()[0].querySelector('.tag')?.textContent).toBe('поточне');
+    expect(rows()[1].querySelector('.tag')?.textContent).toBe('інший стрій');
+    expect(rows()[1].querySelector('.tag')?.classList.contains('solid')).toBe(false);
+    expect([...rows()[1].querySelectorAll('button')].map((b) => b.textContent?.trim())).toEqual(['Ноти й Гц ▾']);
+  });
+
   it('history without calibrations: a short line', async () => {
     await start({ other: false });
     expect(el.querySelector('app-calibration-history')?.textContent?.trim()).toBe('Ще не відкалібровано.');

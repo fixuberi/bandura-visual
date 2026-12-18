@@ -1,4 +1,5 @@
 import type { InstrumentDef } from '../../instrument';
+import type { RecordingCalibration } from '../../recognition/recording';
 import type { CalibrationRow, InstrumentInfo, InstrumentRow } from '../model/records';
 
 /** The stored def fields only (a caller's object may carry more, e.g. an `Instrument` or an `InstrumentInfo`). */
@@ -37,4 +38,20 @@ export function activeCalibrations(rows: readonly CalibrationRow[]): Calibration
 export function pickCalibration(instrument: InstrumentRow, rows: readonly CalibrationRow[]): CalibrationRow | undefined {
   const live = activeCalibrations(rows.filter((r) => r.instrumentId === instrument.id));
   return live.find((r) => r.id === instrument.activeCalibrationId) ?? live[0];
+}
+
+/** W12: a calibration fits a bandura while every string's `presetHz` is within this many cents of its current `referenceHz`. */
+export const FIT_CENTS = 50;
+
+/**
+ * Does `calibration` still describe `def`? Every stored string (matched by `order`) needs `presetHz` within ±50 cents of
+ * the def's current `referenceHz` for that string; a string the def does not have does not fit. Pure, no schema change:
+ * a calibration's `presetHz` is the `referenceHz` of the time it was made.
+ */
+export function calibrationFits(def: InstrumentDef, calibration: RecordingCalibration): boolean {
+  const reference = new Map(def.strings.map((s) => [s.order, s.referenceHz]));
+  return calibration.strings.every((s) => {
+    const hz = reference.get(s.order);
+    return hz !== undefined && Math.abs(1200 * Math.log2(s.presetHz / hz)) <= FIT_CENTS;
+  });
 }

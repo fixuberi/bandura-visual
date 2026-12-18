@@ -25,6 +25,9 @@
  * notes/ answers «which written note is this pitch?»: `noteName` (Ukrainian pitch class, `spell()` spelling),
  *   `equalTemperedHz` (A4 = 440, sounding = written + transposition) and `suggestNote(s)`: nearest written note per
  *   measured Hz, after taking off the whole take's detune (circular median). Plain Hz in, no Instrument (calibration, wizard).
+ *   For the bandura wizard: `referenceHz` (ET + transposition + offset, W3), `layoutPrior` (where to search a string
+ *   before its note is set, X1) in notes/reference.ts; `checkNotes` (notes/check.ts): a row of 21 notes is set, in range,
+ *   unique and rising — stricter than `checkInstrument`, which also runs on every stored row.
  *
  * Written note and real pitch differ on purpose: «Моя бандура» sounds ~a minor third below the names (PRD §3).
  */
@@ -38,6 +41,8 @@ export { checkInstrument } from './check';
 export { MY_BANDURA } from './presets/my-bandura';
 export { noteName } from './notes/names';
 export { equalTemperedHz, suggestNote, suggestNotes, type SuggestedNote, type SuggestedString, type Suggestions } from './notes/suggest';
+export { layoutPrior, referenceHz } from './notes/reference';
+export { checkNotes, NOTE_MAX, NOTE_MIN, type NoteProblem } from './notes/check';
 
 export interface Instrument {
   readonly id: string;

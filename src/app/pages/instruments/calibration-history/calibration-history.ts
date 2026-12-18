@@ -7,7 +7,8 @@ import { hzLabel } from '../wording';
 /**
  * «Історія калібрувань» of one bandura (I9), newest first: date, source file, strings count, tag «поточне» on the current
  * one, else «Зробити поточним» (pins it, I10 → InstrumentSession.setCurrentCalibration); «Ноти й Гц ▾» opens a row
- * with `№ name Hz` per measured string.
+ * with `№ name Hz` per measured string. A calibration that no longer fits the bandura's notes (W12, `fits` = false) gets the
+ * tag «інший стрій» instead of the button.
  */
 @Component({
   selector: 'app-calibration-history',
@@ -30,6 +31,7 @@ export class CalibrationHistory {
     return history.map((c) => ({
       info: c,
       current: c.id === current?.id,
+      fits: c.fits,
       strings: c.calibration.strings.map((s) => ({ order: s.order, name: names.get(s.order) ?? '', hz: s.hz })),
     }));
   });

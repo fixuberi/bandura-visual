@@ -65,9 +65,9 @@ describe('instruments wording', () => {
   it('meta line and the calibrate label, with and without a calibration', () => {
     const createdAt = new Date(2026, 11, 14, 21, 10).getTime();
     const current: StoredCalibration = { id: 'c', instrumentId: MY_BANDURA.id, createdAt, sourceName: 'a.wav', calibration: fakeCalibration(MY_BANDURA) };
-    expect(metaLine({ def: MY_BANDURA, current, history: [current] })).toBe('21 струна · стрій −3 півтони · калібрування 14.12.2026');
+    expect(metaLine({ def: MY_BANDURA, current, history: [{ ...current, fits: true }] })).toBe('21 струна · стрій −3 півтони · калібрування 14.12.2026');
     expect(metaLine({ def: { ...MY_BANDURA, transposition: 0 }, current: null, history: [] })).toBe('21 струна · стрій 0 півтонів · не відкалібрована');
-    expect(calibrateLabel({ def: MY_BANDURA, current, history: [current] })).toBe('Перекалібрувати');
+    expect(calibrateLabel({ def: MY_BANDURA, current, history: [{ ...current, fits: true }] })).toBe('Перекалібрувати');
     expect(calibrateLabel({ def: MY_BANDURA, current: null, history: [] })).toBe('Калібрувати');
   });
 });

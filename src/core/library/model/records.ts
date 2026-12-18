@@ -103,6 +103,17 @@ export interface StoredCalibration extends CalibrationInfo {
   readonly calibration: RecordingCalibration;
 }
 
+/** A calibration in a bandura's history; `fits` = it still describes the bandura's current `referenceHz` (W12, `calibrationFits`). */
+export interface HistoryCalibration extends StoredCalibration {
+  readonly fits: boolean;
+}
+
+/** What `saveBandura` wrote. */
+export interface SavedBandura {
+  readonly instrument: InstrumentInfo;
+  readonly calibration: CalibrationInfo;
+}
+
 /** A bandura in the library: its stored def and when it was made / last changed. */
 export interface InstrumentInfo extends InstrumentDef {
   readonly createdAt: number;
@@ -119,7 +130,7 @@ export interface ActiveInstrument {
 export interface BanduraState {
   readonly def: InstrumentDef;
   readonly current: StoredCalibration | null;
-  readonly history: readonly StoredCalibration[];
+  readonly history: readonly HistoryCalibration[];
 }
 
 /** All live banduras (oldest first) and the one that plays (null = no banduras). */

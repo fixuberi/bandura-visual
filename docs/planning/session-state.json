@@ -1,38 +1,56 @@
 {
   "schemaVersion": "1.0.0",
   "session": {
-    "id": "session-2026-12-17-1038",
-    "startedAt": "2026-12-17T10:38:49+02:00",
-    "lastActivity": "2026-12-17T14:29:10+02:00",
+    "id": "session-2026-12-18-1131",
+    "startedAt": "2026-12-18T11:31:52+02:00",
+    "lastActivity": "2026-12-18T19:53:29+02:00",
     "status": "ended",
     "focus": "general",
-    "endedAt": "2026-12-17T14:29:10+02:00"
+    "endedAt": "2026-12-18T19:53:29+02:00"
   },
   "work": {
     "currentTask": {
-      "title": "BV-27 scan follow scroll: push, PR to main, Linear Done",
-      "issueId": "BV-27",
-      "branch": "fix/bv-27-scan-scroll",
-      "next": {
-        "issueId": "BV-13",
-        "storyRef": "BV-32",
-        "alternative": "BV-14 wizard (story BV-33)"
-      }
+      "title": "Bandura setup wizard: wireframe approval (17 UX choices), then chunk 3",
+      "issueId": "BV-14",
+      "storyRef": "BV-33",
+      "plan": ".claude/new-feature-planning/bandura-wizard/plan.md"
     },
     "inProgress": [
       {
-        "title": "Scan follow scroll jumps (bug): UI check passed, not pushed",
+        "title": "Bandura setup wizard (chunks 1–2 of 6 done)",
+        "issueId": "BV-14",
+        "storyRef": "BV-33",
+        "plan": ".claude/new-feature-planning/bandura-wizard/plan.md",
+        "branch": "feat/bv-14-bandura-wizard",
+        "commits": [
+          "32ed9f0",
+          "7a25ac3"
+        ]
+      }
+    ],
+    "completed": [
+      {
+        "title": "Calibration: suggested note per string (UI check passed)",
+        "issueId": "BV-13",
+        "storyRef": "BV-32",
+        "plan": ".claude/new-feature-planning/calibration-suggested-note/plan.md",
+        "pr": 13,
+        "commits": [
+          "c3f8114",
+          "fb04405"
+        ]
+      },
+      {
+        "title": "Scan follow scroll jumps (bug)",
         "issueId": "BV-27",
-        "branch": "fix/bv-27-scan-scroll",
         "plan": ".claude/new-feature-planning/scan-follow-scroll/plan.md",
+        "pr": 11,
         "commits": [
           "df1a85b",
           "5bec81c",
           "eddbad5"
         ]
-      }
-    ],
-    "completed": [
+      },
       {
         "title": "The «Відкрити» dialog",
         "issueId": "BV-6",
@@ -156,10 +174,10 @@
     ]
   },
   "git": {
-    "branch": "fix/bv-27-scan-scroll",
+    "branch": "feat/bv-14-bandura-wizard",
     "uncommittedAtStart": 0,
-    "commitsThisSession": 15,
-    "lastCommit": "eddbad5"
+    "commitsThisSession": 4,
+    "lastCommit": "7a25ac3"
   },
   "blockers": [],
   "decisions": [
@@ -232,6 +250,26 @@
       "description": "F1–F4 scan follow: anchor = newest sounding notes; per-axis scroll (⅓ height, ¼ width); smooth; 3 s pause after manual scroll",
       "rationale": "user answers; scan-follow-scroll/plan.md",
       "relatedTask": "BV-27"
+    },
+    {
+      "description": "S1–S9 suggested note: circular-median offset, app spelling (B♭ E♭ / F♯ C♯ G♯), bass octave capitalised, column «Пропонована нота» with ≠ / ?, display only; blind pitch → BV-14",
+      "rationale": "calibration-suggested-note/plan.md, 9 critic objections",
+      "relatedTask": "BV-13"
+    },
+    {
+      "description": "Every task: implementation plan → critic subagent → final plan → code",
+      "rationale": "user rule 2026-12-18",
+      "relatedTask": "BV-13"
+    },
+    {
+      "description": "W1–W16 wizard: wireframe first; per-string takes; referenceHz = ET + take offset (replaces N2); recalibration only via wizard, keeps referenceHz; «інший стрій» = presetHz > ±50 cents off; auto-detect ±5 semitones; takes in memory only",
+      "rationale": "user answers; bandura-wizard/plan.md",
+      "relatedTask": "BV-14"
+    },
+    {
+      "description": "X1–X12 wizard: saveBandura one tx; mic lifecycle in the dialog; add() without def removed in chunk 5; fifth-below penalty in ±600 search; two-plucks rule; X12 mixed sample rates proposed for chunk 3",
+      "rationale": "20 critic objections",
+      "relatedTask": "BV-14"
     }
   ],
   "notes": [
@@ -240,11 +278,12 @@
     "Kept preset-era names: MAX_CENTS_FROM_PRESET, stored presetHz, UI «від пресета».",
     "CI review workflows fail: no ANTHROPIC_API_KEY secret.",
     "Linear BV issues are unassigned; list by team, not «assigned to me».",
-    "Bundle on main 632.02 kB initial after BV-6; warning budget 700 kB.",
     "instrument-session.spec same-millisecond createdAt flake fixed on main by PR #9 (nextMillisecond).",
     "Merged branches to delete: see CURRENT-STATE.md Technical Debt.",
     "ui/menu trigger/primary/align inputs only used by its spec since BV-6.",
-    "Linear IDs now BV-1…27 (BV-27 = scan follow bug)."
+    "Linear IDs now BV-1…27 (BV-27 = scan follow bug).",
+    "BV-14 wireframe (.claude/new-feature-planning/bandura-wizard/wireframe.html) and its 17 UX choices await user approval; they gate chunks 3–5.",
+    "Bundle 636.88 kB on feat/bv-14-bandura-wizard; 591 specs."
   ],
   "mcpConnections": {
     "taskManagement": true,
