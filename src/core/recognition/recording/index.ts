@@ -7,7 +7,8 @@
  *     calibration/find-plucks.ts    the 21 strongest spectral-flux peaks ≥ 1.5 s apart = the plucks, in time order
  *     calibration/measure-pitch.ts  Hz of each: FFT 2^20 of 0.2–1.5 s after the pluck, harmonic search ±150 cents
  *     calibration/calibrate.ts      checks (rising, ±100 cents of referenceHz) + spectrum template per string
- *     → CalibrationResult { strings (table for the user), problems, calibration | null }
+ *     → CalibrationResult { strings (table for the user, each with `suggested`: the nearest written note of the take,
+       display only), problems, calibration | null }
  *       calibration/model.ts        RecordingCalibration: versioned JSON, templates on a Hz grid (any sample rate)
  *
  *   transcribeRecording(pcm, sampleRate, calibration, {instrument, title, onProgress})
@@ -38,6 +39,7 @@ import { detectOnsets, type OnsetParams } from './transcribe/onsets';
 import { onsetsToScore } from './transcribe/to-score';
 
 export { calibrateStrings, MAX_CENTS_FROM_PRESET, type CalibrationResult, type MeasuredString } from './calibration/calibrate';
+export type { SuggestedString } from '../../instrument';
 export { CALIBRATION_VERSION, checkCalibration, type CalibratedString, type RecordingCalibration } from './calibration/model';
 export { MAX_NOTE_SECONDS, RECORDING_TEMPO } from './transcribe/to-score';
 export { ONSET_PARAMS, type OnsetParams } from './transcribe/onsets';
