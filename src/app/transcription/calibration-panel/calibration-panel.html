@@ -40,13 +40,15 @@
     }
     <table class="strings">
       <thead>
-        <tr><th>№</th><th>Струна</th><th>Пресет, Гц</th><th>Виміряно, Гц</th><th>Цент</th></tr>
+        <tr><th>№</th><th>Струна</th><th>Пропонована нота</th><th>Пресет, Гц</th><th>Виміряно, Гц</th><th>Цент</th></tr>
       </thead>
       <tbody>
         @for (s of p.result.strings; track s.stringId) {
+          @let sg = suggestion(s);
           <tr [class.bad]="!s.ok">
             <td>{{ s.order }}</td>
             <td>{{ s.name }}</td>
+            <td [attr.title]="sg.title">{{ sg.text }}</td>
             <td>{{ hz(s.presetHz) }}</td>
             <td>{{ hz(s.hz) }}</td>
             <td>{{ cents(s) }}</td>

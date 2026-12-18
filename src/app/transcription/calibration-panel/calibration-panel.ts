@@ -2,7 +2,17 @@ import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, injec
 import type { MeasuredString } from '../../../core/recognition/recording';
 import { InstrumentSession } from '../../instrument/instrument-session';
 import { formatDate } from '../../library/wording';
+import { midiLabel } from '../../pages/instruments/wording';
 import { RecordingRecognizer } from '../recording-recognizer';
+
+/** The «Пропонована нота» cell (S6): «—» without a suggestion; the name alone when it is the stored note; else name + octave + « ≠»; a clash adds «?» and a tooltip. Compared by writtenMidi (names have no octave). */
+export function suggestionCell(s: MeasuredString): { text: string; title: string | null } {
+  const g = s.suggested;
+  if (!g) return { text: '—', title: null };
+  let text = g.writtenMidi === s.writtenMidi ? g.name : `${midiLabel(g.writtenMidi)} ≠`;
+  if (g.clash) text += ' ?';
+  return { text, title: g.clash ? 'Сусідня струна ближча до цієї ноти' : null };
+}
 
 /**
  * The «Калібрування струн — «name»» modal <dialog> (F15), hosted on the «Інструменти» page; it has no button of its own
@@ -67,6 +77,8 @@ export class CalibrationPanel {
   protected hz(v: number | null): string {
     return v === null ? '—' : v.toFixed(1).replace('.', ',');
   }
+
+  protected readonly suggestion = suggestionCell;
 
   protected cents(s: MeasuredString): string {
     if (s.cents === null) return '—';

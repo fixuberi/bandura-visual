@@ -1,6 +1,6 @@
 # BV-13 (story BV-32) — Calibration: suggested note per string
 
-Status: **final plan v2, in progress** · 2026-12-18 · branch `feat/bv-13-suggested-note` (from `main`) · Linear BV-13 · objections: [critic-objections.md](critic-objections.md)
+Status: **done** · 2026-12-18 · branch `feat/bv-13-suggested-note` (from `main`) · Linear BV-13 · objections: [critic-objections.md](critic-objections.md)
 
 ## Goal
 
@@ -48,9 +48,10 @@ On the real take (`spikes/recording-transcribe/out/calibration.json`, «Моя �
 ## Steps
 
 - [x] ✅ Chunk 1 — core: `notes/names.ts`, `notes/suggest.ts` (+ `equalTemperedHz` moved), `suggested` + `writtenMidi` in `MeasuredString`, headers. 11 new specs in `notes/notes.spec.ts` + 1 in `recording.spec.ts`; 561/561 green, electron tsc clean, renderer build OK (initial 634.97 kB); real-take offset −31.1 cents
-- [ ] Chunk 2 ← next — UI (angular-specialist, Sonnet): column per S6 + spec; stories.md, Linear
-- [ ] Review: all specs, build, electron tsc
-- [ ] You: UI check — calibrate with `strings-1-21.wav`: every row's suggestion = its string, no «≠»
+- [x] ✅ Chunk 2 — UI: «Пропонована нота» column after «Струна» (`suggestionCell` in the panel) + spec; stories.md BV-32 updated
+- [x] ✅ Review: 562/562 specs, build 634.97 kB, electron tsc clean
+- [x] ✅ You: UI check — calibrate with `strings-1-21.wav`: every row's suggestion = its string, no «≠»
+- [x] ✅ PR to main, Linear BV-13 Done
 
 ## Log
 
@@ -60,3 +61,6 @@ On the real take (`spikes/recording-transcribe/out/calibration.json`, «Моя �
 | 2026-12-18 | Critic: 9 objections (1 blocker, 3 major, 5 minor), blocker re-checked with node. Plan v2: circular median, blind mode out, spelling + label to confirm (S4–S6), chunks 3 → 2 |
 | 2026-12-18 | S4–S6 approved (recommended); chunk 1 started |
 | 2026-12-18 | Chunk 1 done (core): 561 specs green, build OK, offset −31.1 on the real take |
+| 2026-12-18 | Chunk 2 done (UI): column per S6 in the calibration panel, 1 new spec |
+| 2026-12-18 | Chunk 2 done; review green (562 specs, 634.97 kB, electron tsc clean); waiting for UI check |
+| 2026-12-18 | UI check passed; PR |
