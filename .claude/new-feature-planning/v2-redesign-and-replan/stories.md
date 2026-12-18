@@ -145,11 +145,11 @@ Other refactoring stories are added by the refactoring-sessions workflow.
   - [ ] You: UI check
 
 ### BV-32 (Linear BV-13) Calibration: suggested note per string
-- **Status:** ⬜ · **Priority:** High · **Estimate:** 2 · **Assignee:** agent:sonnet · **Depends on:** BV-30
+- **Status:** 🔄 (waiting for UI check) · **Priority:** High · **Estimate:** 2 · **Assignee:** agent:sonnet · **Depends on:** BV-30 · **Plan:** [calibration-suggested-note/plan.md](../calibration-suggested-note/plan.md)
 - **What:** a string's note is suggested from the measured pitch; 21 strings as now (D39).
 - **Done when:**
-  - [ ] For each pluck — the nearest note (in the bandura's tuning — with the instrument's transposition, D37)
-  - [ ] Tests on `strings-1-21.wav` give the same Hz as now
+  - [x] For each pluck — the nearest note (in the bandura's tuning — with the instrument's transposition, D37)
+  - [x] Tests on `strings-1-21.wav` give the same Hz as now
 
 ### BV-33 (Linear BV-14) Bandura setup wizard
 - **Status:** ⬜ · **Priority:** High · **Estimate:** 5 · **Assignee:** agent:opus · **Depends on:** BV-11, BV-30, BV-32

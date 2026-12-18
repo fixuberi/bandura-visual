@@ -1,4 +1,4 @@
-import type { Instrument } from '../../../instrument';
+import { suggestNotes, type Instrument, type SuggestedString } from '../../../instrument';
 import { band, forEachBandFrame, N_FFT } from '../signal/band-spectrum';
 import { findPlucks } from './find-plucks';
 import { measurePitch } from './measure-pitch';
@@ -15,6 +15,8 @@ export interface MeasuredString {
   readonly stringId: string;
   readonly order: number;
   readonly name: string;
+  /** The stored string's written MIDI note (to compare with `suggested`). */
+  readonly writtenMidi: number;
   /** The string's referenceHz (what it should sound at). */
   readonly presetHz: number;
   /** null: no pluck found for this string. */
@@ -23,6 +25,8 @@ export interface MeasuredString {
   readonly onset: number | null;
   /** Within ±100 cents of presetHz and higher than the previous string. */
   readonly ok: boolean;
+  /** Display only, never stored. null: no Hz, or fewer plucks than strings. */
+  readonly suggested: SuggestedString | null;
 }
 
 export interface CalibrationResult {
@@ -40,6 +44,9 @@ export interface CalibrationResult {
  *   checks      pitches must rise string by string; each within ±100 cents of referenceHz
  *   template    mean |STFT| 50–400 ms after the (ms-rounded) pluck, L2-normalised (signal/band-spectrum.ts)
  *
+ *   suggested   per string, the nearest written note of the whole take (`suggestNotes`, not stored): the user sees what
+ *               a string really sounds like when it is out of tune; null on every row unless all plucks were found
+ *
  * Always against `referenceHz`, never the sounding `hz` (critic #1): an instrument that already plays a calibration
  * gives the same result for the same take, so `cents` stays "vs the reference" and recalibrations cannot drift.
  */
@@ -54,7 +61,7 @@ export function calibrateStrings(x: Float32Array, sampleRate: number, instrument
   const measured = strings.map((s, i): MeasuredString => {
     const t = plucks[i];
     if (t === undefined || plucks.length < strings.length) {
-      return { stringId: s.id, order: s.order, name: s.name, presetHz: s.referenceHz, hz: null, cents: null, onset: t ?? null, ok: false };
+      return { stringId: s.id, order: s.order, name: s.name, writtenMidi: s.writtenMidi, presetHz: s.referenceHz, hz: null, cents: null, onset: t ?? null, ok: false, suggested: null };
     }
     const next = plucks.find((o) => o > t + 0.5);
     const end = Math.min(t + 1.5, next !== undefined ? next - 0.05 : t + 1.5);
@@ -62,7 +69,7 @@ export function calibrateStrings(x: Float32Array, sampleRate: number, instrument
     const to = Math.min(x.length, Math.trunc(end * sampleRate));
     const hz = to - from > 1024 ? measurePitch(x.subarray(from, to), sampleRate, s.referenceHz) : null;
     const cents = hz === null ? null : 1200 * Math.log2(hz / s.referenceHz);
-    return { stringId: s.id, order: s.order, name: s.name, presetHz: s.referenceHz, hz, cents, onset: round(t, 3), ok: cents !== null && Math.abs(cents) <= MAX_CENTS_FROM_PRESET };
+    return { stringId: s.id, order: s.order, name: s.name, writtenMidi: s.writtenMidi, presetHz: s.referenceHz, hz, cents, onset: round(t, 3), ok: cents !== null && Math.abs(cents) <= MAX_CENTS_FROM_PRESET, suggested: null };
   });
 
   if (plucks.length >= strings.length) {
@@ -78,7 +85,11 @@ export function calibrateStrings(x: Float32Array, sampleRate: number, instrument
       }
     }
   }
-  const rows = measured.map((m, i) => (i > 0 && m.hz !== null && measured[i - 1].hz !== null && !(m.hz > measured[i - 1].hz!) ? { ...m, ok: false } : m));
+  const notes = plucks.length >= strings.length ? suggestNotes(measured.map((m) => m.hz), instrument.transposition).notes : [];
+  const rows = measured.map((m, i) => {
+    const row = { ...m, suggested: notes[i] ?? null };
+    return i > 0 && m.hz !== null && measured[i - 1].hz !== null && !(m.hz > measured[i - 1].hz!) ? { ...row, ok: false } : row;
+  });
   if (problems.length) return { strings: rows, problems, calibration: null };
 
   const b = band(x.length, sampleRate);

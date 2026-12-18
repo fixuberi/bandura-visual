@@ -64,6 +64,12 @@ describe('recording → strings (method B, spike S3)', () => {
       });
     });
 
+    it('suggests the stored note for every string (BV-13), no clashes', () => {
+      expect(result.strings.map((s) => s.suggested?.writtenMidi)).toEqual(MY_BANDURA.strings.map((s) => s.writtenMidi));
+      expect(result.strings.map((s) => s.writtenMidi)).toEqual(MY_BANDURA.strings.map((s) => s.writtenMidi));
+      expect(result.strings.some((s) => s.suggested?.clash)).toBe(false);
+    });
+
     it('is versioned plain data: JSON round-trip, templates normalised, preset Hz untouched', () => {
       const back = checkCalibration(JSON.parse(JSON.stringify(cal)));
       expect(back).toEqual(cal);

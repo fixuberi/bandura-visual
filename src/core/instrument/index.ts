@@ -22,6 +22,10 @@
  *                      written"). Chromatic notes the bandura lacks → null (Timeline `missing`).
  *   mapFrequency(hz) — audio → string: nearest sounding Hz within ±50 cents, else null (transcription).
  *
+ * notes/ answers «which written note is this pitch?»: `noteName` (Ukrainian pitch class, `spell()` spelling),
+ *   `equalTemperedHz` (A4 = 440, sounding = written + transposition) and `suggestNote(s)`: nearest written note per
+ *   measured Hz, after taking off the whole take's detune (circular median). Plain Hz in, no Instrument (calibration, wizard).
+ *
  * Written note and real pitch differ on purpose: «Моя бандура» sounds ~a minor third below the names (PRD §3).
  */
 import { checkInstrument } from './check';
@@ -32,6 +36,8 @@ export type { InstrumentDef, Line, StringDef, StringGroup, StringSpec, Tuning } 
 export { LAYOUT, STRING_COUNT, stringId, type StringPlace } from './layout';
 export { checkInstrument } from './check';
 export { MY_BANDURA } from './presets/my-bandura';
+export { noteName } from './notes/names';
+export { equalTemperedHz, suggestNote, suggestNotes, type SuggestedNote, type SuggestedString, type Suggestions } from './notes/suggest';
 
 export interface Instrument {
   readonly id: string;
@@ -79,9 +85,4 @@ export function createInstrument(def: InstrumentDef, calibration?: Tuning | null
       return bestCents <= FREQ_TOLERANCE_CENTS ? best : null;
     },
   };
-}
-
-/** Equal temperament, A4 = 440: the Hz a string with this written note sounds at on a bandura with this transposition. */
-export function equalTemperedHz(writtenMidi: number, transposition: number): number {
-  return 440 * 2 ** ((writtenMidi + transposition - 69) / 12);
 }
