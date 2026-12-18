@@ -3,13 +3,21 @@
  * when → a Score in free time (F15, D11 method B of spike S3: spikes/recording-transcribe/method_templates.py).
  * Pure TS, no Web Audio: runs in a worker as well as in tests. Two steps, both here:
  *
- *   calibrateStrings(pcm, sampleRate, instrument)      a take of strings 1 → 21, one pluck each, ≈ 3 s apart
+ *   calibration — two ways to the same RecordingCalibration (calibration/model.ts: versioned JSON, templates on a Hz
+ *   grid, any sample rate). Both measure a pluck with calibration/at-pluck.ts: `pitchAt` (FFT 2^20 of 0.2–1.5 s after
+ *   it, harmonic search around a prior, measure-pitch.ts) and `templateAt` (mean |STFT| 50–400 ms after it).
+ *
+ *   calibrateStrings(pcm, sampleRate, instrument)      one take of strings 1 → 21, one pluck each, ≈ 3 s apart
  *     calibration/find-plucks.ts    the 21 strongest spectral-flux peaks ≥ 1.5 s apart = the plucks, in time order
- *     calibration/measure-pitch.ts  Hz of each: FFT 2^20 of 0.2–1.5 s after the pluck, harmonic search ±150 cents
- *     calibration/calibrate.ts      checks (rising, ±100 cents of referenceHz) + spectrum template per string
+ *     calibration/calibrate.ts      pitch ±150 cents of referenceHz, checks (rising, ±100 cents), template per string
  *     → CalibrationResult { strings (table for the user, each with `suggested`: the nearest written note of the take,
-       display only), problems, calibration | null }
- *       calibration/model.ts        RecordingCalibration: versioned JSON, templates on a Hz grid (any sample rate)
+ *       display only), problems, calibration | null }
+ *
+ *   the bandura wizard: one take per string, the calibration built at save
+ *     measureString(pcm, sampleRate, priorHz, searchCents = 600)   calibration/measure-string.ts
+ *       → ok { onset, hz, template, grid, sampleRate } | no-pluck | two-plucks (pluck rules there, X2)
+ *     calibrationFromStrings(def, measured[21])                     calibration/from-strings.ts
+ *       presetHz / cents vs the final def's referenceHz, onset = seconds into that string's take (X4, X8)
  *
  *   transcribeRecording(pcm, sampleRate, calibration, {instrument, title, onProgress})
  *     calibration/model.ts     templateMatrix: 21 string templates on this take's bins + 1 flat (noise) row
@@ -24,7 +32,8 @@
  * find_peaks / percentile (peaks.ts). evaluate/ scores onsets against a hand-made truth (spike score.py) — tests only.
  *
  * Calibration measures against each string's `referenceHz`, never its sounding `hz` (critic #1), so the same take
- * gives the same result whether or not the instrument already plays a calibration. The synth plays the active
+ * gives the same result whether or not the instrument already plays a calibration. The wizard searches around a prior instead
+ * (layout note or referenceHz) and stores cents vs the final referenceHz. The synth plays the active
  * bandura's calibration Hz: `createInstrument(def, calibration)` in core/instrument (D32, N9).
  * Extra notes (≈ 0.9 per correct one in the spike) are left to the editor.
  */
@@ -39,6 +48,9 @@ import { detectOnsets, type OnsetParams } from './transcribe/onsets';
 import { onsetsToScore } from './transcribe/to-score';
 
 export { calibrateStrings, MAX_CENTS_FROM_PRESET, type CalibrationResult, type MeasuredString } from './calibration/calibrate';
+export { pitchAt, templateAt, templateGrid } from './calibration/at-pluck';
+export { measureString, PLUCK_FLUX_K, WIZARD_SEARCH_CENTS, type StringMeasurement, type StringTake } from './calibration/measure-string';
+export { calibrationFromStrings } from './calibration/from-strings';
 export type { SuggestedString } from '../../instrument';
 export { CALIBRATION_VERSION, checkCalibration, type CalibratedString, type RecordingCalibration } from './calibration/model';
 export { MAX_NOTE_SECONDS, RECORDING_TEMPO } from './transcribe/to-score';

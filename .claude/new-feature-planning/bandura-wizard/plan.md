@@ -1,0 +1,83 @@
+# BV-14 (story BV-33) — Bandura setup wizard
+
+Status: **final plan v2, in progress** · 2026-12-18 · branch `feat/bv-14-bandura-wizard` (from `main`) · Linear BV-14 · objections: [critic-objections.md](critic-objections.md)
+
+## Goal (story)
+
+Name → pluck each of the 21 strings (D39) → suggested note, editable → table → save the instrument + its calibration.
+Done when: launched from «Інструменти» → «Додати бандуру» and when there are no banduras (D37); one string can be re-recorded without starting over; your UI check.
+
+## What exists (verified in code)
+
+- «+ Додати бандуру» calls `InstrumentSession.add()` = a copy of «Моя бандура» named «Бандура N» (I2).
+- Calibration today = one take of strings 1 → 21: `calibrateStrings` (`findPlucks` + `measurePitch` ±150 cents around `referenceHz` + spectrum templates) in the DSP worker, in the «Калібрування» dialog (`RecordingRecognizer` + `calibration-panel`); also from the recorder's «Калібрувати за цим записом».
+- BV-13: `suggestNotes(hz[], T)` (circular-median offset, clash), `noteName`, `equalTemperedHz`.
+- `checkInstrument` checks orders, unique notes, finite Hz — **not** rising notes (critic #10).
+- «No banduras» is unreachable today: seed once + the last bandura cannot be deleted; `InstrumentSession` falls back to «Моя бандура».
+- Blind pitch (no prior) fails: 10 of 21 strings of `strings-1-21.wav` an octave or two low (critic #1, node).
+
+## Decisions
+
+| # | Question | Answer | Status |
+|---|---|---|---|
+| W1 | Appearance | HTML wireframe of the wizard first (this folder, `colors.scss` colours); you approve it before UI code | ✅ user |
+| W2 | Recording strings | Per string: «Записати» → take → measured → next string selected; click a row to re-record it | ✅ user |
+| W3 | `referenceHz` of a bandura made by the wizard | ET of its note + transposition + the take's offset (`suggestNotes` offset). Replaces N2 for wizard-made banduras | ✅ user |
+| W4 | «(Пере)калібрувати» | Goes through the wizard, bandura prefilled | ✅ user |
+| W5 | No banduras | Wizard opens itself, cannot be cancelled; unreachable today, tested with an empty fake library | ✅ user |
+| W6 | Transposition | Step 1 field, whole semitones, default −3 | ✅ user |
+| W7 | After save | The new bandura's tab is shown, not made active | ✅ user |
+| W8 | Manual note | A select per row (name + octave); save blocked while notes are not unique and rising (wizard check, not `checkInstrument`) | ✅ user |
+| W9 | One-take calibration (critic Q1) | Folded into the wizard: «Заповнити з запису 1 → 21…» (file or last take) fills all rows, any row can be re-recorded. The old dialog goes; the recorder's button opens the wizard for the active bandura with that take | ✅ user |
+| W10 | Recalibration and `referenceHz` (Q2) | Kept. Only strings whose note or transposition changed get ET(new note) + the bandura's **existing** offset (circular median of its current references) | ✅ user |
+| W11 | Editable in recalibration (Q3) | Name, notes, transposition — yes; a change shows one warning line (compositions remap by note, older calibrations stop fitting) | ✅ user |
+| W12 | Older calibrations after a note change (Q4) | Stay in history tagged «інший стрій», no «Зробити поточним»; fits = every stored `presetHz` within ±50 cents of the current `referenceHz` (no schema change) | ✅ user |
+| W13 | String far from the layout (Q5) | Auto-detection covers ±5 semitones (±600 cents); further: set its note in the row, record again | ✅ user |
+| W14 | Take length (Q6) | Ends 1.6 s after the detected pluck; 6 s without a pluck → «Не почув щипка» | ✅ user |
+| W15 | Closing mid-way (Q7) | With measured strings: confirm «Скасувати? Виміряне буде втрачено.», then discard; else close silently | ✅ user |
+| W16 | Wizard takes on disk (Q8) | No, memory only | ✅ user |
+| X1 | Pitch prior | Search around a prior, never blind: new/changed note → ET(row note, T) ±600 cents (row note = layout note of «Моя бандура» until set); unchanged note in recalibration → `referenceHz` ±150 (today's path) | critic #1 |
+| X2 | Pluck detection | Ignore the first 0.15 s; a pluck = flux ≥ k × the take's median and RMS 0.2–0.6 s after ≥ 12 dB over the RMS before; a second peak within 6 dB → «Два щипки — перезапишіть»; «Щипніть» shown only after the audio context runs | critic #7 |
+| X3 | Shared code | `pitchAt` / `templateAt` extracted from `calibrate.ts`; `calibrateStrings` rebuilt on them; its existing specs stay unmodified | critic #8 |
+| X4 | Calibration built at save | `calibrationFromStrings(def, measured[])` from the final def (`presetHz`, `cents` vs final `referenceHz`); one sample rate for all takes; ±100-cent check does not block; rows > 50 cents from their note flagged «Перестройте струну й перезапишіть» | critic #3, #13 |
+| X5 | One save | core/library `saveBandura(def, calibration, sourceName)`: one `rw` transaction (new id → rev 1, known → rev + 1, calibration appended and current, pin cleared); `InstrumentSession.saveBandura` with one read | critic #4 |
+| X6 | Microphone | Wizard service provided in the dialog component (dies with it); playback paused when recording starts; device locked after the first take («Почати спочатку» to change); device list refreshed after permission; Escape / close / route change release the mic. The rail recorder cannot run at the same time (other route) | critic #11 |
+| X7 | Transposition changed after takes | Suggestions and priors recomputed; rows whose prior moved > 600 cents marked for re-record | critic #16 |
+| X8 | Stored fields | `CalibratedString.onset` = seconds into that string's take (documented); `sourceName` = the file name when filled from one take and no row re-recorded, else «Майстер» | critic #17 |
+| X9 | Leftovers | `InstrumentSession.add()` without a def removed (wizard is the only caller); `empty` signal added for W5 | critic #19, #20 |
+| X10 | Fifth below in the ±600 search (found in chunk 1) | `measurePitch` with a window > 150 cents subtracts the log magnitude half-way between partials ((k − ½)·f, k ≥ 2); ±150 path unchanged | chunk 1 (data) |
+| X11 | «Two plucks» rule (chunk 1 reading of X2) | Another flux peak ≥ 0.6 s away, flux ≥ ½ of the pluck, level within 6 dB → `two-plucks`; quieter second plucks ignored by design (48/60 mixes flagged); a wrong Hz then surfaces as a duplicate note in `checkNotes` | chunk 1 (data) |
+| X12 | Mixed sample rates (file + mic takes) | `calibrationFromStrings` interpolates every template onto the first take’s grid (as `templateMatrix` does) instead of rejecting | proposed, chunk 3 |
+
+## Design
+
+**core/instrument/notes** — `checkNotes(writtenMidi[])` (unique, strictly rising, MIDI 24–96; Ukrainian messages naming both strings), `referenceHz(writtenMidi, T, offsetCents)` (W3, W10), `layoutPrior(order, T)` (X1).
+
+**core/recognition/recording/calibration** — `pitchAt(x, sr, onset, end, priorHz, searchCents)`, `templateAt(x, sr, onset)` (X3; `measurePitch` gains `searchCents`, default 150); `measureString(x, sr, priorHz, searchCents)` → `{ kind: 'ok', onset, hz, template, grid, sampleRate } | { kind: 'no-pluck' | 'two-plucks' }` (X2; W14's end is the caller's); `calibrationFromStrings(def, measured[])` (X4).
+
+**core/library** — `saveBandura` (X5); `calibrationFits(def, cal)` → history items carry `fits`; `setActiveCalibration` rejects a non-fitting one (W12).
+
+**app** — DSP job `measure-string`; `BanduraWizard` (provided in the dialog): mode `new | recalibrate(id)`, step, name, T, device, 21 rows `{ note, noteSource: layout | suggested | manual, take state, measured }`, re-record, fill from a 1 → 21 take (existing `calibrate` job), save. `BanduraWizardDialog` per the wireframe. Launch points: «+ Додати бандуру», «(Пере)калібрувати» in the tab «⋯» and meta line, the recorder's calibrate button (with its take), W5.
+
+## Steps
+
+- [ ] Wireframe ([wireframe.html](wireframe.html)) drafted → your approval of it and its 17 UX choices ← next
+- [x] ✅ Chunk 1 — 21/21 strings < 1 cent (prior ±5 semitones too), chords parity 99.2 %, k = 6; wide search gained an inter-harmonic term (fifth-below error on s20) — core recognition + notes: X3 extract, `measureString`, `calibrationFromStrings`, `checkNotes`, `referenceHz`, `layoutPrior`. Specs: existing ones unmodified; cuts of `strings-1-21.wav` on hop multiples → Hz < 1 cent, templates cosine ≥ 0.999; transcription parity on `chords.wav` (≥ 98 % same onsets ±1.5 ms) with the wizard calibration vs `calibrateStrings`'; silent take, two plucks, pluck at 2.8 s; prior shifted ±5 semitones passes; 50 Hz hum on string 1; suggestions = MY_BANDURA notes; `referenceHz` = ET + −31.1 (code-writer, Opus)
+- [ ] Chunk 2 ← next — library: `saveBandura`, `calibrationFits`, `setActiveCalibration` guard; `InstrumentSession.saveBandura`, `empty`; specs incl. rollback (code-writer, Sonnet)
+- [ ] Chunk 3 — DSP job `measure-string` + `BanduraWizard` service + specs (mic release, device lock, re-record one row, T change, save disabled until valid, recalibration keeps `referenceHz`) (angular-specialist, Opus)
+- [ ] Chunk 4 — dialog per the approved wireframe + launch points + W5 trigger + specs (angular-specialist, Opus)
+- [ ] Chunk 5 — W4/W9 migration: old calibration dialog and recognizer calibrate/pending/panel removed, recorder button → wizard, `NO_CALIBRATION_TEXT`, `add()` without def removed, specs (angular-specialist, Sonnet)
+- [ ] Chunk 6 — docs: module headers, stories.md, N2 note in banduras plan; review: all specs, build, electron tsc (doc-writer, Sonnet)
+- [ ] You: UI check with a bandura and with `strings-1-21.wav`
+- [ ] PR to main, Linear BV-14 Done
+
+## Log
+
+| Date | Event |
+|---|---|
+| 2026-12-18 | Plan v1 from code reading; W1–W8 open |
+| 2026-12-18 | W1–W8 answered: all recommended except W4 (recalibration through the wizard) |
+| 2026-12-18 | Critic: 2 blockers (blind pitch fails on 10 of 21 strings — octave errors; W4 unresolved), 9 major, 9 minor; Q1–Q8 for the user |
+| 2026-12-18 | Q1–Q8 → W9–W16 (recommended); objections → X1–X9; final plan v2, 6 chunks; wireframe + chunk 1 started |
+| 2026-12-18 | Wireframe drafted: [wireframe.html](wireframe.html) |
+| 2026-12-18 | Chunk 1 done: `pitchAt`/`templateAt` (X3), `measureString` (k = 6, two-plucks = flux ≥ ½ and level within 6 dB), `calibrationFromStrings`, `checkNotes` (returns `{orders, message}`), `referenceHz`, `layoutPrior`; ±600 search adds an inter-harmonic penalty (±150 path unchanged). 580/580 specs, build, electron tsc green |

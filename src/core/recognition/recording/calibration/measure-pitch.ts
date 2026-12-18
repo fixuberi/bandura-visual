@@ -2,18 +2,26 @@ import { realSpectrum, symmetricHann } from '../signal/fft';
 
 /** Zero-padded FFT size: 0.046 Hz per bin at 48 kHz. */
 const N = 1 << 20;
-const SEARCH_CENTS = 150;
+/** Default search half-width: a string near its known referenceHz (one-take calibration, recalibration). */
+export const SEARCH_CENTS = 150;
 const PARTIALS = 8;
 /** Partial k of a stiff string may sit a little sharp: the best of +0, +5, +10, +15 cents counts. */
 const STIFF_CENTS = [0, 5, 10, 15];
 
 /**
  * Fundamental of one string from a segment of its ringing (spike `calibrate.measure_f0`):
- * symmetric Hann + FFT zero-padded to 2^20 → log magnitude; harmonic-sum search every cent within ±150 cents of
+ * symmetric Hann + FFT zero-padded to 2^20 → log magnitude; harmonic-sum search every cent within ±`searchCents` of
  * `guessHz` (partials 1..8, each the best of +0..+15 cents); then the strongest bin within ±20 cents of the winner,
  * refined by a parabola through the log magnitudes around it.
+ * `searchCents`: 150 around a known referenceHz; the wizard uses 600 around a layout prior. Keep it under
+ * 1200 − |prior error|, or the sub-octave wins (sympathetic strings fill its odd partials, critic #1).
+ * A window wider than 150 cents also holds the fifth below (2f/3: its partials 3, 6 are the string's 2, 4), which won
+ * on string 20 of strings-1-21.wav for any prior 200–500 cents low. There each candidate also loses the log magnitude
+ * half-way between its partials (k − ½)·f, k ≥ 2: real partials of f sit exactly there for 2f/3, not for f.
+ * Measured on that take: ±600 around the layout note shifted −500…+500 cents → 21/21 right (without it 17/21 at −500).
+ * Not used at 150, so the one-take calibration stays as the spike measured it.
  */
-export function measurePitch(segment: Float32Array, sampleRate: number, guessHz: number): number {
+export function measurePitch(segment: Float32Array, sampleRate: number, guessHz: number, searchCents = SEARCH_CENTS): number {
   const w = symmetricHann(segment.length);
   const frame = new Float64Array(Math.min(segment.length, N));
   for (let i = 0; i < frame.length; i++) frame[i] = segment[i] * w[i];
@@ -33,9 +41,10 @@ export function measurePitch(segment: Float32Array, sampleRate: number, guessHz:
     return log[i] + (log[i + 1] - log[i]) * (pos - i);
   };
 
+  const contrast = searchCents > SEARCH_CENTS;
   let bestScore = -Infinity;
   let best = guessHz;
-  for (let c = -SEARCH_CENTS; c <= SEARCH_CENTS; c++) {
+  for (let c = -searchCents; c <= searchCents; c++) {
     const f = guessHz * 2 ** (c / 1200);
     let score = 0;
     for (let k = 1; k <= PARTIALS; k++) {
@@ -44,6 +53,7 @@ export function measurePitch(segment: Float32Array, sampleRate: number, guessHz:
       let m = -Infinity;
       for (const d of STIFF_CENTS) m = Math.max(m, at(fk * 2 ** (d / 1200)));
       score += m;
+      if (contrast && k >= 2) score -= at(fk - f / 2);
     }
     if (score > bestScore) [bestScore, best] = [score, f];
   }

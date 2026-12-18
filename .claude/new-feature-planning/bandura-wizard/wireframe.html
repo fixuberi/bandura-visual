@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8" />
+<title>Майстер бандури (каркас) — BV-33</title>
+<link rel="stylesheet" href="../page-wireframes/wireframes/wireframe.css" />
+<script src="../page-wireframes/wireframes/wireframe.js" defer></script>
+<style>
+  /* ---- «Інструменти» behind, dimmed like every dialog backdrop of the wireframes (ink 30 %) */
+  iframe.behind {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    pointer-events: none;
+  }
+
+  .scrim {
+    position: fixed;
+    inset: 0;
+    background: color-mix(in srgb, var(--bv-ink) 30%, transparent);
+  }
+
+  .stage {
+    position: fixed;
+    inset: 0;
+    overflow: auto;
+    padding: 40px 24px 80px;
+  }
+
+  .state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .state[hidden] {
+    display: none;
+  }
+
+  .stage > .wf-note {
+    max-width: 960px;
+    margin: 0 auto 14px;
+  }
+
+  /* ---- the wizard dialog (same frame as dialog.versions in library.html) */
+  .wiz {
+    width: 960px;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    background: var(--bv-paper);
+    box-shadow: 0 10px 40px color-mix(in srgb, var(--bv-ink) 25%, transparent);
+  }
+
+  .wiz.narrow {
+    width: 620px;
+  }
+
+  .wiz header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .wiz header .close {
+    margin-left: auto;
+  }
+
+  .wiz .body {
+    padding: 14px 18px;
+  }
+
+  .wiz footer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 18px;
+    border-top: 1px solid var(--line);
+  }
+
+  .wiz footer .end {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .wiz p {
+    margin: 0 0 10px;
+  }
+
+  .wiz .wf-note {
+    margin: 6px 0 10px;
+  }
+
+  .small {
+    font-size: 12px;
+  }
+
+  .err {
+    color: var(--bv-error);
+  }
+
+  /* step bar: not clickable, «Назад» / «Далі» move */
+  .steps {
+    display: flex;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+  }
+
+  .steps li {
+    padding: 2px 10px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    opacity: 0.7;
+  }
+
+  .steps li.done::before {
+    content: '✓ ';
+  }
+
+  .steps li[aria-current] {
+    background: var(--bv-ink);
+    color: var(--bv-paper);
+    border-color: var(--bv-ink);
+    opacity: 1;
+  }
+
+  /* ---- step 1 form */
+  .form {
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr);
+    gap: 10px 14px;
+    align-items: center;
+    margin: 4px 0 14px;
+  }
+
+  .form > .help {
+    grid-column: 2;
+    margin: -4px 0 4px;
+    font-size: 12px;
+    opacity: 0.65;
+  }
+
+  .form input[type='text'].name {
+    width: 320px;
+  }
+
+  .semis {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .semis input {
+    width: 56px;
+    text-align: center;
+  }
+
+  /* ---- step 2: table + record panel */
+  .bar2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .bar2 .menu {
+    margin-left: auto;
+  }
+
+  .banner {
+    margin: 0 0 10px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: var(--shade-2);
+  }
+
+  .grid2 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 18px;
+    align-items: start;
+  }
+
+  .wiz table td,
+  .wiz table th {
+    padding: 3px 10px;
+  }
+
+  .wiz table td {
+    font-variant-numeric: tabular-nums;
+  }
+
+  table.rows tbody tr {
+    cursor: pointer;
+  }
+
+  table.rows tbody tr:hover td {
+    background: var(--shade);
+  }
+
+  tr.sel td {
+    background: var(--shade-2) !important;
+    font-weight: 600;
+  }
+
+  tr.sel td:first-child::before {
+    content: '▶ ';
+    color: var(--bv-now);
+  }
+
+  .rec-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    margin-right: 5px;
+    border-radius: 50%;
+    background: var(--bv-now);
+  }
+
+  .legend2 {
+    margin: 6px 0 0;
+    font-size: 12px;
+    opacity: 0.65;
+  }
+
+  .rec {
+    position: sticky;
+    top: 0;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .rec .which {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .rec .big {
+    font-size: 40px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .rec .say {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    min-height: 24px;
+  }
+
+  .meter {
+    height: 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: 5px;
+    overflow: hidden;
+    background: var(--shade);
+  }
+
+  .meter i {
+    display: block;
+    height: 100%;
+    background: color-mix(in srgb, var(--bv-ink) 70%, transparent);
+  }
+
+  .rec button.primary {
+    padding: 8px 18px;
+    font-size: 15px;
+  }
+
+  /* phases of the record panel, below the dialog */
+  .phases {
+    width: 960px;
+    padding: 12px 14px 14px;
+    border-radius: 10px;
+    background: var(--bv-paper);
+  }
+
+  .phases h3 {
+    margin: 0 0 8px;
+  }
+
+  .phases .row {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+  }
+
+  .phases .rec {
+    position: static;
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .phases .rec .big {
+    font-size: 26px;
+  }
+
+  .phases .rec .say {
+    font-size: 14px;
+  }
+
+  .phases .cap {
+    font-size: 11px;
+    opacity: 0.6;
+  }
+
+  /* ---- step 3 */
+  select.bad {
+    border-color: var(--bv-error);
+    color: var(--bv-error);
+    font-weight: 600;
+  }
+
+  .problems {
+    margin: 10px 0 0;
+    padding-left: 18px;
+    color: var(--bv-error);
+  }
+
+  .warn {
+    margin: 10px 0 0;
+    padding: 6px 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+  }
+
+  /* ---- W15 confirm, drawn statically (same look as dialog.confirm of wireframe.css) */
+  .scrim2 {
+    position: fixed;
+    inset: 0;
+    background: color-mix(in srgb, var(--bv-ink) 30%, transparent);
+  }
+
+  .confirm-box {
+    position: fixed;
+    top: 32vh;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 440px;
+    padding: 20px 22px 16px;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    background: var(--bv-paper);
+    box-shadow: 0 10px 40px color-mix(in srgb, var(--bv-ink) 25%, transparent);
+  }
+
+  .confirm-box .detail {
+    margin: 8px 0 18px;
+    opacity: 0.75;
+  }
+
+  .confirm-box .buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .confirm-box .danger {
+    background: var(--bv-error);
+    color: var(--bv-paper);
+    border-color: var(--bv-error);
+  }
+
+  .confirm-box .wf-note {
+    margin-top: 12px;
+  }
+</style>
+</head>
+<body>
+<iframe class="behind" src="../page-wireframes/wireframes/instruments.html" tabindex="-1" aria-hidden="true" title="Інструменти"></iframe>
+<div class="scrim"></div>
+
+<div class="stage">
+  <p class="wf-note">Wireframe of the bandura wizard (BV-14 / story BV-33, <b>W1</b>). Behind it: the approved «Інструменти» wireframe, dimmed. Switch states bottom-right. W# / X# = decisions in <code>plan.md</code>. Text marked «UX choice» is not in the plan — approve or change.</p>
+
+  <!-- ===================================================== 1 · Нова бандура -->
+  <section class="state" data-state="s1">
+    <div class="wiz narrow">
+      <header>
+        <h2>Нова бандура</h2>
+        <ol class="steps"><li aria-current="step">1 Бандура</li><li>2 Запис струн</li><li>3 Ноти</li></ol>
+        <button class="close" title="Закрити">×</button>
+      </header>
+      <div class="body">
+        <p class="wf-note">Opened by «+ Додати бандуру» (no longer a silent copy of «Моя бандура», <b>X9</b>). Modal over «Інструменти». Step bar shows progress only, not clickable — UX choice.</p>
+        <div class="form">
+          <span>Назва</span>
+          <input type="text" class="name" value="Бандура 2" />
+          <p class="help">Обов’язкова.</p>
+          <span>Стрій</span>
+          <span class="semis"><button title="На півтон нижче">−</button><input type="text" class="num" value="−3" /><button title="На півтон вище">+</button> півтони</span>
+          <p class="help">Скільки півтонів бандура звучить нижче (−) чи вище (+) за записане в нотах. Зазвичай −3.</p>
+          <span>Мікрофон</span>
+          <select><option>Типовий пристрій</option><option>Мікрофон 1</option><option>Мікрофон 2</option></select>
+        </div>
+        <p class="wf-note"><b>Name</b>: prefilled «Бандура N» (next free number, as today's <code>add()</code>); must not be empty; duplicates allowed — UX choice.<br /><b>W6</b> transposition: whole semitones, default −3; range −12…+12 — UX choice (plan gives no range). Changed later after takes → <b>X7</b> (see «2 · Стани рядків»).<br /><b>X6</b> mic: labels are empty until permission, so «Мікрофон 1…»; the list is refreshed after the first take. After the first take this select is disabled («змінити — «Почати спочатку»» on step 2).</p>
+        <p class="dim">Далі защипнете кожну з 21 струн по черзі — або заповните всі з одного запису 1 → 21.</p>
+      </div>
+      <footer>
+        <button>Скасувати</button>
+        <span class="end"><button class="primary">Далі →</button></span>
+      </footer>
+      <div class="body" style="padding-top: 0"><p class="wf-note"><b>W15</b>: nothing measured yet, so × / «Скасувати» / Escape close silently. <b>X6</b>: the mic is not opened on this step.</p></div>
+    </div>
+  </section>
+
+  <!-- ===================================================== 1 · Перекалібрування -->
+  <section class="state" data-state="s1r" hidden>
+    <div class="wiz narrow">
+      <header>
+        <h2>Калібрування «Моя бандура»</h2>
+        <ol class="steps"><li aria-current="step">1 Бандура</li><li>2 Запис струн</li><li>3 Ноти</li></ol>
+        <button class="close" title="Закрити">×</button>
+      </header>
+      <div class="body">
+        <p class="wf-note"><b>W4</b>: «(Пере)калібрувати» in the tab «⋯» and in the meta line opens the same wizard, prefilled from the stored bandura. <b>W11</b>: name and transposition stay editable; notes are edited on step 3.</p>
+        <p class="dim">Зараз: strings-1-21.wav · 14.12.2026 — лишиться в історії калібрувань.</p>
+        <div class="form">
+          <span>Назва</span>
+          <input type="text" class="name" value="Моя бандура" />
+          <span>Стрій</span>
+          <span class="semis"><button title="На півтон нижче">−</button><input type="text" class="num" value="−3" /><button title="На півтон вище">+</button> півтони</span>
+          <span>Мікрофон</span>
+          <select><option>Типовий пристрій</option><option>Мікрофон 1</option></select>
+        </div>
+        <p class="wf-note">The «Зараз:» line (current calibration stays in history; the new one becomes current on save, <b>X5</b>) — UX choice.<br /><b>W9</b>: the recorder's «Калібрувати за цим записом» opens this mode for the <i>active</i> bandura and starts on step 2 with all rows already filled from that take («Назад» reaches this step) — opening on step 2 is a UX choice.<br />All 21 rows start unrecorded; the old Hz are not shown in the wizard — UX choice.</p>
+      </div>
+      <footer>
+        <button>Скасувати</button>
+        <span class="end"><button class="primary">Далі →</button></span>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ===================================================== 1 · Без бандур (W5) -->
+  <section class="state" data-state="s1e" hidden>
+    <div class="wiz narrow">
+      <header>
+        <h2>Нова бандура</h2>
+        <ol class="steps"><li aria-current="step">1 Бандура</li><li>2 Запис струн</li><li>3 Ноти</li></ol>
+      </header>
+      <div class="body">
+        <p>У бібліотеці ще немає жодної бандури. Додайте свою — без неї застосунок не може грати й розпізнавати.</p>
+        <div class="form">
+          <span>Назва</span>
+          <input type="text" class="name" value="Моя бандура" />
+          <span>Стрій</span>
+          <span class="semis"><button title="На півтон нижче">−</button><input type="text" class="num" value="−3" /><button title="На півтон вище">+</button> півтони</span>
+          <span>Мікрофон</span>
+          <select><option>Типовий пристрій</option></select>
+        </div>
+        <p class="wf-note"><b>W5</b>: with no banduras the app navigates to «Інструменти» and opens the wizard by itself (<b>X9</b> <code>empty</code> signal). It cannot be cancelled: no ×, no «Скасувати», Escape does nothing. Unreachable today. The intro line and the default name «Моя бандура» here are UX choices.</p>
+      </div>
+      <footer>
+        <span class="end"><button class="primary">Далі →</button></span>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ===================================================== 2 · Запис -->
+  <section class="state" data-state="s2" hidden>
+    <div class="wiz" id="wiz-s2">
+      <header>
+        <h2>Нова бандура</h2>
+        <ol class="steps"><li class="done">1 Бандура</li><li aria-current="step">2 Запис струн</li><li>3 Ноти</li></ol>
+        <a class="close" href="#confirm"><button title="Закрити">×</button></a>
+      </header>
+      <div class="body">
+        <div class="bar2">
+          <span>Мікрофон: <b>Мікрофон (USB Audio)</b></span>
+          <span class="tag">зафіксовано</span>
+          <button data-confirm="Почати спочатку?" data-detail="Виміряні струни буде втрачено. Назва, стрій і ноти, задані вручну, лишаться; мікрофон можна буде змінити." data-ok="Почати спочатку">Почати спочатку</button>
+          <div class="menu">
+            <button data-menu>Заповнити з запису 1 → 21… ▾</button>
+            <div class="pop down end">
+              <button class="item" data-confirm="Заповнити всі струни з запису?" data-detail="Виміряне зараз (4 струни) буде замінено." data-ok="Заповнити">Відкрити файл…</button>
+              <button class="item" data-confirm="Заповнити всі струни з запису?" data-detail="Виміряне зараз (4 струни) буде замінено." data-ok="Заповнити">Останній запис <span class="dim">запис 2026-12-18 17-02-11</span></button>
+            </div>
+          </div>
+        </div>
+        <p class="wf-note"><b>X6</b>: the device is locked after the first take. «Почати спочатку» asks, drops all takes and goes back to step 1 with the mic select unlocked; name, transposition and hand-set notes are kept — UX choice.<br /><b>W9</b>: «Заповнити з запису 1 → 21…» → «Відкрити файл…» (the old dialog's «Відкрити запис струн…») or «Останній запис» (the recorder's last take; item hidden when there is none). Runs the existing <code>calibrate</code> job and fills all 21 rows; any row can then be re-recorded. Asking before it replaces measured rows is a UX choice.</p>
+        <div class="grid2">
+          <div>
+            <table class="rows" aria-label="Струни">
+              <thead><tr><th class="r">№</th><th>Нота</th><th class="r">Виміряно, Гц</th><th>Стан</th></tr></thead>
+              <tbody data-rows="s2"></tbody>
+            </table>
+            <p class="legend2">Сіра нота — очікувана; чорна — пропонована за виміром; ✎ — задана вручну. Клацніть рядок, щоб записати струну ще раз.</p>
+          </div>
+          <aside class="rec card">
+            <div class="which"><span class="dim">Струна</span><span class="big">5</span></div>
+            <label>Очікувана нота <select><option>соль3</option></select></label>
+            <div class="meter" aria-label="Рівень"><i style="width: 22%"></i></div>
+            <p class="say"><span class="rec-dot"></span>Щипніть струну 5…</p>
+            <div class="actions"><button>Зупинити</button></div>
+            <p class="dim small" style="margin: 0">Запис зупиниться сам після щипка.</p>
+          </aside>
+        </div>
+        <p class="wf-note"><b>W2</b>: «Записати» → take → measured → the next unmeasured row below is selected; the user presses «Записати» again for it (no auto-start) — UX choice. Click any row = select it; «Записати» then re-records only that row. <b>Space</b> = «Записати» / «Зупинити» — UX choice.<br /><b>«Нота»</b> column: grey = expected (the layout note of «Моя бандура», the search prior of <b>X1</b>); black = suggested from the takes (BV-13 <code>suggestNotes</code>, recomputed after each take); ✎ = set by hand.<br /><b>Panel</b>: <b>X2</b> «Щипніть…» only once the audio context runs; <b>W14</b> the take stops 1.6 s after the pluck, 6 s without one → «Не почув щипка»; <b>X6</b> playback is paused when recording starts. ● uses <code>--bv-now</code> («sounding now»).<br /><b>«Очікувана нота»</b> (<b>W13</b> / <b>X1</b>): the prior. Auto-detection covers ±5 semitones around it; a string tuned further: set its note here, record again. Same value as the row's note on step 3 (sets ✎). Putting it in the panel, not only on step 3, is a UX choice.</p>
+      </div>
+      <footer>
+        <a href="#s1"><button>← Назад</button></a>
+        <span class="end"><span class="dim">Виміряно 4 з 21</span><button class="primary" disabled>Далі →</button></span>
+      </footer>
+      <div class="body" style="padding-top: 0"><p class="wf-note">«Далі» is enabled once all 21 rows are measured (✓ or ⚠) — UX choice; the plan only blocks «Зберегти». × here asks first (<b>W15</b>, see «Закрити посередині»).</p></div>
+    </div>
+
+    <div class="phases">
+      <h3>Панель запису — фази</h3>
+      <div class="row">
+        <div class="rec card"><div class="which"><span class="dim">Струна</span><span class="big">5</span></div><span class="dim small">соль3</span><div class="meter"><i style="width: 0"></i></div><p class="say"></p><div class="actions"><button class="primary">Записати</button></div><span class="cap">1 · selected, idle</span></div>
+        <div class="rec card"><div class="which"><span class="dim">Струна</span><span class="big">5</span></div><span class="dim small">соль3</span><div class="meter"><i style="width: 0"></i></div><p class="say dim">Вмикаю мікрофон…</p><div class="actions"><button disabled>Зупинити</button></div><span class="cap">2 · mic starting (X2)</span></div>
+        <div class="rec card"><div class="which"><span class="dim">Струна</span><span class="big">5</span></div><span class="dim small">соль3</span><div class="meter"><i style="width: 22%"></i></div><p class="say"><span class="rec-dot"></span>Щипніть…</p><div class="actions"><button>Зупинити</button></div><span class="cap">3 · waiting ≤ 6 s (W14)</span></div>
+        <div class="rec card"><div class="which"><span class="dim">Струна</span><span class="big">5</span></div><span class="dim small">соль3</span><div class="meter"><i style="width: 78%"></i></div><p class="say"><span class="rec-dot"></span>Слухаю…</p><div class="actions"><button>Зупинити</button></div><span class="cap">4 · 1.6 s after the pluck</span></div>
+        <div class="rec card"><div class="which"><span class="dim">Струна</span><span class="big">8</span></div><span class="err small">Два щипки — перезапишіть</span><div class="meter"><i style="width: 0"></i></div><p class="say"></p><div class="actions"><button class="primary">Записати ще раз</button></div><span class="cap">5 · failed row selected</span></div>
+        <div class="rec card"><div class="which"><span class="dim">З запису</span></div><span class="dim small">strings-1-21.wav</span><div class="meter"><i style="width: 0"></i></div><p class="say dim">Обробляю…</p><div class="actions"><button disabled>Записати</button></div><span class="cap">6 · filling from a take (W9)</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================== 2 · Стани рядків -->
+  <section class="state" data-state="s2b" hidden>
+    <div class="wiz">
+      <header>
+        <h2>Нова бандура</h2>
+        <ol class="steps"><li class="done">1 Бандура</li><li aria-current="step">2 Запис струн</li><li>3 Ноти</li></ol>
+        <a class="close" href="#confirm"><button title="Закрити">×</button></a>
+      </header>
+      <div class="body">
+        <p class="wf-note"><b>Showcase</b>: every row state at once — not one real sequence.</p>
+        <div class="bar2">
+          <span>Мікрофон: <b>Мікрофон (USB Audio)</b></span>
+          <span class="tag">зафіксовано</span>
+          <button data-confirm="Почати спочатку?" data-detail="Виміряні струни буде втрачено. Назва, стрій і ноти, задані вручну, лишаться; мікрофон можна буде змінити." data-ok="Почати спочатку">Почати спочатку</button>
+          <div class="menu">
+            <button data-menu>Заповнити з запису 1 → 21… ▾</button>
+            <div class="pop down end">
+              <button class="item">Відкрити файл…</button>
+              <button class="item">Останній запис <span class="dim">запис 2026-12-18 17-02-11</span></button>
+            </div>
+          </div>
+        </div>
+        <p class="banner">Заповнено з «strings-1-21.wav»: виміряно 19 з 21. Позначені струни перезапишіть — клацніть рядок.</p>
+        <p class="wf-note">The banner after «Заповнити з запису» (source + count) — UX choice.</p>
+        <div class="grid2">
+          <div>
+            <table class="rows" aria-label="Струни">
+              <thead><tr><th class="r">№</th><th>Нота</th><th class="r">Виміряно, Гц</th><th>Стан</th></tr></thead>
+              <tbody data-rows="s2b"></tbody>
+            </table>
+            <p class="legend2">Сіра нота — очікувана; чорна — пропонована за виміром; ✎ — задана вручну. Клацніть рядок, щоб записати струну ще раз.</p>
+          </div>
+          <aside class="rec card">
+            <div class="which"><span class="dim">Струна</span><span class="big">10</span></div>
+            <label>Очікувана нота <select><option>соль4</option></select></label>
+            <div class="meter" aria-label="Рівень"><i style="width: 74%"></i></div>
+            <p class="say"><span class="rec-dot"></span>Слухаю…</p>
+            <div class="actions"><button>Зупинити</button></div>
+          </aside>
+        </div>
+        <p class="wf-note">Row states: <b>не записано</b> (grey) · <b>measuring</b> (selected row, ● «Щипніть…» / «Слухаю…») · <b>✓</b> ok · <b>W14</b> «Не почув щипка» · <b>X2</b> «Два щипки — перезапишіть» (second peak within 6 dB) — both in <code>--bv-error</code> and count as not measured.<br /><b>X4</b> ⚠ «Перестройте струну й перезапишіть» (row 12): measured &gt; 50 cents from its note — here the note was set by hand (сі4) but the string still sounds сі♭. Does not block; shown in ink with ⚠ because the palette has no warning colour — UX choice.<br /><b>X7</b> «Змінено стрій — перезапишіть» (rows 16–17, old Hz struck out): after «Назад» and a transposition change, suggestions and priors are recomputed; rows whose prior moved &gt; 600 cents are marked and count as not measured. Since a transposition change moves every prior equally, in practice: |ΔT| ≤ 6 keeps all takes, |ΔT| ≥ 7 marks all of them. The wording is a UX choice.</p>
+      </div>
+      <footer>
+        <a href="#s1"><button>← Назад</button></a>
+        <span class="end"><span class="dim">Виміряно 15 з 21</span><button class="primary" disabled>Далі →</button></span>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ===================================================== 3 · Ноти (нова, з помилками) -->
+  <section class="state" data-state="s3" hidden>
+    <div class="wiz">
+      <header>
+        <h2>Нова бандура</h2>
+        <ol class="steps"><li class="done">1 Бандура</li><li class="done">2 Запис струн</li><li aria-current="step">3 Ноти</li></ol>
+        <a class="close" href="#confirm"><button title="Закрити">×</button></a>
+      </header>
+      <div class="body">
+        <p class="dim">«Бандура 2» · стрій −3 півтони · 21 струна виміряна. Перевірте ноти: пропоновані — за виміром, кожну можна змінити.</p>
+        <table aria-label="Ноти струн">
+          <thead><tr><th class="r">№</th><th>Нота</th><th>Звучить</th><th class="r">Виміряно, Гц</th><th class="r">Відхилення, цент</th><th></th></tr></thead>
+          <tbody data-rows="s3"></tbody>
+        </table>
+        <p class="wf-note"><b>W8</b>: a select per row, name + octave («соль3»); options = MIDI 24–96 (the <code>checkNotes</code> range). Default = the suggested note; a changed row shows ✎ and the suggestion it replaced. «Звучить» = with the transposition. «Відхилення» = measured vs the reference the string will get (<b>W3</b>: ET + transposition + the takes' offset). <b>X4</b>: &gt; 50 cents → ⚠ «Перестройте струну й перезапишіть», does not block (rows 8 and 12 here — set by hand, string not retuned).</p>
+        <ul class="problems" role="alert">
+          <li>Струни 7 і 8: однакова нота ре4.</li>
+          <li>Струна 12 (соль♯4) нижча за струну 11 (ля4): ноти мають іти вгору від 1 до 21.</li>
+        </ul>
+        <p class="wf-note"><b>W8</b> / <code>checkNotes</code>: notes unique and strictly rising 1 → 21; each message names both strings and both selects turn red. Wording is a draft — the final texts come from <code>checkNotes</code> (chunk 1).</p>
+      </div>
+      <footer>
+        <a href="#s2"><button>← Назад</button></a>
+        <span class="end"><span class="dim">Бандура з’явиться окремою вкладкою.</span><button class="primary" disabled>Зберегти</button></span>
+      </footer>
+      <div class="body" style="padding-top: 0"><p class="wf-note">«Зберегти» disabled while any message is shown. <b>X5</b>: one save (bandura + calibration in one transaction). <b>W7</b>: then the dialog closes and the new bandura's tab is selected, not made active. <b>X8</b>: calibration source in history = «Майстер» (or the file name when filled from one take and no row re-recorded). To re-record a string from here: «← Назад».</p></div>
+    </div>
+  </section>
+
+  <!-- ===================================================== 3 · Перекалібрування (попередження W11) -->
+  <section class="state" data-state="s3r" hidden>
+    <div class="wiz">
+      <header>
+        <h2>Калібрування «Моя бандура»</h2>
+        <ol class="steps"><li class="done">1 Бандура</li><li class="done">2 Запис струн</li><li aria-current="step">3 Ноти</li></ol>
+        <a class="close" href="#confirm"><button title="Закрити">×</button></a>
+      </header>
+      <div class="body">
+        <p class="dim">«Моя бандура» · стрій −3 півтони · 21 струна виміряна.</p>
+        <table aria-label="Ноти струн">
+          <thead><tr><th class="r">№</th><th>Нота</th><th>Звучить</th><th class="r">Виміряно, Гц</th><th class="r">Відхилення, цент</th><th></th></tr></thead>
+          <tbody data-rows="s3r"></tbody>
+        </table>
+        <p class="warn">⚠ Змінено ноти (струна 12). Композиції перерозкладуться за нотами; старі калібрування в історії стануть «інший стрій».</p>
+        <p class="wf-note"><b>W11</b>: one warning line, shown only when notes or the transposition differ from the stored ones (a name change alone shows nothing). <b>W12</b>: older calibrations then show «інший стрій» in history and lose «Зробити поточним». Here string 12 was retuned to сі and recorded again with that note as the prior (<b>W13</b>).<br /><b>W10</b>: «Відхилення» = vs the stored reference — kept for unchanged strings; only string 12 gets ET(сі4) + the bandura's existing offset.</p>
+      </div>
+      <footer>
+        <a href="#s2"><button>← Назад</button></a>
+        <span class="end"><span class="dim">Нове калібрування стане поточним.</span><button class="primary">Зберегти</button></span>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ===================================================== Закрити посередині (W15) -->
+  <section class="state" data-state="confirm" hidden>
+    <div data-clone="wiz-s2"></div>
+    <div class="scrim2"></div>
+    <div class="confirm-box" role="alertdialog" aria-labelledby="w15-title">
+      <h2 id="w15-title">Закрити майстер?</h2>
+      <p class="detail">Виміряне буде втрачено (4 струни).</p>
+      <div class="buttons"><a href="#s2"><button autofocus>Скасувати</button></a><a href="#s1"><button class="danger">Закрити</button></a></div>
+      <p class="wf-note"><b>W15</b>: ×, Escape or leaving the page with at least one measured string ask first, through the shared <code>Confirm</code> dialog; with none, the wizard closes silently. W15's text «Скасувати? Виміряне буде втрачено.» is split into title + detail with «Закрити» as the yes-button, because <code>Confirm</code>'s no-button is already «Скасувати» — UX choice. <b>W16</b>: takes live in memory only, so they are gone. <b>X6</b>: closing releases the mic.</p>
+    </div>
+  </section>
+</div>
+
+<nav class="wf-switch">
+  <a href="../page-wireframes/wireframes/instruments.html">Інструменти</a>
+  <a href="#s1">1 · Нова</a>
+  <a href="#s1r">1 · Перекалібрування</a>
+  <a href="#s1e">1 · Без бандур</a>
+  <a href="#s2">2 · Запис</a>
+  <a href="#s2b">2 · Стани рядків</a>
+  <a href="#s3">3 · Ноти</a>
+  <a href="#s3r">3 · Перекалібрування</a>
+  <a href="#confirm">Закрити посередині</a>
+  <a href="#" data-toggle="show-notes" onclick="event.preventDefault()">Нотатки</a>
+</nav>
+
+<script>
+  // «Моя бандура» (src/core/instrument/presets/my-bandura.ts): name, written MIDI, Hz. Measured = made-up cents.
+  const PRESET = [
+    ['Ре', 38, 59.5], ['Соль', 43, 82], ['Ля', 45, 91], ['ре', 50, 121], ['соль', 55, 162], ['ля', 57, 182], ['ре', 62, 244],
+    ['мі', 64, 273], ['фа', 65, 292], ['соль', 67, 326], ['ля', 69, 368], ['сі♭', 70, 390], ['до', 72, 435], ['ре', 74, 490.5],
+    ['мі', 76, 550], ['фа', 77, 582], ['соль', 79, 657], ['ля', 81, 733], ['сі♭', 82, 780], ['до', 84, 870], ['ре', 86, 980],
+  ];
+  const CENTS = [3, -6, 2, 8, -4, 1, 22, -3, 5, 0, 4, -9, 2, -18, 6, 1, -2, 7, 3, -5, 9];
+  const T = -3;
+  // as src/app/pages/instruments/wording.ts midiLabel / hzLabel / centsLabel
+  const PC = ['до', 'до♯', 'ре', 'мі♭', 'мі', 'фа', 'фа♯', 'соль', 'соль♯', 'ля', 'сі♭', 'сі'];
+  const L = (m) => PC[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
+  const HZ = (i, extra = 0) => (PRESET[i][2] * 2 ** ((CENTS[i] + extra) / 1200)).toFixed(1).replace('.', ',');
+  const SIGNED = (c) => (c > 0 ? '+' : c < 0 ? '−' : '') + Math.abs(c);
+
+  // ---- step 2 rows
+  const STATE = {
+    todo: '<span class="dim">не записано</span>',
+    pluck: '<span class="rec-dot"></span>Щипніть…',
+    listen: '<span class="rec-dot"></span>Слухаю…',
+    ok: '✓',
+    nopluck: '<span class="err">Не почув щипка</span>',
+    two: '<span class="err">Два щипки — перезапишіть</span>',
+    retune: '<b>⚠ Перестройте струну й перезапишіть</b>',
+    retakeT: '<span class="err">Змінено стрій — перезапишіть</span>',
+  };
+  function step2(states, manual = {}) {
+    return states
+      .map((st, i) => {
+        const midi = manual[i] ?? PRESET[i][1];
+        const measured = st === 'ok' || st === 'retune';
+        const note = manual[i] !== undefined ? `${L(midi)} ✎` : measured || st === 'retakeT' ? L(midi) : `<span class="dim">${L(midi)}</span>`;
+        const hz = measured ? HZ(i) : st === 'retakeT' ? `<s class="dim">${HZ(i)}</s>` : '—';
+        const sel = st === 'pluck' || st === 'listen';
+        return `<tr class="${sel ? 'sel' : ''}" title="Клацніть, щоб записати струну ${i + 1}"><td class="r num">${i + 1}</td><td>${note}</td><td class="r num">${hz}</td><td>${STATE[st]}</td></tr>`;
+      })
+      .join('');
+  }
+  const S2 = ['ok', 'ok', 'ok', 'ok', 'pluck', ...Array(16).fill('todo')];
+  const S2B = ['ok', 'ok', 'ok', 'ok', 'ok', 'nopluck', 'ok', 'two', 'ok', 'listen', 'ok', 'retune', 'ok', 'ok', 'ok', 'retakeT', 'retakeT', 'todo', 'todo', 'todo', 'todo'];
+
+  // ---- step 3 rows: set = {index: midi set by hand}, bad = indices failing checkNotes, extra = cents the string was retuned by
+  function options(selected) {
+    let o = '';
+    for (let m = 24; m <= 96; m++) o += `<option${m === selected ? ' selected' : ''}>${L(m)}</option>`;
+    return o;
+  }
+  function step3({ set = {}, bad = [], extra = {} }) {
+    return PRESET.map(([, midi], i) => {
+      const note = set[i] ?? midi;
+      // measured vs the note's reference: a hand-set note the string was not retuned to (extra) is ~100 cents per semitone off
+      const cents = CENTS[i] + (extra[i] ?? 0) - (note - midi) * 100;
+      const manual = set[i] !== undefined ? ` <span class="dim small">✎ пропонована ${L(midi)}</span>` : '';
+      const flag = Math.abs(cents) > 50 ? '<b>⚠ Перестройте струну й перезапишіть</b>' : '';
+      return `<tr><td class="r num">${i + 1}</td><td><select class="${bad.includes(i) ? 'bad' : ''}">${options(note)}</select>${manual}</td>` +
+        `<td>${L(note + T)}</td><td class="r num">${HZ(i, extra[i] ?? 0)}</td><td class="r num">${SIGNED(cents)}</td><td>${flag}</td></tr>`;
+    }).join('');
+  }
+
+  const fill = (key, html) => (document.querySelector(`[data-rows="${key}"]`).innerHTML = html);
+  fill('s2', step2(S2));
+  fill('s2b', step2(S2B, { 11: 71 }));
+  fill('s3', step3({ set: { 7: 62, 11: 68 }, bad: [6, 7, 10, 11] }));
+  fill('s3r', step3({ set: { 11: 71 }, extra: { 11: 100 } }));
+
+  // «Закрити посередині» shows the step-2 dialog behind the confirm
+  document.querySelectorAll('[data-clone]').forEach((slot) => {
+    const copy = document.getElementById(slot.dataset.clone).cloneNode(true);
+    copy.removeAttribute('id');
+    copy.querySelectorAll('.wf-note').forEach((n) => n.remove());
+    slot.replaceWith(copy);
+  });
+
+  // states: one at a time, chosen by the hash (no element has that id, so the page does not jump)
+  function show() {
+    const id = location.hash.slice(1) || 's1';
+    document.querySelectorAll('.state').forEach((s) => (s.hidden = s.dataset.state !== id));
+    document.querySelectorAll('.wf-switch a[href^="#"]:not([data-toggle])').forEach((a) => a.toggleAttribute('aria-current', a.getAttribute('href') === `#${id}`));
+    document.querySelector('.stage').scrollTop = 0;
+  }
+  addEventListener('hashchange', show);
+  show();
+</script>
+</body>
+</html>

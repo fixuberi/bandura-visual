@@ -1,6 +1,7 @@
 /**
  * What a calibration IS: per string, the measured Hz and its spectrum template, measured from one take of
- * «strings 1 → 21». Plain JSON-safe data (stored in the library, sent to a worker), versioned.
+ * «strings 1 → 21» (`calibrateStrings`) or from one take per string (the wizard, `calibrationFromStrings`). Plain
+ * JSON-safe data (stored in the library, sent to a worker), versioned; both ways give the same format.
  *
  * Templates live on a Hz grid (`hzStart + i·hzStep`, the FFT bins of the calibration take), not on FFT bins, so a
  * recording at another sample rate gets its templates by interpolation (`templateMatrix`).
@@ -21,7 +22,7 @@ export interface CalibratedString {
   readonly hz: number;
   /** 1200·log2(hz / presetHz). */
   readonly cents: number;
-  /** Seconds into the calibration take. */
+  /** Seconds into the take the string was measured from: the one 1 → 21 take, or that string's own wizard take (X8). */
   readonly onset: number;
   /** Mean magnitude spectrum 50–400 ms after the pluck, L2-normalised, on `RecordingCalibration.grid`. */
   readonly template: readonly number[];
