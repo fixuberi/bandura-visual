@@ -14,7 +14,7 @@
  *     prior       where the next take of the row is searched (X1): an unchanged string of a recalibration → its
  *                 `referenceHz` ±150 cents (the one-take path); else ET(row note, T) ±600 cents (W13)
  *     referenceHz what the string will store (W3 new: ET + T + the takes' offset; W10 recalibration: kept for an
- *                 unchanged string, else ET + T + the bandura's existing offset, the circular median of its references)
+ *                 unchanged string, else ET + T + the bandura's existing offset = `etOffsetCents`)
  *     state       unrecorded · ok · no-pluck · two-plucks (W14, X2) · retune-warning: > 50 cents from its reference,
  *                 still counts (X4) · transposition-changed: T moved the row's prior > 600 cents since its take (X7);
  *                 does not count, and its Hz takes no part in the suggestions
@@ -23,7 +23,7 @@
  *   wizardBandura(input, table, id, name)   save/bandura.ts — the def + its calibration (`calibrationFromStrings`)
  *   watchTake()                             take/watch.ts — when a live take ends (W14: 1.6 s after the pluck, 6 s cap)
  */
-import { checkNotes, equalTemperedHz, MY_BANDURA, referenceHz, STRING_COUNT, suggestNotes, type InstrumentDef, type NoteProblem } from '../instrument';
+import { checkNotes, equalTemperedHz, etOffsetCents, MY_BANDURA, referenceHz, STRING_COUNT, suggestNotes, type InstrumentDef, type NoteProblem } from '../instrument';
 import { SEARCH_CENTS, WIZARD_SEARCH_CENTS, type StringTake } from '../recognition/recording';
 
 export { wizardBandura } from './save/bandura';
@@ -108,7 +108,7 @@ export function wizardTable(input: WizardInput): WizardTable {
   });
   const suggestions = suggestNotes(valid, t);
   const suggest = stored === null || t !== stored.transposition;
-  const offset = stored ? suggestNotes(base.map((s) => s.referenceHz), stored.transposition).offsetCents : suggestions.offsetCents;
+  const offset = stored ? etOffsetCents(stored) : suggestions.offsetCents;
 
   const rows = base.map((s, i): WizardRow => {
     const suggested = suggest ? suggestions.notes[i] : null;

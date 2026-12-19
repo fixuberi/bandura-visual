@@ -165,7 +165,7 @@ describe('Transport', () => {
     t.load(timeline, myBandura, 80);
     await t.play();
     const load = FakeNode.last.sent.find((m) => m.type === 'load');
-    expect(load && load.type === 'load' && [...load.table.melody.hz]).toEqual([244]);
+    expect(load && load.type === 'load' && [...load.table.melody.hz]).toEqual([MY_BANDURA.strings[6].referenceHz]); // D4 = string 7 «ре»
     expect(FakeNode.last.sent.filter((m) => m.type === 'voice')).toEqual([{ type: 'voice', on: false }]);
     expect(t.state().voice).toBe(false);
     const states: boolean[] = [];

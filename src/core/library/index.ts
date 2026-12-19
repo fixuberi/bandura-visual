@@ -57,9 +57,11 @@
  *                           makes a fitting calibration the newest, and skipping would silently uncalibrate banduras whose
  *                           def was saved by `saveInstrument` without a new calibration.
  *
- * Opening (store/database.ts): Dexie versions 1–5; 3 turns every scanned composition into a scan
+ * Opening (store/database.ts): Dexie versions 1–6; 3 turns every scanned composition into a scan
  * (store/migration/v3-scans.ts); 5 adds `instruments` / `settings` and seeds «Моя бандура» once — upgrade for an old
- * database, `on('populate')` for a new one, never "when empty" (store/migration/v5-instruments.ts). Every open first
+ * database, `on('populate')` for a new one, never "when empty" (store/migration/v5-instruments.ts); 6 sets every
+ * bandura's `referenceHz` to ET + transposition + its offset (core/instrument `normalizeReferences`, BV-16 T2b): moved
+ * rows rev+1, calibrations untouched, `calibrationFits` judges them (store/migration/v6-references.ts). Every open first
  * hashes migrated scans and merges equal ones (store/migration/backfill-scans.ts, `on('ready')` — queries wait for it).
  * Score ⇄ stored doc: core/score `scoreToJson` / `scoreFromJson` (schemaVersion 1).
  * Folders: model/ — rows and returned types; store/ — Dexie schema and migrations; content/ — what "same content" and

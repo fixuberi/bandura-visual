@@ -219,8 +219,8 @@ describe('windowBlock: melody (voice part)', () => {
     };
     const m = buildEventTable(tl, myBandura).melody;
     expect([...m.on]).toEqual([0, 1]);
-    expect(m.hz[0]).toBe(244); // D4 = string «ре», not 293.7 Hz
-    expect(m.hz[1]).toBeCloseTo(292 * 2 ** (1 / 12), 9); // F♯4: no string, a semitone over «фа»
+    expect(m.hz[0]).toBe(MY_BANDURA.strings[6].referenceHz); // D4 = string 7 «ре» (≈ 244.6 Hz), not 293.7 Hz
+    expect(m.hz[1]).toBeCloseTo(MY_BANDURA.strings[8].referenceHz * 2 ** (1 / 12), 9); // F♯4: no string, a semitone over «фа»
     expect([...m.offT]).toEqual([1.5, 2]);
     expect([...m.offIdx]).toEqual([1, 0]);
   });

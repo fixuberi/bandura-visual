@@ -170,12 +170,13 @@ Other refactoring stories are added by the refactoring-sessions workflow.
   - [x] You: UI check
 
 ### BV-35 (Linear BV-16) Tuner
-- **Status:** ⬜ · **Priority:** High · **Estimate:** 3 · **Assignee:** agent:opus · **Depends on:** BV-34
+- **Status:** 🔄 (code done, waiting for UI check) · **Priority:** High · **Estimate:** 3 · **Assignee:** agent:opus · **Depends on:** BV-34 · **Plan:** [tuner/plan.md](../tuner/plan.md)
 - **What:** on the «Інструменти» page: microphone → current pitch live, deviation in cents from the string's note in the bandura's tuning (the instrument's transposition, D37).
+- **Changed vs this text (plan decisions T2 / T2b):** the target is not the bare equal-tempered note but ET + transposition + the bandura's own offset; for that, library v6 normalizes the stored `referenceHz` of every bandura, «Моя бандура» included (offset −16.4 c), so the strings table and the tuner agree.
 - **Done when:**
-  - [ ] The string is chosen manually or automatically (nearest)
-  - [ ] Response ≤ 100 ms, a stable reading on a decaying string
-  - [ ] Tests on the recordings from `inputs/recordings/`
+  - [x] The string is chosen manually or automatically (nearest)
+  - [x] Response ≤ 100 ms, a stable reading on a decaying string — algorithmic: first reading on the right string ≤ 75 ms after the pluck (median 48 ms) at 48 kHz, 80 ms at 44.1 kHz; no jitter on decay (T8, T9); perceived latency is your check
+  - [x] Tests on the recordings from `inputs/recordings/`
   - [ ] You: check with a bandura
 
 ## E5 Kobzar recording: bandura + voice (F11, D33)

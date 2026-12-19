@@ -5,8 +5,9 @@
  *
  *   InstrumentDef (model.ts)  what is stored per bandura (library row, worker job): id, name, transposition (whole
  *                             semitones, written → sounding), 21 strings { order, name, writtenMidi, referenceHz }.
- *                             «Моя бандура» = presets/my-bandura.ts (its measured table); a bandura made in the
- *                             wizard gets `referenceHz` = ET + transposition + the take's offset (W3; recalibration W10). Checked by
+ *                             Every stored `referenceHz` = ET + transposition + ONE offset per bandura (T2): «Моя бандура»
+ *                             = presets/my-bandura.ts (its PRD table, `MY_BANDURA_MEASURED`, normalized: offset −16.4 c);
+ *                             a bandura made in the wizard: the take's offset (W3; recalibration W10). Checked by
  *                             `checkInstrument` (check.ts): 21 strings, orders 1…21, unique notes, integer transposition.
  *   layout.ts                 the same for every bandura (D39), never stored: order → id `s${order}`, group, geometry.
  *   calibration (Tuning)      the active calibration of THIS bandura: measured Hz per string id.
@@ -25,9 +26,13 @@
  * notes/ answers «which written note is this pitch?»: `noteName` (Ukrainian pitch class, `spell()` spelling),
  *   `equalTemperedHz` (A4 = 440, sounding = written + transposition) and `suggestNote(s)`: nearest written note per
  *   measured Hz, after taking off the whole take's detune (circular median). Plain Hz in, no Instrument (calibration, wizard).
- *   For the bandura wizard: `referenceHz` (ET + transposition + offset, W3), `layoutPrior` (where to search a string
- *   before its note is set, X1) in notes/reference.ts; `checkNotes` (notes/check.ts): a row of 21 notes is set, in range,
- *   unique and rising — stricter than `checkInstrument`, which also runs on every stored row.
+ *   notes/targets.ts — what a string should sound at (T2): `referenceHz` (ET + transposition + offset, W3),
+ *   `etOffsetCents(def)` (the bandura's offset: S2 circular median of its references vs ET, `circularMedianCents`),
+ *   `tunerTargets(def)` (per string: written / sounding note, target Hz — the tuner's targets, BV-16) and
+ *   `normalizeReferences(def)` (every reference := its target; the preset and the library's v6 upgrade, T2b).
+ *   For the bandura wizard: `layoutPrior` (where to search a string before its note is set, X1) in notes/reference.ts;
+ *   `checkNotes` (notes/check.ts): a row of 21 notes is set, in range, unique and rising — stricter than
+ *   `checkInstrument`, which also runs on every stored row.
  *
  * Written note and real pitch differ on purpose: «Моя бандура» sounds ~a minor third below the names (PRD §3).
  */
@@ -38,10 +43,11 @@ import type { InstrumentDef, StringDef, Tuning } from './model';
 export type { InstrumentDef, Line, StringDef, StringGroup, StringSpec, Tuning } from './model';
 export { LAYOUT, STRING_COUNT, stringId, type StringPlace } from './layout';
 export { checkInstrument } from './check';
-export { MY_BANDURA } from './presets/my-bandura';
+export { MY_BANDURA, MY_BANDURA_MEASURED } from './presets/my-bandura';
 export { noteName } from './notes/names';
 export { equalTemperedHz, suggestNote, suggestNotes, type SuggestedNote, type SuggestedString, type Suggestions } from './notes/suggest';
-export { layoutPrior, referenceHz } from './notes/reference';
+export { layoutPrior } from './notes/reference';
+export { etOffsetCents, normalizeReferences, referenceHz, tunerTargets, type TunerTarget } from './notes/targets';
 export { checkNotes, NOTE_MAX, NOTE_MIN, type NoteProblem } from './notes/check';
 
 export interface Instrument {

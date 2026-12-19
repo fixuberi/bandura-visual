@@ -17,14 +17,37 @@ h2 {
   font-weight: 600;
 }
 
-// one column (no tuner yet, BV-35; no drawing, I8): keep the tables readable
-section {
+.cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 560px;
+  gap: 32px;
+  align-items: start;
+}
+
+// the tables stay readable (no drawing yet, I8)
+.main section {
   max-width: 760px;
   margin-top: 24px;
 }
 
-section + section {
+.main section + section {
   margin-top: 32px;
+}
+
+.tuner-col {
+  margin-top: 24px;
+}
+
+// narrow window: one column, the tuner above «Струни» (T17)
+@media (max-width: 1400px) {
+  .cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tuner-col {
+    order: -1;
+    max-width: 560px;
+  }
 }
 
 .dim {

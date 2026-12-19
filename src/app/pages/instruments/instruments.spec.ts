@@ -12,18 +12,21 @@ import { InstrumentSession } from '../../instrument/instrument-session';
 import { LIBRARY } from '../../library/library-session';
 import { PlayerSession } from '../../session/player-session';
 import { fakeCalibration, nextMillisecond, saveOtherBandura } from '../../testing/banduras';
+import { fakeTunerIo, pluck } from '../../testing/tuner-io';
 import { fakeWizardIo, smallTake } from '../../testing/wizard-io';
 import { RecordingRecognizer } from '../../transcription/recording-recognizer';
 import { SilentTransport } from '../../transport/silent-transport';
 import { TRANSPORT } from '../../transport/transport.token';
 import { ConfirmDialog } from '../../ui/confirm/confirm-dialog';
 import { InstrumentsPage } from './instruments';
+import { TUNER_IO } from './tuner/tuner-io';
 
 describe('InstrumentsPage', () => {
   let library: Library;
   let f: ComponentFixture<InstrumentsPage>;
   let el: HTMLElement;
   let dialog: HTMLDialogElement;
+  let tunerIo: ReturnType<typeof fakeTunerIo>;
 
   /** IndexedDB round trips, then a render. */
   const settle = async () => {
@@ -66,6 +69,7 @@ describe('InstrumentsPage', () => {
   };
 
   beforeEach(async () => {
+    tunerIo = fakeTunerIo();
     library = openLibrary({ indexedDB: new IDBFactory(), IDBKeyRange });
     TestBed.configureTestingModule({
       imports: [InstrumentsPage],
@@ -74,6 +78,7 @@ describe('InstrumentsPage', () => {
         { provide: TRANSPORT, useValue: new SilentTransport(() => 0) },
         { provide: LIBRARY, useValue: library },
         { provide: WIZARD_IO, useValue: fakeWizardIo().io },
+        { provide: TUNER_IO, useValue: tunerIo.io },
       ],
     });
     await TestBed.compileComponents(); // the page's @defer-ed wizard loads asynchronously
@@ -276,5 +281,32 @@ describe('InstrumentsPage', () => {
   it('history without calibrations: a short line', async () => {
     await start({ other: false });
     expect(el.querySelector('app-calibration-history')?.textContent?.trim()).toBe('Ще не відкалібровано.');
+  });
+
+  it('tuner: the card sits beside «Струни» (right column); the viewed tab sets its targets', async () => {
+    await start();
+    const cols = el.querySelector('.cols')!;
+    expect([...cols.children].map((c) => c.className)).toEqual(['main', 'tuner-col']);
+    expect(el.querySelector('.tuner-col h2')?.textContent).toBe('Тюнер');
+    await click(button('Слухати', el.querySelector('app-tuner')!));
+    const targetOf = (hz: number) => (tunerIo.sessions.at(-1)!.play(pluck(hz, 0.8)), settle());
+    // «Друга» has other notes: its string 1 is «Ре·2»
+    await click(tab('Друга'));
+    await targetOf(TestBed.inject(InstrumentSession).bandura('druha').def.strings[0].referenceHz);
+    expect(el.querySelector('app-tuner .big')?.textContent?.trim()).toBe('Ре·2');
+  });
+
+  it('tuner: opening the wizard stops listening, and it stays stopped after the wizard closes (T15)', async () => {
+    await start();
+    await click(button('Слухати', el.querySelector('app-tuner')!));
+    const session = tunerIo.sessions.at(-1)!;
+    expect(session.stopped).toBe(false);
+    await click(button('Калібрувати', menu('Друга')));
+    expect(wizardEl()).not.toBeNull();
+    expect(session.stopped).toBe(true);
+    await click(button('×', wizardEl()!));
+    expect(wizardEl()).toBeNull();
+    expect(button('Слухати', el.querySelector('app-tuner')!)).toBeTruthy();
+    expect(tunerIo.sessions).toHaveLength(1);
   });
 });

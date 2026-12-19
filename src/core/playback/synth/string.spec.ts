@@ -47,11 +47,11 @@ const rms = (x: Float32Array, from: number, to: number) => {
 };
 
 describe('Karplus-Strong string', () => {
-  it('string 7 (244 Hz) sounds within ±10 cents over 1 s', () => {
+  it('string 7 (its reference, ≈ 244.6 Hz) sounds within ±10 cents over 1 s', () => {
     const s7 = myBandura.strings[6];
-    expect(s7.hz).toBe(244);
+    expect(s7.hz).toBe(MY_BANDURA.strings[6].referenceHz);
     const pitch = estimatePitch(render(s7.hz, 1), SR, s7.hz);
-    expect(Math.abs(cents(pitch, 244))).toBeLessThan(10);
+    expect(Math.abs(cents(pitch, s7.hz))).toBeLessThan(10);
   });
 
   it.each([

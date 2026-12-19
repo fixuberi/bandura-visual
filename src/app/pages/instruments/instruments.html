@@ -10,12 +10,21 @@
   <p class="error" role="alert">{{ error }}</p>
 }
 
-<section>
-  <h2>Струни — {{ b.def.name }}</h2>
-  <app-strings-table [bandura]="b" />
-</section>
+<div class="cols">
+  <div class="main">
+    <section>
+      <h2>Струни — {{ b.def.name }}</h2>
+      <app-strings-table [bandura]="b" />
+    </section>
 
-<section>
-  <h2>Історія калібрувань</h2>
-  <app-calibration-history [bandura]="b" />
-</section>
+    <section>
+      <h2>Історія калібрувань</h2>
+      <app-calibration-history [bandura]="b" />
+    </section>
+  </div>
+
+  <section class="tuner-col">
+    <h2>Тюнер</h2>
+    <app-tuner [bandura]="b.def" [suspended]="!!launcher.start()" />
+  </section>
+</div>

@@ -41,14 +41,15 @@ WAV / take ─ core/recognition/recording ──────────┘
         → Score (linear quarters) ─ core/timeline buildTimeline(score, instrument) → Timeline (seconds, strings)
         → core/playback Transport (AudioWorklet, Karplus-Strong per string + sopilka voice)
 core/bandura-wizard — table of the setup wizard (21 takes → notes, `referenceHz`, state per string) → def + calibration;
-core/library — stores Scores, banduras, calibrations (Dexie); core/instrument — stored bandura def + 21-string layout + calibration → Instrument (reference vs sounding Hz), mapPitch / mapFrequency; core/recording — microphone → WAV
+core/library — stores Scores, banduras, calibrations (Dexie); core/instrument — stored bandura def + 21-string layout + calibration → Instrument (reference vs sounding Hz), mapPitch / mapFrequency; core/recording — microphone → WAV (`startRecording`) or live chunks for the tuner (`startListening`, nothing kept);
+core/tuner — live microphone chunks → pitch of the string being tuned (MPM + FFT refine) → string + cents against `tunerTargets(def)`
 ```
 
 Each module's `index.ts` is its entry point: its header comment explains how the module works and where each part lives. Read it before changing the module. Sub-folders are named after what they answer (`model/`, `store/`, `rules/`, `signal/`, …).
 
 ## Library (Dexie)
 
-- `core/library` = IndexedDB through Dexie, in the renderer (`openDb` in `store/database.ts`, DB `bandura-visual-library`). Tables (schema 5): `scans` (pages owner, type composition / exercise), `compositions` (`scanId`), `versions`, `pages`, `calibrations` (per instrument), `instruments` (banduras; «Моя бандура» seeded once by the v5 upgrade / on populate), `settings` (`activeInstrumentId`). Groups «Скани» / «Файли» / «Записи» are derived (`shelf()`, `trash()`).
+- `core/library` = IndexedDB through Dexie, in the renderer (`openDb` in `store/database.ts`, DB `bandura-visual-library`). Tables (schema 6; v6 sets every bandura's `referenceHz` to ET + transposition + its offset): `scans` (pages owner, type composition / exercise), `compositions` (`scanId`), `versions`, `pages`, `calibrations` (per instrument), `instruments` (banduras; «Моя бандура» seeded once by the v5 upgrade / on populate), `settings` (`activeInstrumentId`). Groups «Скани» / «Файли» / «Записи» are derived (`shelf()`, `trash()`).
 - Every operation is one Dexie transaction. A schema change is a new `dexie.version(n)` with an upgrade, never an edit of an old version.
 - Score ⇄ stored JSON goes through `core/score` `scoreToJson` / `scoreFromJson` (schemaVersion 1). Duplicates are detected by `contentHash`.
 - Rows carry `rev` and `deletedAt` for the planned Supabase sync (stories BV-50…52).

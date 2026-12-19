@@ -48,6 +48,24 @@ export function suggestNote(hz: number, transposition: number, offsetCents = 0):
 const wrap = (c: number) => c - 100 * Math.floor((c + 50) / 100);
 
 /**
+ * S2: the o in [−50, 50) that minimises Σ|wrap(rᵢ − o)| over residuals in cents, scanned at 0.1 cent; none → 0.
+ * Circular, because a plain median breaks when the residuals straddle ±50. A residual and the same one ± 100 give the
+ * same o, so a caller may measure against the nearest note or against the string's own note.
+ */
+export function circularMedianCents(residuals: readonly number[]): number {
+  let offsetCents = 0;
+  if (!residuals.length) return offsetCents;
+  let best = Infinity;
+  for (let i = 0; i < 1000; i++) {
+    const o = -50 + i / 10;
+    let cost = 0;
+    for (const r of residuals) cost += Math.abs(wrap(r - o));
+    if (cost < best - 1e-9) [best, offsetCents] = [cost, o];
+  }
+  return offsetCents;
+}
+
+/**
  * Notes for a whole take (strings in order, null = no measurement).
  *
  * offset (S2)  circular median of each string's cents vs its nearest equal-tempered note: the o in [−50, 50) that
@@ -57,21 +75,13 @@ const wrap = (c: number) => c - 100 * Math.floor((c + 50) / 100);
  * No measurements → offset 0, all null.
  */
 export function suggestNotes(hz: readonly (number | null)[], transposition: number): Suggestions {
-  const residuals = hz.flatMap((h) => {
-    if (h === null || !(h > 0)) return [];
-    const m = semis(h) * 100;
-    return [m - 100 * Math.round(m / 100)];
-  });
-  let offsetCents = 0;
-  if (residuals.length) {
-    let best = Infinity;
-    for (let i = 0; i < 1000; i++) {
-      const o = -50 + i / 10;
-      let cost = 0;
-      for (const r of residuals) cost += Math.abs(wrap(r - o));
-      if (cost < best - 1e-9) [best, offsetCents] = [cost, o];
-    }
-  }
+  const offsetCents = circularMedianCents(
+    hz.flatMap((h) => {
+      if (h === null || !(h > 0)) return [];
+      const m = semis(h) * 100;
+      return [m - 100 * Math.round(m / 100)];
+    }),
+  );
 
   const notes: (SuggestedString | null)[] = hz.map((h) => (h === null || !(h > 0) ? null : { ...suggestNote(h, transposition, offsetCents), clash: false }));
   for (let i = 0; i < notes.length; ) {
