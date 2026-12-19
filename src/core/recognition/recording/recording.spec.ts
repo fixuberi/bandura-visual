@@ -75,7 +75,7 @@ describe('recording → strings (method B, spike S3)', () => {
       expect(back).toEqual(cal);
       expect(cal).toMatchObject({ version: 1, instrumentId: 'my-bandura', sampleRate: 48000, grid: { hzStep: 48000 / 4096 } });
       for (const s of cal.strings) expect(Math.hypot(...s.template)).toBeCloseTo(1, 9);
-      expect(myBandura.strings[1].hz).toBe(82); // measured 80.2 Hz, the preset stays
+      expect(myBandura.strings[1].hz).toBe(MY_BANDURA.strings[1].referenceHz); // measured 80.2 Hz, the preset stays
       expect(() => checkCalibration({ ...cal, version: 2 })).toThrow(/версія/);
     });
 
@@ -94,7 +94,7 @@ describe('recording → strings (method B, spike S3)', () => {
     it('measures against referenceHz: an instrument already playing this calibration gives the same result (critic #1)', () => {
       const tuned = createInstrument(MY_BANDURA, cal);
       expect(tuned.strings[1].hz).toBe(cal.strings[1].hz); // plays the measured 80.2 Hz …
-      expect(tuned.strings[1].referenceHz).toBe(82); // … the reference stays the table
+      expect(tuned.strings[1].referenceHz).toBe(MY_BANDURA.strings[1].referenceHz); // … the reference stays the preset's
       const again = calibrateStrings(strings.samples, strings.sampleRate, tuned);
       expect(again.strings).toEqual(result.strings);
       expect(again.calibration).toEqual(cal);

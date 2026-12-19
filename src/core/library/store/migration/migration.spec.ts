@@ -1,10 +1,10 @@
 import Dexie from 'dexie';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { fixture } from '../../../fixtures/load';
-import { MY_BANDURA } from '../../../instrument';
+import { MY_BANDURA, MY_BANDURA_MEASURED, normalizeReferences, referenceHz, type InstrumentDef } from '../../../instrument';
 import { Fraction, importMusicXml, scoreToJson, type Score, type ScoreSource } from '../../../score';
 import { pagesHash } from '../../content/pages-hash';
-import { contentHash, openLibrary, type Library } from '../../index';
+import { calibrationFits, contentHash, openLibrary, type Library } from '../../index';
 import { DEFAULT_DB_NAME } from '../database';
 
 const T0 = Date.UTC(2026, 10, 1);
@@ -237,6 +237,118 @@ describe('library migration to banduras (v4 → v5)', () => {
     expect(await lib!.instruments()).toEqual([]);
     expect(await lib!.activeInstrument()).toBeNull();
     await expect(lib!.saveCalibration(cal('my-bandura', 59), 'x.wav')).rejects.toThrow('бандуру не знайдено: my-bandura');
+  });
+});
+
+/**
+ * A library written before BV-16 (Dexie version 5): «Моя бандура» stored with the PRD's measured table, a wizard bandura
+ * (already ET + T + offset), a deleted copy of the table; calibrations made against those references (`presetHz`).
+ * The v6 upgrade normalizes the references (T2b); calibrations stay as they are and still fit (±50 cents).
+ */
+describe('library migration to normalized references (v5 → v6)', () => {
+  let factory: IDBFactory;
+  let lib: Library | undefined;
+  const T = T0 + 300 * DAY;
+  const open = () => (lib = openLibrary({ indexedDB: factory, IDBKeyRange, now: () => T }));
+
+  beforeEach(() => (factory = new IDBFactory()));
+  afterEach(() => lib?.close());
+
+  const cents = (a: number, b: number) => 1200 * Math.log2(a / b);
+  /** Made by the wizard (W3): ET + T + the take's offset, an S2 grid value. */
+  const WIZARD: InstrumentDef = {
+    id: 'druha',
+    name: 'Друга',
+    transposition: -2,
+    strings: MY_BANDURA.strings.map((s) => ({ ...s, referenceHz: referenceHz(s.writtenMidi, -2, -31.1) })),
+  };
+  const OLD: InstrumentDef = { ...MY_BANDURA_MEASURED, id: 'old', name: 'Стара' };
+  const row = (def: InstrumentDef, day: number, rev: number, deletedAt: number | null = null) => ({
+    ...def,
+    createdAt: T0 + day * DAY,
+    updatedAt: T0 + (day + 1) * DAY,
+    rev,
+    deletedAt,
+    activeCalibrationId: null,
+  });
+  /** A calibration of all 21 strings: presetHz = the def's references then, measured 3 cents flat of them. */
+  const calibration = (id: string, def: InstrumentDef, day: number, deletedAt: number | null = null) => ({
+    id,
+    instrumentId: def.id,
+    createdAt: T0 + day * DAY,
+    sourceName: `${id}.wav`,
+    rev: 1,
+    deletedAt,
+    calibration: {
+      version: 1 as const,
+      instrumentId: def.id,
+      sampleRate: 48000,
+      grid: { hzStart: 58.59, hzStep: 11.72 },
+      strings: def.strings.map((s) => ({ stringId: `s${s.order}`, order: s.order, presetHz: s.referenceHz, hz: s.referenceHz * 2 ** (-3 / 1200), cents: -3, onset: s.order, template: [0.6, 0.8] })),
+    },
+  });
+  const ROWS = { mine: row(MY_BANDURA_MEASURED, 0, 1), wizard: row(WIZARD, 1, 3), old: row(OLD, 3, 2, T0 + 5 * DAY) };
+  const CALIBRATIONS = [
+    calibration('c1', MY_BANDURA_MEASURED, 1),
+    calibration('c2', MY_BANDURA_MEASURED, 2),
+    calibration('w1', WIZARD, 2),
+    calibration('o1', OLD, 4, T0 + 5 * DAY),
+  ];
+
+  async function seedV5(): Promise<void> {
+    const old = new Dexie(DEFAULT_DB_NAME, { indexedDB: factory, IDBKeyRange });
+    old.version(1).stores({ compositions: 'id, contentHash, updatedAt', versions: 'id, compositionId', scanPages: '[compositionId+index], compositionId' });
+    old.version(2).stores({ calibrations: 'id, instrumentId, createdAt' });
+    old.version(3).stores({ scans: 'id, pagesHash', compositions: 'id, contentHash, updatedAt, scanId', pages: '[scanId+index], scanId' });
+    old.version(4).stores({ scanPages: null });
+    old.version(5).stores({ instruments: 'id', settings: 'key' });
+    await old.open();
+    await old.table('instruments').bulkAdd(Object.values(ROWS));
+    await old.table('calibrations').bulkAdd(CALIBRATIONS);
+    await old.table('settings').add({ key: 'activeInstrumentId', value: 'druha', rev: 1, updatedAt: T0 });
+    old.close();
+  }
+
+  it('«Моя бандура» gets ET + T − 16.4 cents and rev+1; a wizard bandura is not written; calibrations untouched and still fit', async () => {
+    await seedV5();
+    open();
+    const { activeId, items } = await lib!.banduras();
+    expect(activeId).toBe('druha');
+    expect(items.map((i) => i.def)).toEqual([MY_BANDURA, WIZARD]);
+    expect(items.map((i) => [i.current?.id, i.history.map((h) => [h.id, h.fits])])).toEqual([
+      ['c2', [['c2', true], ['c1', true]]],
+      ['w1', [['w1', true]]],
+    ]);
+    expect((await lib!.activeInstrument())!.def).toEqual(WIZARD);
+
+    // How far «Моя бандура» moved: string 1 the most (+47.5 cents), every string inside the ±50 of calibrationFits.
+    const moved = MY_BANDURA.strings.map((s, i) => cents(s.referenceHz, MY_BANDURA_MEASURED.strings[i].referenceHz));
+    expect(moved[0]).toBeCloseTo(47.45, 2);
+    expect(Math.max(...moved.map(Math.abs))).toBe(Math.abs(moved[0]));
+    for (const c of CALIBRATIONS.slice(0, 2)) expect(calibrationFits(MY_BANDURA, c.calibration)).toBe(true);
+
+    lib!.close();
+    const raw = await dump(factory);
+    const instruments = byId(raw.rows['instruments']);
+    expect(instruments['my-bandura']).toEqual({ ...ROWS.mine, ...MY_BANDURA, rev: 2, updatedAt: T });
+    expect(instruments['druha']).toEqual(ROWS.wizard); // rev 3, updatedAt and references as they were
+    instruments['druha']['strings'].forEach((s: Row, i: number) => expect(Math.abs(cents(s['referenceHz'], WIZARD.strings[i].referenceHz))).toBeLessThan(0.01));
+    expect(instruments['old']).toEqual({ ...ROWS.old, ...normalizeReferences(OLD), rev: 3, updatedAt: T }); // deleted rows follow the rule too
+    expect(raw.rows['calibrations']).toEqual([...CALIBRATIONS].sort((a, b) => a.id.localeCompare(b.id))); // by key
+    expect(raw.rows['settings']).toEqual([{ key: 'activeInstrumentId', value: 'druha', rev: 1, updatedAt: T0 }]);
+
+    // reopening changes nothing
+    open();
+    await lib!.banduras();
+    lib!.close();
+    expect(await dump(factory)).toEqual(raw);
+  });
+
+  it('a new database seeds the normalized «Моя бандура» at rev 1', async () => {
+    open();
+    expect(await lib!.instruments()).toEqual([{ ...MY_BANDURA, createdAt: T, updatedAt: T }]);
+    lib!.close();
+    expect((await dump(factory)).rows['instruments']).toEqual([{ ...MY_BANDURA, createdAt: T, updatedAt: T, rev: 1, deletedAt: null, activeCalibrationId: null }]);
   });
 });
 

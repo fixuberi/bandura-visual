@@ -3,6 +3,7 @@ import type { CalibrationRow, CompositionRow, InstrumentRow, PageRow, ScanRow, S
 import { backfillScans } from './migration/backfill-scans';
 import { upgradeToScans } from './migration/v3-scans';
 import { seedInstruments, upgradeToInstruments } from './migration/v5-instruments';
+import { upgradeToNormalizedReferences } from './migration/v6-references';
 
 export const DEFAULT_DB_NAME = 'bandura-visual-library';
 
@@ -54,6 +55,12 @@ export function openDb(opts: DbOptions = {}, now: () => number = Date.now): Libr
     .version(5)
     .stores({ instruments: 'id', settings: 'key' })
     .upgrade((tx) => upgradeToInstruments(tx, now()));
+  // 6 (BV-16 T2b): every bandura's `referenceHz` := ET + transposition + its offset (store/migration/v6-references.ts).
+  // No index change. A new database seeds the already normalized «Моя бандура» (populate runs at the newest version).
+  dexie
+    .version(6)
+    .stores({})
+    .upgrade((tx) => upgradeToNormalizedReferences(tx, now()));
   dexie.on('populate', (tx) => seedInstruments(tx, now()));
   // Sticky: runs on every open of this instance. Dexie holds every other query until the returned promise settles.
   dexie.on('ready', (vip) => backfillScans(vip).catch((e) => console.error('[library] scan backfill failed; scans stay unmerged', e)), true);

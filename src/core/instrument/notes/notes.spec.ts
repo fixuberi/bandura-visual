@@ -1,4 +1,4 @@
-import { checkInstrument, checkNotes, equalTemperedHz, layoutPrior, MY_BANDURA, noteName, referenceHz, suggestNote, suggestNotes } from '../index';
+import { checkInstrument, checkNotes, equalTemperedHz, etOffsetCents, layoutPrior, MY_BANDURA, MY_BANDURA_MEASURED, noteName, normalizeReferences, referenceHz, suggestNote, suggestNotes, tunerTargets, type InstrumentDef } from '../index';
 
 /** The 21 Hz measured on the real take (spikes/recording-transcribe/out/calibration.json), «Моя бандура». */
 const REAL_TAKE_HZ = [
@@ -134,5 +134,70 @@ describe('wizard helpers (BV-14)', () => {
       expect(() => checkInstrument(swapped)).not.toThrow();
       expect(checkNotes(swapped.strings.map((s) => s.writtenMidi))).toHaveLength(1);
     });
+  });
+});
+
+describe('tuner targets (BV-16 T2)', () => {
+  /** A def with «Моя бандура» notes at transposition `t`, string i at ET + t + residuals[i] cents. */
+  const at = (residuals: readonly number[], t = T): InstrumentDef => ({
+    ...MY_BANDURA,
+    id: 'test',
+    transposition: t,
+    strings: MY_BANDURA.strings.map((s, i) => ({ ...s, referenceHz: referenceHz(s.writtenMidi, t, residuals[i]) })),
+  });
+  const cents = (a: number, b: number) => 1200 * Math.log2(a / b);
+  /** Strings of one pitch class, an octave apart in turn (D, G, A of the layout). */
+  const OCTAVES: [number, number][] = [[1, 4], [4, 7], [7, 14], [14, 21], [2, 5], [5, 10], [10, 17], [3, 6], [6, 11], [11, 18]];
+
+  it('etOffsetCents: one offset for the whole bandura; «Моя бандура» table = −16.4 (0.1-cent grid, S2)', () => {
+    expect(etOffsetCents(at(Array(21).fill(-20)))).toBeCloseTo(-20, 9);
+    expect(etOffsetCents(at(Array(21).fill(7), 2))).toBeCloseTo(7, 9);
+    expect(etOffsetCents(MY_BANDURA_MEASURED)).toBeCloseTo(-16.4, 9);
+    expect(etOffsetCents(MY_BANDURA)).toBeCloseTo(-16.4, 9);
+  });
+
+  it('etOffsetCents is circular: residuals straddling ±50 (a string nearer the next note) give a median near the edge', () => {
+    const high = [...Array(10).fill(48), 49, ...Array(10).fill(52)]; // 52 above its note = 48 under the next one
+    expect(etOffsetCents(at(high))).toBeCloseTo(49, 9);
+    expect(etOffsetCents(at(high.map((c) => -c)))).toBeCloseTo(-49, 9);
+    expect(etOffsetCents(at(Array(21).fill(50)))).toBeCloseTo(-50, 9); // in [−50, 50)
+  });
+
+  it('tunerTargets: bass → treble, sounding = written + T, target = ET + T + offset', () => {
+    const targets = tunerTargets({ ...MY_BANDURA_MEASURED, strings: [...MY_BANDURA_MEASURED.strings].reverse() });
+    expect(targets.map((x) => x.order)).toEqual(MY_BANDURA.strings.map((s) => s.order));
+    targets.forEach((x, i) => {
+      const s = MY_BANDURA.strings[i];
+      expect(x).toMatchObject({ order: s.order, name: s.name, writtenMidi: s.writtenMidi, soundingMidi: s.writtenMidi - 3 });
+      expect(cents(x.targetHz, equalTemperedHz(s.writtenMidi, T))).toBeCloseTo(-16.4, 9);
+      expect(x.targetHz).toBe(s.referenceHz); // the preset stores exactly these
+    });
+  });
+
+  it('tunerTargets: octave strings exactly 1200 cents apart (the PRD table was 29 cents off on 1 → 4)', () => {
+    const byOrder = new Map(tunerTargets(MY_BANDURA_MEASURED).map((x) => [x.order, x.targetHz]));
+    for (const [lo, hi] of OCTAVES) {
+      expect(MY_BANDURA.strings[hi - 1].writtenMidi - MY_BANDURA.strings[lo - 1].writtenMidi).toBe(12);
+      expect(cents(byOrder.get(hi)!, byOrder.get(lo)!)).toBeCloseTo(1200, 9);
+    }
+    const table = MY_BANDURA_MEASURED.strings;
+    expect(cents(table[3].referenceHz, table[0].referenceHz)).toBeCloseTo(1228.85, 2);
+  });
+
+  it('tunerTargets of a wizard bandura (already ET + T + offset) = its references', () => {
+    const def = at(Array(21).fill(-31.1), -2);
+    tunerTargets(def).forEach((x, i) => expect(Math.abs(cents(x.targetHz, def.strings[i].referenceHz))).toBeLessThan(1e-9));
+  });
+
+  it('normalizeReferences: pure, keeps everything but referenceHz, idempotent; the preset is the PRD table normalized', () => {
+    const input = structuredClone(MY_BANDURA_MEASURED);
+    const out = normalizeReferences(input);
+    expect(input).toEqual(MY_BANDURA_MEASURED);
+    expect(out).toEqual(MY_BANDURA);
+    expect({ ...out, strings: out.strings.map((s, i) => ({ ...s, referenceHz: input.strings[i].referenceHz })) }).toEqual(input);
+    const twice = normalizeReferences(out);
+    twice.strings.forEach((s, i) => expect(Math.abs(cents(s.referenceHz, out.strings[i].referenceHz))).toBeLessThan(1e-9));
+    const reversed = normalizeReferences({ ...input, strings: [...input.strings].reverse() });
+    expect(reversed.strings.map((s) => s.order)).toEqual([...input.strings].reverse().map((s) => s.order)); // its own order
   });
 });

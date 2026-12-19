@@ -1,4 +1,4 @@
-import { checkInstrument, createInstrument, equalTemperedHz, LAYOUT, MY_BANDURA, STRING_COUNT, type InstrumentDef, type Tuning } from './index';
+import { checkInstrument, createInstrument, equalTemperedHz, LAYOUT, MY_BANDURA, MY_BANDURA_MEASURED, STRING_COUNT, type InstrumentDef, type Tuning } from './index';
 
 const myBandura = createInstrument(MY_BANDURA);
 
@@ -36,11 +36,15 @@ describe('layout (D39)', () => {
 });
 
 describe('instrument: my bandura preset', () => {
-  it('is a valid def: transposition −3, table Hz as referenceHz', () => {
+  it('is a valid def: transposition −3, referenceHz = ET + T − 16.4 cents (the PRD table normalized, T2)', () => {
     expect(checkInstrument(MY_BANDURA)).toBe(MY_BANDURA);
     expect(MY_BANDURA.transposition).toBe(-3);
-    expect(MY_BANDURA.strings[0].referenceHz).toBe(59.5); // range midpoints
-    expect(MY_BANDURA.strings[13].referenceHz).toBe(490.5);
+    expect(MY_BANDURA.strings[0].referenceHz).toBeCloseTo(61.153, 3);
+    expect(MY_BANDURA.strings[13].referenceHz).toBeCloseTo(489.227, 3);
+    MY_BANDURA.strings.forEach((s) => expect(1200 * Math.log2(s.referenceHz / equalTemperedHz(s.writtenMidi, -3))).toBeCloseTo(-16.4, 9));
+    expect(MY_BANDURA_MEASURED.strings[0].referenceHz).toBe(59.5); // the table: range midpoints
+    expect(MY_BANDURA_MEASURED.strings[13].referenceHz).toBe(490.5);
+    expect(MY_BANDURA.strings.map(({ referenceHz: _, ...s }) => s)).toEqual(MY_BANDURA_MEASURED.strings.map(({ referenceHz: _, ...s }) => s));
   });
 
   it('becomes 21 playable strings with layout id, group and geometry', () => {
@@ -50,7 +54,7 @@ describe('instrument: my bandura preset', () => {
       expect(s.group).toBe(LAYOUT[i].group);
       expect(s.geometry).toEqual(LAYOUT[i].geometry);
     });
-    expect(myBandura.strings[6]).toMatchObject({ id: 's7', name: 'ре', writtenMidi: 62, referenceHz: 244, hz: 244 });
+    expect(myBandura.strings[6]).toMatchObject({ id: 's7', name: 'ре', writtenMidi: 62, referenceHz: MY_BANDURA.strings[6].referenceHz, hz: MY_BANDURA.strings[6].referenceHz });
   });
 
   it('exposes id, name and transposition', () => {
@@ -68,7 +72,7 @@ describe('createInstrument', () => {
   it('no calibration → sounds at referenceHz', () => {
     const inst = createInstrument(MY_BANDURA);
     for (const s of inst.strings) expect(s.hz).toBe(s.referenceHz);
-    expect(createInstrument(MY_BANDURA, null).strings[0].hz).toBe(59.5);
+    expect(createInstrument(MY_BANDURA, null).strings[0].hz).toBe(MY_BANDURA.strings[0].referenceHz);
   });
 
   it("this bandura's calibration → sounds at the measured Hz, reference kept", () => {
@@ -88,8 +92,8 @@ describe('createInstrument', () => {
     const cal = tuning('my-bandura', (o) => (o === 4 ? NaN : 100 + o), [2]);
     const inst = createInstrument(MY_BANDURA, cal);
     expect(inst.strings[0].hz).toBe(101);
-    expect(inst.strings[1].hz).toBe(82);
-    expect(inst.strings[3].hz).toBe(121);
+    expect(inst.strings[1].hz).toBe(MY_BANDURA.strings[1].referenceHz);
+    expect(inst.strings[3].hz).toBe(MY_BANDURA.strings[3].referenceHz);
     expect(inst.strings[4].hz).toBe(105);
   });
 

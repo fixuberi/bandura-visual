@@ -1,12 +1,16 @@
 import type { InstrumentDef, StringSpec } from '../model';
+import { normalizeReferences } from '../notes/targets';
 
 /**
- * «Моя бандура» (PRD §3): written notes and the measured table Hz as `referenceHz` — about 3 semitones under the
- * names and 6–64 cents flat of equal temperament, so the table is kept as it is, not derived (critic #7).
+ * «Моя бандура» (PRD §3): written notes, about 3 semitones under the names (T = −3). The PRD's measured table is kept
+ * below as the source, but it is not stored as is: it sits 6–64 cents flat of equal temperament, unevenly (octave
+ * strings 1 and 4 differ by 29 cents), so the tuner would keep octaves out of tune (BV-16 T2, critic #8). The stored
+ * `referenceHz` = ET + T + the table's offset (`normalizeReferences`: circular median, −16.4 cents) — the same rule as
+ * a wizard bandura and the library's v6 upgrade.
  * Ranges in the table use their midpoint (59–60 → 59.5, 489–492 → 490.5). The library seeds this def once.
  */
 const TABLE: [string, number, number][] = [
-  // name, written MIDI, Hz
+  // name, written MIDI, measured Hz
   ['Ре', 38, 59.5], // D2
   ['Соль', 43, 82], // G2
   ['Ля', 45, 91], // A2
@@ -30,9 +34,12 @@ const TABLE: [string, number, number][] = [
   ['ре', 86, 980], // D6
 ];
 
-export const MY_BANDURA: InstrumentDef = {
+/** The PRD table as a def (`referenceHz` = measured Hz): what «Моя бандура» rows stored before library v6. */
+export const MY_BANDURA_MEASURED: InstrumentDef = {
   id: 'my-bandura',
   name: 'Моя бандура',
   transposition: -3,
   strings: TABLE.map(([name, writtenMidi, referenceHz], i): StringSpec => ({ order: i + 1, name, writtenMidi, referenceHz })),
 };
+
+export const MY_BANDURA: InstrumentDef = normalizeReferences(MY_BANDURA_MEASURED);

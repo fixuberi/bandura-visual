@@ -47,6 +47,7 @@ Done when: string chosen manually or automatically (nearest); response ≤ 100 m
 | T18 | Viewed tab changes while listening | Targets switch at once; mode + manual number kept; smoothing reset | proposed |
 | T19 | chords.wav | No crash / no NaN; «Авто» names a chord string — logged only, not gated (polyphony is out of scope) | proposed (critic #6) |
 | T20 | `autocorrelate` | Exported from `signal/fft.ts` and imported from that file (not via `core/recognition/recording/index.ts`); signed (second FFT of |X|² or inverse); specced vs a time-domain sum | proposed (critic #14) |
+| T21 | Who keeps references normalized | Callers: the wizard (W3/W10) is the only writer of new defs; `saveBandura` does not normalize | proposed (chunk 1 question) |
 
 ## Design
 
@@ -72,8 +73,8 @@ Internals: `pitch/` (NSDF, peak pick full range or ±600 c), `track/` (ring buff
 ## Steps
 
 - [x] ✅ Plan v1, Q1–Q7, critic (2 blockers, 8 major, 10 minor), A–D, Q1 revisited → plan v2
-- [ ] Chunk 1 — targets: `tunerTargets`, `etOffsetCents`, `MY_BANDURA` references, Dexie v6 upgrade + specs (upgrade from a v5 fake library; wizard bandura unchanged; calibrations still fit; rev + 1) (code-writer, Opus — data migration) ← next
-- [ ] Chunk 2 — estimator: `autocorrelate` (T20), `core/tuner/pitch` + specs (synthetic tones from `calibration.json` `partials_db`, upper partials +0…15 c, 44.1/48 kHz → ±1 c; silence/noise → null; 50 Hz hum on s1 not pulled; locked ±600 c: 0 octave errors on the 21 strings at +0.3/+0.8/+1.5/+2.5 s; T5b comparison logged/gated) (code-writer, Opus)
+- [x] ✅ Chunk 1 — targets: `etOffsetCents` (shared `circularMedianCents`), `tunerTargets`, `normalizeReferences` (`notes/targets.ts`), `MY_BANDURA` = normalized `MY_BANDURA_MEASURED` (−16.4 c), Dexie v6 upgrade (moved rows rev + 1, calibrations untouched, all fit; s1 +47.5 c max); 639/639 specs, build, electron tsc green (code-writer, Opus)
+- [ ] Chunk 2 — estimator: `autocorrelate` (T20), `core/tuner/pitch` + specs (synthetic tones from `calibration.json` `partials_db`, upper partials +0…15 c, 44.1/48 kHz → ±1 c; silence/noise → null; 50 Hz hum on s1 not pulled; locked ±600 c: 0 octave errors on the 21 strings at +0.3/+0.8/+1.5/+2.5 s; T5b comparison logged/gated) (code-writer, Opus) ← next
 - [ ] Chunk 3 — tracker: `core/tuner/track` + `createTuner` (onset, lock after 2–3 hops, re-lock T10, EMA, hold, `level`) + specs: T8, T9, T10 mix, T17 neighbour (s11 +60 c → s12 ≈ −40), T19 chords, `free-play.wav` (no NaN, cost per hop logged); X/Y and gates → Log (code-writer, Opus)
 - [ ] Chunk 4 — mic: `startRecording` specs first (fake `getUserMedia` / `AudioContext` / `AudioWorkletNode`: error kinds, rate, chunks → take, `onLost`, none after stop, 1 s flush), then `openCapture` + `startListening` + specs (code-writer, Sonnet)
 - [ ] Chunk 5 — `TUNER_IO` + `TunerListener` + specs (start pauses playback; stop/destroy release; suspended stops and stays stopped; generation guard: destroy / suspended / device change during starting; onLost; error texts; device list after start; device change restarts; bandura change keeps mode) (angular-specialist, Opus)
@@ -89,3 +90,4 @@ Internals: `pitch/` (NSDF, peak pick full range or ±600 c), `track/` (ring buff
 | 2026-12-19 | Plan v1 from code reading: `measurePitch` offline-only → live estimator (T5); no streaming mic API → `startListening` (T7); Q1–Q7 open |
 | 2026-12-19 | Q1–Q7: all recommended. Critic: T8/T9 unmeetable as written (attack glide +18…45 c, decay drift 20–30 c), full-range auto → octave errors, W = 2048, Q1 → C proposed |
 | 2026-12-19 | Q1 revisited → ET + offset with a library upgrade (T2, T2b); A: show the glide smoothed; C: ≤ 100 ms algorithmic; D: level hint + recalibration line. Plan v2: 7 chunks |
+| 2026-12-19 | Chunk 1 done. Offset of «Моя бандура» −16.4 c; moves s1 +47.5 … s17 −10.5 c; v6 upgrade normalizes every row incl. soft-deleted, only moved rows get rev + 1; `referenceHz` moved to `notes/targets.ts` (import cycle); 5 spec files switched from literal Hz to `MY_BANDURA` references |
