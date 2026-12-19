@@ -13,6 +13,14 @@ export function peakOf(samples: Float32Array): number {
   return peak;
 }
 
+/** Root mean square of the chunk, linear (0 for an empty one). */
+export function rmsOf(samples: Float32Array): number {
+  if (!samples.length) return 0;
+  let sum = 0;
+  for (let i = 0; i < samples.length; i++) sum += samples[i] * samples[i];
+  return Math.sqrt(sum / samples.length);
+}
+
 /** Joins chunks into one array of `total` samples (total = sum of chunk lengths). */
 export function assemble(chunks: readonly Float32Array[], total: number): Float32Array {
   const out = new Float32Array(total);
