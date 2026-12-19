@@ -1,6 +1,6 @@
 # BV-16 (story BV-35) — Tuner
 
-Status: **final plan v2** · 2026-12-19 · branch `feat/bv-16-tuner` (from `main` after PR #15) · Linear BV-16 · objections: [critic-objections.md](critic-objections.md) · wireframe: [instruments.html](../page-wireframes/wireframes/instruments.html) «Тюнер» card (D38, W7)
+Status: **code done, UI check next** · 2026-12-19 · branch `feat/bv-16-tuner` (from `main` after PR #15) · Linear BV-16 · objections: [critic-objections.md](critic-objections.md) · wireframe: [instruments.html](../page-wireframes/wireframes/instruments.html) «Тюнер» card (D38, W7)
 
 ## Goal (story)
 
@@ -85,8 +85,8 @@ Internals: `pitch/` (NSDF, peak pick full range or ±600 c), `track/` (ring buff
 - [x] ✅ Chunk 4 — mic: 17 `startRecording` specs green on the old code first, then `openCapture` + `startListening` (`level()` = RMS of the last chunk, linear; `stop()` sync, idempotent, no flush) + 12 specs; fakes in `core/fixtures/fake-capture.ts` (build excludes `fixtures/`); recording + instrument specs 61/61, build, electron tsc green (code-writer, Sonnet; run in parallel with chunk 3)
 - [x] ✅ Chunk 5 — `TUNER_IO` + `TunerListener` (signals phase, error, devices, deviceId, mode, targets, reading, level, hearing ≥ −60 dBFS; setBandura, setMode, setDevice, start, stop, suspend; generation guard; device list re-read after every start) + shared fake `testing/tuner-io.ts`; 722/722 specs, build, electron tsc green (angular-specialist, Opus)
 - [x] ✅ Chunk 6 — `app-tuner` card per the wireframe (gauge, «Авто | Вручну», 21-button grid, level hint, recalibration line, error line) + page `.cols` grid (tuner first ≤ 1400 px), `centsDecimalLabel`; 737/737 specs, build 640.96 kB (no `@defer` needed), electron tsc green (angular-specialist, Sonnet)
-- [ ] Chunk 7 — docs + review (doc-writer, Sonnet): headers (`core/tuner`, `core/recording`, `core/instrument`, `core/library` v6, signal note, page), CLAUDE.md (schema 6, core flow), stories.md BV-35; all specs, build, electron tsc ← next
-- [ ] You: UI check with a bandura (response, decay, auto/manual, device, «Моя бандура» table after the upgrade)
+- [x] ✅ Chunk 7 — docs: headers checked (all current), CLAUDE.md (schema 6, core/tuner, startListening), stories.md BV-35 🔄, banduras N2; 737/737 specs, build 640.96 kB, electron tsc green (doc-writer, Sonnet)
+- [ ] You: UI check with a bandura (response, decay, auto/manual, device, «Моя бандура» table after the upgrade) ← next
 - [ ] PR to main, Linear BV-16 Done
 
 ## Log
@@ -102,3 +102,4 @@ Internals: `pitch/` (NSDF, peak pick full range or ±600 c), `track/` (ring buff
 | 2026-12-19 | Chunk 3 done (resumed after a usage limit). T9 ≤ 1 c per hop held on 2141/2282 hops; the rest = real glide (attack ≤ 4.5 c/hop, s1 drift −22 → −65 c over 1.3 s) → measured gates (T9); T22 ramp instead of a switch; T24, T25 added |
 | 2026-12-19 | Chunk 5 done. `start()` before `setBandura` is a no-op; `stop()` keeps `error` until the next start; `targets` signal added for the card |
 | 2026-12-19 | Chunk 6 done; choices beyond the wireframe → T27 |
+| 2026-12-19 | Chunk 7 done; code complete, waiting for your UI check (T9 gates, T24, T26, T27 proposed — confirm there) |

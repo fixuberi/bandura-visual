@@ -45,7 +45,7 @@ Story: [stories.md → BV-30](../v2-redesign-and-replan/stories.md) · decisions
 | # | Question | Answer | Status |
 |---|---|---|---|
 | N1 | Where the active bandura is kept | Library DB (`settings`); syncs later (BV-50/51) | approved |
-| N2 | Hz of a bandura without calibration (not «Моя бандура») | ET from written note + transposition, A4 = 440, stored as `referenceHz` at creation. «Моя бандура» keeps its measured table. For wizard-made / recalibrated banduras `referenceHz` = ET + transposition + the take's offset (BV-14 W3 / W10) | approved |
+| N2 | Hz of a bandura without calibration (not «Моя бандура») | ET from written note + transposition, A4 = 440, stored as `referenceHz` at creation. «Моя бандура» keeps its measured table. For wizard-made / recalibrated banduras `referenceHz` = ET + transposition + the take's offset (BV-14 W3 / W10). Since BV-16 (library v6) every bandura's `referenceHz` = ET + T + its own offset, «Моя бандура» too (T2 / T2b: its measured table is normalized, offset −16.4 c) | approved |
 | N3 | Changing the active bandura while a piece plays | Recompute strings, «поза строєм», Hz; keep position and play state | approved |
 | N4 | «грає на «…»» in the piece header | Show it now; UI check | approved |
 | N5 | Transposition unit | Whole semitones; fine offset lives in `referenceHz` / calibration | approved |
