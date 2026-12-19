@@ -87,7 +87,8 @@ Internals: `pitch/` (NSDF, peak pick full range or ±600 c), `track/` (ring buff
 - [x] ✅ Chunk 6 — `app-tuner` card per the wireframe (gauge, «Авто | Вручну», 21-button grid, level hint, recalibration line, error line) + page `.cols` grid (tuner first ≤ 1400 px), `centsDecimalLabel`; 737/737 specs, build 640.96 kB (no `@defer` needed), electron tsc green (angular-specialist, Sonnet)
 - [x] ✅ Chunk 7 — docs: headers checked (all current), CLAUDE.md (schema 6, core/tuner, startListening), stories.md BV-35 🔄, banduras N2; 737/737 specs, build 640.96 kB, electron tsc green (doc-writer, Sonnet)
 - [ ] You: UI check with a bandura (response, decay, auto/manual, device, «Моя бандура» table after the upgrade) ← next
-- [ ] PR to main, Linear BV-16 Done
+- [x] ✅ PR #16 to main (2026-12-19, opened before the UI check at your request)
+- [ ] Linear BV-16 Done (after the UI check)
 
 ## Log
 
@@ -103,3 +104,4 @@ Internals: `pitch/` (NSDF, peak pick full range or ±600 c), `track/` (ring buff
 | 2026-12-19 | Chunk 5 done. `start()` before `setBandura` is a no-op; `stop()` keeps `error` until the next start; `targets` signal added for the card |
 | 2026-12-19 | Chunk 6 done; choices beyond the wireframe → T27 |
 | 2026-12-19 | Chunk 7 done; code complete, waiting for your UI check (T9 gates, T24, T26, T27 proposed — confirm there) |
+| 2026-12-19 | PR #16 opened (8 commits); UI check still open |
