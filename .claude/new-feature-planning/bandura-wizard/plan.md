@@ -70,7 +70,8 @@ Done when: launched from «Інструменти» → «Додати банд�
 - [x] ✅ Chunk 5 — calibration panel + recognizer calibrate/pending/panel removed, recorder button and the open dialog's «Калібрувати» → wizard (active bandura), `NO_CALIBRATION_TEXT` reworded, `InstrumentSession.add()` removed, «Відкрити файл…» error shown in the wizard, audio smoke drives the wizard; 631/631 specs, build 639.50 kB, electron tsc green (angular-specialist, Sonnet)
 - [x] ✅ Chunk 6 — docs: module headers, stories.md, N2 note in banduras plan; review: all specs, build, electron tsc (doc-writer, Sonnet): headers current, `core/instrument` + `dsp-client` headers fixed, CLAUDE.md, stories.md BV-33 🔄, banduras N2 note; 631/631, 639.50 kB, electron tsc green
 - [x] ✅ You: UI check with a bandura and with `strings-1-21.wav` (passed 2026-12-19)
-- [ ] PR to main ← next, Linear BV-14 Done
+- [x] ✅ PR #15 to main (2026-12-19)
+- [ ] Linear BV-14 Done (after merge) ← next
 
 ## Log
 
