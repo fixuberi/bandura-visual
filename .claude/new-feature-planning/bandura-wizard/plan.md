@@ -1,6 +1,6 @@
 # BV-14 (story BV-33) — Bandura setup wizard
 
-Status: **code done, UI check next** · 2026-12-19 · chunks 1–2 merged (PR #14), chunks 3–6 on `feat/bv-14-wizard-ui` (from `main`) · Linear BV-14 · objections: [critic-objections.md](critic-objections.md)
+Status: **done, PR open** · 2026-12-19 · chunks 1–2 merged (PR #14), chunks 3–6 on `feat/bv-14-wizard-ui` (from `main`) · Linear BV-14 · objections: [critic-objections.md](critic-objections.md)
 
 ## Goal (story)
 
@@ -69,8 +69,8 @@ Done when: launched from «Інструменти» → «Додати банд�
 - [x] ✅ Chunk 4 — `BanduraWizardDialog` (3 step components, lazy chunk 48.60 kB), `WizardLauncher` (W5 auto-open, leave guard `canDeactivate`), «+ Додати бандуру» / «(Пере)калібрувати» → wizard, W7 tab after save, menu text-trigger look; 642/642 specs, build 641.92 kB, electron tsc green (angular-specialist, Opus)
 - [x] ✅ Chunk 5 — calibration panel + recognizer calibrate/pending/panel removed, recorder button and the open dialog's «Калібрувати» → wizard (active bandura), `NO_CALIBRATION_TEXT` reworded, `InstrumentSession.add()` removed, «Відкрити файл…» error shown in the wizard, audio smoke drives the wizard; 631/631 specs, build 639.50 kB, electron tsc green (angular-specialist, Sonnet)
 - [x] ✅ Chunk 6 — docs: module headers, stories.md, N2 note in banduras plan; review: all specs, build, electron tsc (doc-writer, Sonnet): headers current, `core/instrument` + `dsp-client` headers fixed, CLAUDE.md, stories.md BV-33 🔄, banduras N2 note; 631/631, 639.50 kB, electron tsc green
-- [ ] You: UI check with a bandura and with `strings-1-21.wav` ← next
-- [ ] PR to main, Linear BV-14 Done
+- [x] ✅ You: UI check with a bandura and with `strings-1-21.wav` (passed 2026-12-19)
+- [ ] PR to main ← next, Linear BV-14 Done
 
 ## Log
 
