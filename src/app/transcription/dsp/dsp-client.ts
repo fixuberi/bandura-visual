@@ -17,13 +17,6 @@ export function isDspCancelled(e: unknown): e is DspCancelled {
 }
 
 /**
- * Runs a DSP job (calibration / one wizard string / transcription) in a fresh Web Worker that is terminated afterwards (its memory —
- * ≈ 25 MB per minute of audio — goes with it). Without Worker (unit tests in jsdom) the same code runs inline.
- * The PCM is copied into the worker (structured clone), so the caller's take stays usable.
- * `signal` (transcription): aborting terminates the worker and rejects with DspCancelled; inline, the job runs on but
- * its reply is dropped.
- */
-/**
  * Against the strings' `referenceHz` of `instrument` (core/recognition/recording `calibrateStrings`). `strings` = its
  * accepted rows as per-string measurements (`oneTakeStrings`, the wizard's fill).
  */
@@ -66,6 +59,13 @@ export function runTranscription(
   });
 }
 
+/**
+ * Runs a DSP job (`runCalibration` = a 1 → 21 take, `runMeasureString` = one wizard string, `runTranscription`) in a fresh Web Worker that is terminated afterwards (its memory —
+ * ≈ 25 MB per minute of audio — goes with it). Without Worker (unit tests in jsdom) the same code runs inline.
+ * The PCM is copied into the worker (structured clone), so the caller's take stays usable.
+ * `signal` (transcription): aborting terminates the worker and rejects with DspCancelled; inline, the job runs on but
+ * its reply is dropped.
+ */
 type Final = Exclude<DspReply, { kind: 'progress' } | { kind: 'error' }>;
 
 function run(job: DspJob, progress?: Progress, signal?: AbortSignal): Promise<Final> {
