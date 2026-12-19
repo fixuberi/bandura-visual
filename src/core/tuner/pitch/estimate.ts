@@ -12,7 +12,8 @@ import { searchBounds, type PitchSearch } from './search';
  *             because ±600 c holds no octave but does hold 4f/3 and 4f/5, which score 0.8–0.9 on a string whose
  *             4th partial dominates (string 1: fundamental −32 dB) and won 59 / 4959 readings of strings-1-21.wav at 0.9
  *   peak      parabola through n(τ−1..τ+1) → τ*, clarity = its height
- *   gates     RMS < MIN_RMS → null (silence); clarity < MIN_CLARITY → null (noise, decayed string, chord mush)
+ *   gates     RMS < MIN_RMS → null (silence); clarity < `minClarity` (MIN_CLARITY) → null (noise, decayed string, chord
+ *             mush). The tracker's lock votes pass a lower one (track/tracker.ts VOTE_CLARITY): they must agree anyway
  * Returns the period's Hz: on a stiff string it is pulled towards the strong upper partials (critic #7) — see refine.ts.
  */
 export interface PitchEstimate {
@@ -44,7 +45,13 @@ function buffers(w: number): Scratch {
 }
 
 /** Hz of one frame (length = W, `windowSize`), or null below the RMS / clarity gates or with no peak in the search. */
-export function estimatePitch(frame: ArrayLike<number>, sampleRate: number, search: PitchSearch, keyMax = 'priorHz' in search ? PRIOR_KEY_MAX : KEY_MAX): PitchEstimate | null {
+export function estimatePitch(
+  frame: ArrayLike<number>,
+  sampleRate: number,
+  search: PitchSearch,
+  keyMax = 'priorHz' in search ? PRIOR_KEY_MAX : KEY_MAX,
+  minClarity = MIN_CLARITY,
+): PitchEstimate | null {
   const w = frame.length;
   let energy = 0;
   for (let i = 0; i < w; i++) energy += frame[i] * frame[i];
@@ -94,6 +101,6 @@ export function estimatePitch(frame: ArrayLike<number>, sampleRate: number, sear
   const den = a - 2 * b + c;
   const d = den < 0 ? (0.5 * (a - c)) / den : 0;
   const clarity = b - 0.25 * (a - c) * d;
-  if (!(clarity >= MIN_CLARITY)) return null;
+  if (!(clarity >= minClarity)) return null;
   return { hz: sampleRate / (pick + d), clarity: Math.min(1, clarity), rms };
 }
