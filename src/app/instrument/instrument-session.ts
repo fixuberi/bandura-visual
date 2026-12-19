@@ -40,6 +40,7 @@ const EMPTY: State = { ...FALLBACK, empty: true };
  *   saveBandura(def, cal, sourceName)    BV-14 wizard: library `saveBandura` (def + calibration, one transaction, X5) → ONE read, so
  *                                        at most one `player.setInstrument`. The new bandura is not made active (W7). False on an
  *                                        error (also without a library).
+ *   newName()                            «Бандура N» for a new bandura (the wizard's default name).
  *   empty                                signal: the library has no live banduras (W5: the wizard opens itself); the session
  *                                        still plays «Моя бандура». False without a library.
  *   rename(id, name)                     `renameInstrument` → read.
@@ -182,8 +183,8 @@ export class InstrumentSession {
     if (n === this.reads) this.apply(next);
   }
 
-  /** «Бандура N»: N = count + 1, skipping names already taken. */
-  private newName(): string {
+  /** «Бандура N»: N = count + 1, skipping names already taken (`add()`, and the wizard's default name). */
+  newName(): string {
     const taken = new Set(this.banduras().map((b) => b.def.name));
     let n = this.banduras().length + 1;
     while (taken.has(`Бандура ${n}`)) n++;

@@ -7,6 +7,7 @@ import {
   calibrationFromStrings,
   checkCalibration,
   measureString,
+  oneTakeStrings,
   transcribeRecording,
   type CalibrationResult,
   type StringMeasurement,
@@ -101,12 +102,44 @@ describe('bandura wizard: a take per string', () => {
     expect(other.strings[0].presetHz).toBe(equalTemperedHz(38, T));
   });
 
-  it('calibrationFromStrings throws (Ukrainian) on a missing string, a count ≠ 21, another sample rate, a bad def', () => {
+  it('calibrationFromStrings throws (Ukrainian) on a missing string, a count ≠ 21, a bad def (another sample rate: no throw, X12)', () => {
     expect(() => calibrationFromStrings(MY_BANDURA, measured.slice(0, 20))).toThrow(/21 виміряних струн/);
     expect(() => calibrationFromStrings(MY_BANDURA, measured.map((m, i) => (i === 4 || i === 6 ? null : m)))).toThrow(/не виміряно струни 5, 7/);
     const at44 = { ...measured[2], sampleRate: 44100, grid: { hzStart: 0, hzStep: 44100 / 4096 } };
-    expect(() => calibrationFromStrings(MY_BANDURA, measured.map((m, i) => (i === 2 ? at44 : m)))).toThrow(/струни 3 .*частотою дискретизації/);
+    expect(() => calibrationFromStrings(MY_BANDURA, measured.map((m, i) => (i === 2 ? at44 : m)))).not.toThrow(); // X12: interpolated, no longer rejected
     expect(() => calibrationFromStrings({ ...MY_BANDURA, strings: MY_BANDURA.strings.slice(1) }, measured)).toThrow(/бандура/);
+  });
+
+  it('X12: a take at another sample rate is interpolated onto the grid of the first take (template cosine ≥ 0.99, same Hz)', () => {
+    const { y } = cut(3);
+    const n = Math.floor((y.length * 44100) / sr);
+    const y44 = Float32Array.from({ length: n }, (_, k) => {
+      const p = (k * sr) / 44100;
+      const i = Math.floor(p);
+      return i + 1 < y.length ? y[i] + (y[i + 1] - y[i]) * (p - i) : y[i];
+    });
+    const m44 = ok(measureString(y44, 44100, layoutPrior(3, T)));
+    expect(m44.sampleRate).toBe(44100);
+    expect(m44.template.length).not.toBe(measured[2].template.length);
+    const cal = calibrationFromStrings(MY_BANDURA, measured.map((m, i) => (i === 2 ? m44 : m)));
+    expect(cal).toMatchObject({ sampleRate: 48000, grid: one.calibration!.grid });
+    expect(cal.strings[2].template).toHaveLength(measured[2].template.length);
+    expect(cal.strings[2].hz).toBe(m44.hz);
+    expect(Math.abs(cents(m44.hz, measured[2].hz))).toBeLessThan(2);
+    expect(cosine(cal.strings[2].template, measured[2].template)).toBeGreaterThanOrEqual(0.99);
+    expect(Math.hypot(...cal.strings[2].template)).toBeCloseTo(1, 9);
+    expect(cal.strings[3].template).toEqual(measured[3].template);
+  });
+
+  it('oneTakeStrings (W9): the one-take rows as per-string measurements, same Hz, onset and template', () => {
+    const rows = oneTakeStrings(strings.samples, sr, one);
+    expect(rows).toHaveLength(21);
+    rows.forEach((m, i) => {
+      const c = one.calibration!.strings[i];
+      expect(m).toEqual({ kind: 'ok', onset: c.onset, hz: c.hz, template: c.template, grid: one.calibration!.grid, sampleRate: sr });
+    });
+    const bad = { ...one, strings: one.strings.map((s, i) => (i === 4 ? { ...s, ok: false } : s)) };
+    expect(oneTakeStrings(strings.samples, sr, bad).map((m, i) => (m ? null : i + 1)).filter(Boolean)).toEqual([5]);
   });
 
   it('transcription parity: chords.wav with the wizard calibration ≈ the one-take one (≥ 98 % onsets ±1.5 ms)', () => {

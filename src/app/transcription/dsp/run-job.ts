@@ -1,5 +1,5 @@
 import { createInstrument } from '../../../core/instrument';
-import { calibrateStrings, transcribeRecording } from '../../../core/recognition/recording';
+import { calibrateStrings, measureString, oneTakeStrings, transcribeRecording } from '../../../core/recognition/recording';
 import type { DspJob, DspReply } from './protocol';
 
 /** The job itself, the same in the worker and on the main thread (fallback where there is no Worker, e.g. tests). */
@@ -9,7 +9,10 @@ export function runJob(job: DspJob, reply: (r: DspReply) => void): void {
   try {
     if (job.kind === 'calibrate') {
       const result = calibrateStrings(job.samples, job.sampleRate, createInstrument(job.instrument));
-      reply({ kind: 'calibrated', result, seconds: seconds() });
+      reply({ kind: 'calibrated', result, strings: oneTakeStrings(job.samples, job.sampleRate, result), seconds: seconds() });
+    } else if (job.kind === 'measure-string') {
+      const take = measureString(job.samples, job.sampleRate, job.priorHz, job.searchCents);
+      reply({ kind: 'measured', take, seconds: seconds() });
     } else {
       let last = -1;
       const tr = transcribeRecording(job.samples, job.sampleRate, job.calibration, {

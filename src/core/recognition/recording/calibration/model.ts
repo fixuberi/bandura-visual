@@ -68,14 +68,9 @@ export function templateMatrix(
   const matrix = new Float64Array(rows * bins);
   const { hzStart, hzStep } = cal.grid;
   cal.strings.forEach((s, r) => {
-    const t = s.template;
     let norm = 0;
     for (let b = 0; b < bins; b++) {
-      const pos = (((lo + b) * sampleRate) / nFft - hzStart) / hzStep;
-      const i = Math.floor(pos + 1e-9);
-      const frac = Math.max(0, pos - i);
-      let v = 0;
-      if (i >= 0 && i < t.length) v = frac < 1e-9 || i + 1 >= t.length ? t[i] : t[i] + (t[i + 1] - t[i]) * frac;
+      const v = templateValue(s.template, (((lo + b) * sampleRate) / nFft - hzStart) / hzStep);
       matrix[r * bins + b] = v;
       norm += v * v;
     }
@@ -85,4 +80,12 @@ export function templateMatrix(
   const flat = 1 / Math.sqrt(bins);
   for (let b = 0; b < bins; b++) matrix[(rows - 1) * bins + b] = flat;
   return { matrix, rows, bins };
+}
+
+/** A template's value at fractional index `pos` of its grid: linear between neighbours, 0 outside (templateMatrix, X12). */
+export function templateValue(t: readonly number[], pos: number): number {
+  const i = Math.floor(pos + 1e-9);
+  const frac = Math.max(0, pos - i);
+  if (i < 0 || i >= t.length) return 0;
+  return frac < 1e-9 || i + 1 >= t.length ? t[i] : t[i] + (t[i + 1] - t[i]) * frac;
 }
