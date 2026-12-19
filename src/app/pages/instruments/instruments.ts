@@ -6,6 +6,7 @@ import { PlayerSession } from '../../session/player-session';
 import { BanduraTabs } from './bandura-tabs/bandura-tabs';
 import { CalibrationHistory } from './calibration-history/calibration-history';
 import { StringsTable } from './strings-table/strings-table';
+import { Tuner } from './tuner/tuner';
 
 /**
  * «Інструменти» (BV-34): the banduras, one shown at a time. How it works:
@@ -22,11 +23,14 @@ import { StringsTable } from './strings-table/strings-table';
  *   calibration-history/  its calibrations, newest first; «Зробити поточним» pins one (I9, I10).
  *   wording.ts    texts: meta line, plurals, «фа♯4», Hz / cents, the delete question, DEVIATION_LIMIT_CENTS.
  *   Below the tabs: the player's error line.
- * Not here (yet): the tuner (BV-35) and the bandura drawing (I8).
+ *   tuner/        the «Тюнер» card (BV-16): microphone, big string name, cents gauge, 21-string picker. Gets the viewed def
+ *                 and is suspended while the wizard is open. Layout: strings + history left, the card 560 px right; below
+ *                 ~1400 px the card goes above «Струни» (T17).
+ * Not here (yet): the bandura drawing (I8).
  */
 @Component({
   selector: 'app-instruments-page',
-  imports: [BanduraTabs, StringsTable, CalibrationHistory, BanduraWizardDialog],
+  imports: [BanduraTabs, StringsTable, CalibrationHistory, Tuner, BanduraWizardDialog],
   templateUrl: './instruments.html',
   styleUrl: './instruments.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -53,6 +53,7 @@ Done when: string chosen manually or automatically (nearest); response ≤ 100 m
 | T24 | Smoothing on a same-string re-pluck | Continuous (re-pluck = onset + ≥ 12 dB level rise restarts the refine, not the EMA); EMA restarts on lock change, hold, `setTargets`/`setMode`, `reset` | proposed (chunk 3) |
 | T25 | Pluck over a ringing string | "Partials that rose since the onset" picks the candidate; the new lock reads its own FFT peak ±100 c; flux without a level rise only starts a search («Авто») | ✅ chunk 3 (T10 needed it) |
 | T26 | Clicking a string number (chunk 5 question) | Any number, the auto-locked one included → «Вручну» on that string (T4); «Слухати» needs no suspended state (the wizard dialog is modal) | proposed |
+| T27 | Card details beyond the wireframe (chunk 6) | No reading → big «—», «струна N» blank; «Чую… / Тихо» replaces «звучить…» while listening with no reading; «найближча струна» only in «Авто»; unlabeled devices «Мікрофон N»; «Вручну» starts on the locked string, else the last manual one, else 1; «Вручну» with no reading shows «—», not the chosen string | proposed — your UI check |
 
 ## Design
 
@@ -83,8 +84,8 @@ Internals: `pitch/` (NSDF, peak pick full range or ±600 c), `track/` (ring buff
 - [x] ✅ Chunk 3 — tracker: `core/tuner/track` (ring, onset, new-string, tracker) + `createTuner`; hop 1024 @ 48 kHz, lock after 2 hops, drift re-lock N = 4, EMA 100 ms, hold after 0.25 s; T8 max 75 ms (median 48) @ 48 kHz, 80 ms @ 44.1; T10 75 ms (0 and −6 dB); T17 s12 −40.4 c; chords 19/38 not held (32/38 incl. held, logged); 699/699 specs twice, build, electron tsc green (code-writer, Opus)
 - [x] ✅ Chunk 4 — mic: 17 `startRecording` specs green on the old code first, then `openCapture` + `startListening` (`level()` = RMS of the last chunk, linear; `stop()` sync, idempotent, no flush) + 12 specs; fakes in `core/fixtures/fake-capture.ts` (build excludes `fixtures/`); recording + instrument specs 61/61, build, electron tsc green (code-writer, Sonnet; run in parallel with chunk 3)
 - [x] ✅ Chunk 5 — `TUNER_IO` + `TunerListener` (signals phase, error, devices, deviceId, mode, targets, reading, level, hearing ≥ −60 dBFS; setBandura, setMode, setDevice, start, stop, suspend; generation guard; device list re-read after every start) + shared fake `testing/tuner-io.ts`; 722/722 specs, build, electron tsc green (angular-specialist, Opus)
-- [ ] Chunk 6 — `app-tuner` card + page layout (T12–T14, T17) + specs (labels, comma, sign, pinned needle, «—» states, grid `aria-pressed` incl. locked string, «Слухати» ↔ «Зупинити», level hint, recalibration line); build, electron tsc (angular-specialist, Sonnet) ← next
-- [ ] Chunk 7 — docs + review (doc-writer, Sonnet): headers (`core/tuner`, `core/recording`, `core/instrument`, `core/library` v6, signal note, page), CLAUDE.md (schema 6, core flow), stories.md BV-35; all specs, build, electron tsc
+- [x] ✅ Chunk 6 — `app-tuner` card per the wireframe (gauge, «Авто | Вручну», 21-button grid, level hint, recalibration line, error line) + page `.cols` grid (tuner first ≤ 1400 px), `centsDecimalLabel`; 737/737 specs, build 640.96 kB (no `@defer` needed), electron tsc green (angular-specialist, Sonnet)
+- [ ] Chunk 7 — docs + review (doc-writer, Sonnet): headers (`core/tuner`, `core/recording`, `core/instrument`, `core/library` v6, signal note, page), CLAUDE.md (schema 6, core flow), stories.md BV-35; all specs, build, electron tsc ← next
 - [ ] You: UI check with a bandura (response, decay, auto/manual, device, «Моя бандура» table after the upgrade)
 - [ ] PR to main, Linear BV-16 Done
 
@@ -100,3 +101,4 @@ Internals: `pitch/` (NSDF, peak pick full range or ±600 c), `track/` (ring buff
 | 2026-12-19 | Chunk 4 done before chunk 3 (no shared files). Seen under full-suite load: `instrument-session.spec` «setActive switches the bandura…» failed once, passes alone — watch for flakiness |
 | 2026-12-19 | Chunk 3 done (resumed after a usage limit). T9 ≤ 1 c per hop held on 2141/2282 hops; the rest = real glide (attack ≤ 4.5 c/hop, s1 drift −22 → −65 c over 1.3 s) → measured gates (T9); T22 ramp instead of a switch; T24, T25 added |
 | 2026-12-19 | Chunk 5 done. `start()` before `setBandura` is a no-op; `stop()` keeps `error` until the next start; `targets` signal added for the card |
+| 2026-12-19 | Chunk 6 done; choices beyond the wireframe → T27 |

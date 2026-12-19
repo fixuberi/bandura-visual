@@ -89,3 +89,10 @@ export function deleteQuestion(b: BanduraState, banduras: readonly BanduraState[
     danger: true,
   };
 }
+
+/** Cents with one decimal, a comma and a real minus, as the tuner shows them: «−4,7», «+12,0», «0,0». */
+export function centsDecimalLabel(cents: number): string {
+  const r = Math.round(cents * 10) / 10;
+  const body = Math.abs(r).toFixed(1).replace('.', ',');
+  return r === 0 ? body : `${r < 0 ? MINUS : '+'}${body}`;
+}

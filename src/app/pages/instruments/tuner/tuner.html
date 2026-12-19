@@ -1,0 +1,79 @@
+@let reading = listener.reading();
+@let t = target();
+<div class="tuner card">
+  <div class="row">
+    <label>
+      Мікрофон
+      <select (change)="onDevice($event)">
+        <option value="" [selected]="listener.deviceId() === ''">Типовий пристрій</option>
+        @for (d of listener.devices(); track d.deviceId; let i = $index) {
+          <option [value]="d.deviceId" [selected]="listener.deviceId() === d.deviceId">{{ deviceName(d.label, i) }}</option>
+        }
+      </select>
+    </label>
+    <button type="button" class="primary toggle" (click)="toggle()">{{ running() ? 'Зупинити' : 'Слухати' }}</button>
+  </div>
+  @if (listener.error(); as error) {
+    <p class="error" role="alert">{{ error }}</p>
+  }
+  <div class="row">
+    <div class="seg" role="group" aria-label="Струна">
+      <button type="button" [attr.aria-pressed]="!manual()" (click)="setAuto()">Авто</button>
+      <button type="button" [attr.aria-pressed]="manual()" (click)="setManual()">Вручну</button>
+    </div>
+    @if (!manual()) {
+      <span class="dim">найближча струна</span>
+    }
+  </div>
+
+  <div class="reading" [class.held]="reading?.held">
+    <div class="dim name-line">{{ t ? 'струна ' + t.order : '\u00A0' }}</div>
+    <div class="big">{{ t ? t.name : '—' }}</div>
+    <div class="dim sounds">
+      @if (t) {
+        звучить {{ midiLabel(t.soundingMidi) }}
+      } @else if (running()) {
+        {{ hint() }}
+      } @else {
+        &nbsp;
+      }
+    </div>
+  </div>
+
+  <svg class="gauge" viewBox="0 0 400 210" role="img" [attr.aria-label]="'Відхилення: ' + centsText()" [class.held]="reading?.held">
+    <g fill="none" stroke="var(--bv-ink)">
+      <path d="M40 190 A160 160 0 0 1 360 190" stroke-opacity="0.35" stroke-width="2" />
+      <path d="M183.3 31 A160 160 0 0 1 216.7 31" stroke-width="10" stroke-opacity="0.15" />
+      <g stroke-opacity="0.5">
+        @for (k of ticks; track $index) {
+          <line [attr.x1]="k.x1" [attr.y1]="k.y1" [attr.x2]="k.x2" [attr.y2]="k.y2" />
+        }
+      </g>
+      @if (reading) {
+        <g class="needle" [style.transform]="'rotate(' + angle() + 'deg)'">
+          <line x1="200" y1="190" x2="200" y2="30" stroke-width="3" />
+        </g>
+      }
+      <circle cx="200" cy="190" r="6" fill="var(--bv-ink)" />
+    </g>
+    <g font-size="13" fill="var(--bv-ink)" text-anchor="middle" font-family="Segoe UI, sans-serif">
+      <text x="40" y="207">−50</text>
+      <text x="200" y="22">0</text>
+      <text x="360" y="207">+50</text>
+    </g>
+  </svg>
+  <div class="reading" [class.held]="reading?.held">
+    <span class="cents num" [class.in-tune]="inTune()">{{ centsText() }}</span>
+    <div class="dim num">{{ hzText() }}</div>
+  </div>
+
+  <div>
+    <div class="dim pick-label">Струна (вручну)</div>
+    <div class="pick">
+      @for (n of numbers; track n) {
+        <button type="button" [attr.aria-pressed]="pressed() === n" (click)="pick(n)">{{ n }}</button>
+      }
+    </div>
+  </div>
+  <p class="dim recal">Після підстроювання перекалібруйте бандуру</p>
+</div>
