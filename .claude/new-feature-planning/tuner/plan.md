@@ -88,7 +88,7 @@ Internals: `pitch/` (NSDF, peak pick full range or ±600 c), `track/` (ring buff
 - [x] ✅ Chunk 7 — docs: headers checked (all current), CLAUDE.md (schema 6, core/tuner, startListening), stories.md BV-35 🔄, banduras N2; 737/737 specs, build 640.96 kB, electron tsc green (doc-writer, Sonnet)
 - [ ] You: UI check with a bandura (response, decay, auto/manual, device, «Моя бандура» table after the upgrade) ← next
 - [x] ✅ PR #16 to main (2026-12-19, opened before the UI check at your request)
-- [ ] Linear BV-16 Done (after the UI check)
+- [x] ✅ Linear BV-16 Done (2026-12-19, at your request; PR #16 merged; the bandura check box stays open)
 
 ## Log
 
@@ -105,3 +105,4 @@ Internals: `pitch/` (NSDF, peak pick full range or ±600 c), `track/` (ring buff
 | 2026-12-19 | Chunk 6 done; choices beyond the wireframe → T27 |
 | 2026-12-19 | Chunk 7 done; code complete, waiting for your UI check (T9 gates, T24, T26, T27 proposed — confirm there) |
 | 2026-12-19 | PR #16 opened (8 commits); UI check still open |
+| 2026-12-19 | PR #16 merged; Linear BV-16 Done; UI check with a bandura still open |

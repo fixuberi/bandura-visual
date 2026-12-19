@@ -1,34 +1,55 @@
 {
   "schemaVersion": "1.0.0",
   "session": {
-    "id": "session-2026-12-18-1131",
-    "startedAt": "2026-12-18T11:31:52+02:00",
-    "lastActivity": "2026-12-18T19:53:29+02:00",
+    "id": "session-2026-12-19-1618",
+    "startedAt": "2026-12-19T16:18:34+02:00",
+    "lastActivity": "2026-12-19T22:45:00+02:00",
     "status": "ended",
     "focus": "general",
-    "endedAt": "2026-12-18T19:53:29+02:00"
+    "endedAt": "2026-12-19T22:45:00+02:00"
   },
   "work": {
     "currentTask": {
-      "title": "Bandura setup wizard: wireframe approval (17 UX choices), then chunk 3",
-      "issueId": "BV-14",
-      "storyRef": "BV-33",
-      "plan": ".claude/new-feature-planning/bandura-wizard/plan.md"
+      "title": "Tuner: check with a bandura; confirm T9, T24, T26, T27; then stories.md BV-35 ✅",
+      "issueId": "BV-16",
+      "storyRef": "BV-35",
+      "plan": ".claude/new-feature-planning/tuner/plan.md"
     },
-    "inProgress": [
+    "inProgress": [],
+    "completed": [
       {
-        "title": "Bandura setup wizard (chunks 1–2 of 6 done)",
+        "title": "Tuner (code; PR merged; bandura check open)",
+        "issueId": "BV-16",
+        "storyRef": "BV-35",
+        "plan": ".claude/new-feature-planning/tuner/plan.md",
+        "pr": 16,
+        "commits": [
+          "c8b28d1",
+          "43c9fc4",
+          "a03afe2",
+          "2129ed8",
+          "5868f86",
+          "bf75842",
+          "c193007",
+          "4c994c0",
+          "44252f1"
+        ]
+      },
+      {
+        "title": "Bandura setup wizard (UI check passed)",
         "issueId": "BV-14",
         "storyRef": "BV-33",
         "plan": ".claude/new-feature-planning/bandura-wizard/plan.md",
-        "branch": "feat/bv-14-bandura-wizard",
+        "pr": 15,
         "commits": [
           "32ed9f0",
-          "7a25ac3"
+          "7a25ac3",
+          "072d2e5",
+          "7ec45f1",
+          "9077da6",
+          "ec4e870"
         ]
-      }
-    ],
-    "completed": [
+      },
       {
         "title": "Calibration: suggested note per string (UI check passed)",
         "issueId": "BV-13",
@@ -174,10 +195,10 @@
     ]
   },
   "git": {
-    "branch": "feat/bv-14-bandura-wizard",
+    "branch": "infr/session-state-19-12",
     "uncommittedAtStart": 0,
-    "commitsThisSession": 4,
-    "lastCommit": "7a25ac3"
+    "commitsThisSession": 17,
+    "lastCommit": "b9c2f9b"
   },
   "blockers": [],
   "decisions": [
@@ -270,6 +291,16 @@
       "description": "X1–X12 wizard: saveBandura one tx; mic lifecycle in the dialog; add() without def removed in chunk 5; fifth-below penalty in ±600 search; two-plucks rule; X12 mixed sample rates proposed for chunk 3",
       "rationale": "20 critic objections",
       "relatedTask": "BV-14"
+    },
+    {
+      "description": "BV-14: wireframe + 17 UX choices approved as drafted (X13); X12 auto-picked recommended; chunks 3-6 committed one by one on feat/bv-14-wizard-ui",
+      "rationale": "user 2026-12-19",
+      "relatedTask": "BV-14"
+    },
+    {
+      "description": "T1-T27 tuner: target = ET + T + bandura offset, library v6 normalizes «Моя бандура» (-16.4 c); auto lock per pluck; viewed tab; hold dimmed; level hint + recalibration line; T9 measured gates, T24/T26/T27 proposed pending UI check",
+      "rationale": "user answers Q1-Q7, A-D; critic 20 objections",
+      "relatedTask": "BV-16"
     }
   ],
   "notes": [
@@ -281,9 +312,11 @@
     "instrument-session.spec same-millisecond createdAt flake fixed on main by PR #9 (nextMillisecond).",
     "Merged branches to delete: see CURRENT-STATE.md Technical Debt.",
     "ui/menu trigger/primary/align inputs only used by its spec since BV-6.",
-    "Linear IDs now BV-1…27 (BV-27 = scan follow bug).",
-    "BV-14 wireframe (.claude/new-feature-planning/bandura-wizard/wireframe.html) and its 17 UX choices await user approval; they gate chunks 3–5.",
-    "Bundle 636.88 kB on feat/bv-14-bandura-wizard; 591 specs."
+    "Smoke drivers for audio «Запис…» and scan «Скан…» look in the rail; since BV-6 those buttons are in the «Відкрити» dialog — tech debt.",
+    "instrument-session.spec «setActive switches the bandura…» failed once under full-suite load; passes alone.",
+    "Library schema 6 in main: first electron:dev upgrades the real localhost:4300 library («Моя бандура» → ET + T − 16.4 c).",
+    "Bundle 640.96 kB on main; 737 specs.",
+    "Linear BV-1…27; BV-14, BV-16 Done 2026-12-19."
   ],
   "mcpConnections": {
     "taskManagement": true,
