@@ -1,0 +1,110 @@
+// The frame of the wizard (wireframe .wiz: the versions dialog's frame, 960 px; step 1 narrow, 620 px).
+dialog {
+  width: min(960px, 94vw);
+  max-height: 92vh;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--bv-ink) 40%, transparent);
+  border-radius: 10px;
+  background: var(--bv-paper);
+  color: var(--bv-ink);
+  box-shadow: 0 10px 40px color-mix(in srgb, var(--bv-ink) 25%, transparent);
+
+  // header and footer stay, the body scrolls
+  &[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &.narrow {
+    width: min(620px, 94vw);
+  }
+
+  &::backdrop {
+    background: color-mix(in srgb, var(--bv-ink) 30%, transparent);
+  }
+}
+
+header,
+footer {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+}
+
+header {
+  border-bottom: 1px solid color-mix(in srgb, var(--bv-ink) 22%, transparent);
+}
+
+footer {
+  gap: 10px;
+  padding: 12px 18px;
+  border-top: 1px solid color-mix(in srgb, var(--bv-ink) 22%, transparent);
+}
+
+h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.close {
+  margin-left: auto;
+  border: 0;
+  background: none;
+  font-size: 20px;
+  line-height: 1;
+}
+
+// step bar: progress only, «Назад» / «Далі» move
+.steps {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+
+  li {
+    padding: 2px 10px;
+    border: 1px solid color-mix(in srgb, var(--bv-ink) 22%, transparent);
+    border-radius: 12px;
+    opacity: 0.7;
+  }
+
+  li.done::before {
+    content: '✓ ';
+  }
+
+  li[aria-current] {
+    background: var(--bv-ink);
+    color: var(--bv-paper);
+    border-color: var(--bv-ink);
+    opacity: 1;
+  }
+}
+
+.body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 14px 18px;
+}
+
+.end {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dim {
+  opacity: 0.6;
+}
+
+.error {
+  white-space: pre-line;
+  margin: 10px 0 0;
+  color: var(--bv-error);
+  font-weight: 600;
+}

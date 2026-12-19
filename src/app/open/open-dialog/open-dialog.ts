@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterRenderEffect, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import type { ScanType } from '../../../core/library';
+import { WizardLauncher } from '../../bandura-wizard/wizard-launcher';
+import { InstrumentSession } from '../../instrument/instrument-session';
 import { formatDate } from '../../library/wording';
 import { OpenFlow } from '../open-flow';
 
@@ -25,6 +27,8 @@ import { OpenFlow } from '../open-flow';
 export class OpenDialog {
   protected readonly flow = inject(OpenFlow);
   private readonly router = inject(Router);
+  private readonly launcher = inject(WizardLauncher);
+  private readonly instruments = inject(InstrumentSession);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly search = viewChild<ElementRef<HTMLInputElement>>('search');
 
@@ -78,9 +82,9 @@ export class OpenDialog {
     if (file) void this.flow.openFile(file);
   }
 
-  /** O13: «Калібрувати» → «Інструменти». */
+  /** O13: «Калібрувати» → the wizard for the active bandura (on «Інструменти»). */
   protected calibrate(): void {
     this.flow.hide();
-    void this.router.navigate(['/instruments']);
+    this.launcher.open({ kind: 'recalibrate', id: this.instruments.activeId() });
   }
 }

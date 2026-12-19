@@ -1,9 +1,10 @@
 @let b = viewed();
 <h1>Інструменти</h1>
 <app-bandura-tabs [viewed]="b" (selected)="requestedId.set($event)" />
-<app-calibration-panel />
-@if (recognizer.busy()) {
-  <p class="dim">{{ recognizer.progressText() }}</p>
+@if (launcher.start(); as start) {
+  @defer (on immediate) {
+    <app-bandura-wizard-dialog [start]="start" (closed)="wizardClosed($event)" />
+  }
 }
 @if (session.error(); as error) {
   <p class="error" role="alert">{{ error }}</p>

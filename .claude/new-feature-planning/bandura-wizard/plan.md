@@ -1,6 +1,6 @@
 # BV-14 (story BV-33) — Bandura setup wizard
 
-Status: **final plan v2, in progress** · 2026-12-18 · branch `feat/bv-14-bandura-wizard` (from `main`) · Linear BV-14 · objections: [critic-objections.md](critic-objections.md)
+Status: **done, PR open** · 2026-12-19 · chunks 1–2 merged (PR #14), chunks 3–6 on `feat/bv-14-wizard-ui` (from `main`) · Linear BV-14 · objections: [critic-objections.md](critic-objections.md)
 
 ## Goal (story)
 
@@ -47,7 +47,8 @@ Done when: launched from «Інструменти» → «Додати банд�
 | X9 | Leftovers | `InstrumentSession.add()` without a def removed (wizard is the only caller); `empty` signal added for W5 | critic #19, #20 |
 | X10 | Fifth below in the ±600 search (found in chunk 1) | `measurePitch` with a window > 150 cents subtracts the log magnitude half-way between partials ((k − ½)·f, k ≥ 2); ±150 path unchanged | chunk 1 (data) |
 | X11 | «Two plucks» rule (chunk 1 reading of X2) | Another flux peak ≥ 0.6 s away, flux ≥ ½ of the pluck, level within 6 dB → `two-plucks`; quieter second plucks ignored by design (48/60 mixes flagged); a wrong Hz then surfaces as a duplicate note in `checkNotes` | chunk 1 (data) |
-| X12 | Mixed sample rates (file + mic takes) | `calibrationFromStrings` interpolates every template onto the first take’s grid (as `templateMatrix` does) instead of rejecting | proposed, chunk 3 |
+| X12 | Mixed sample rates (file + mic takes) | `calibrationFromStrings` interpolates every template onto the first take’s grid (as `templateMatrix` does) instead of rejecting | ✅ auto-picked recommended, chunk 3 |
+| X13 | UX choices of the wireframe (17, marked «UX choice» in [wireframe.html](wireframe.html)) | All as drafted | ✅ user 2026-12-19 |
 
 ## Design
 
@@ -61,15 +62,16 @@ Done when: launched from «Інструменти» → «Додати банд�
 
 ## Steps
 
-- [ ] Wireframe ([wireframe.html](wireframe.html)) drafted → your approval of it and its 17 UX choices ← next
+- [x] ✅ Wireframe ([wireframe.html](wireframe.html)) approved with all 17 UX choices (2026-12-19)
 - [x] ✅ Chunk 1 — 21/21 strings < 1 cent (prior ±5 semitones too), chords parity 99.2 %, k = 6; wide search gained an inter-harmonic term (fifth-below error on s20) — core recognition + notes: X3 extract, `measureString`, `calibrationFromStrings`, `checkNotes`, `referenceHz`, `layoutPrior`. Specs: existing ones unmodified; cuts of `strings-1-21.wav` on hop multiples → Hz < 1 cent, templates cosine ≥ 0.999; transcription parity on `chords.wav` (≥ 98 % same onsets ±1.5 ms) with the wizard calibration vs `calibrateStrings`'; silent take, two plucks, pluck at 2.8 s; prior shifted ±5 semitones passes; 50 Hz hum on string 1; suggestions = MY_BANDURA notes; `referenceHz` = ET + −31.1 (code-writer, Opus)
 - [x] ✅ Chunk 2 — library `saveBandura` (one tx, returns {instrument, calibration}), `calibrationFits` (±50 cents), history `fits`, `setActiveCalibration` guard (pickCalibration unchanged); `InstrumentSession.saveBandura` + `empty`; «інший стрій» tag in the history; 591/591 specs, build 636.88 kB, electron tsc green (code-writer, Sonnet)
-- [ ] Chunk 3 ← next — DSP job `measure-string` + `BanduraWizard` service + specs (mic release, device lock, re-record one row, T change, save disabled until valid, recalibration keeps `referenceHz`) (angular-specialist, Opus)
-- [ ] Chunk 4 — dialog per the approved wireframe + launch points + W5 trigger + specs (angular-specialist, Opus)
-- [ ] Chunk 5 — W4/W9 migration: old calibration dialog and recognizer calibrate/pending/panel removed, recorder button → wizard, `NO_CALIBRATION_TEXT`, `add()` without def removed, specs (angular-specialist, Sonnet)
-- [ ] Chunk 6 — docs: module headers, stories.md, N2 note in banduras plan; review: all specs, build, electron tsc (doc-writer, Sonnet)
-- [ ] You: UI check with a bandura and with `strings-1-21.wav`
-- [ ] PR to main, Linear BV-14 Done
+- [x] ✅ Chunk 3 — `measure-string` job, `core/bandura-wizard` (`wizardTable`, `wizardBandura`, `watchTake`), `BanduraWizard` service + `WIZARD_IO`, X12, `oneTakeStrings`; 627/627 specs, build 636.90 kB, electron tsc green — DSP job `measure-string` + `BanduraWizard` service + specs (mic release, device lock, re-record one row, T change, save disabled until valid, recalibration keeps `referenceHz`) (angular-specialist, Opus)
+- [x] ✅ Chunk 4 — `BanduraWizardDialog` (3 step components, lazy chunk 48.60 kB), `WizardLauncher` (W5 auto-open, leave guard `canDeactivate`), «+ Додати бандуру» / «(Пере)калібрувати» → wizard, W7 tab after save, menu text-trigger look; 642/642 specs, build 641.92 kB, electron tsc green (angular-specialist, Opus)
+- [x] ✅ Chunk 5 — calibration panel + recognizer calibrate/pending/panel removed, recorder button and the open dialog's «Калібрувати» → wizard (active bandura), `NO_CALIBRATION_TEXT` reworded, `InstrumentSession.add()` removed, «Відкрити файл…» error shown in the wizard, audio smoke drives the wizard; 631/631 specs, build 639.50 kB, electron tsc green (angular-specialist, Sonnet)
+- [x] ✅ Chunk 6 — docs: module headers, stories.md, N2 note in banduras plan; review: all specs, build, electron tsc (doc-writer, Sonnet): headers current, `core/instrument` + `dsp-client` headers fixed, CLAUDE.md, stories.md BV-33 🔄, banduras N2 note; 631/631, 639.50 kB, electron tsc green
+- [x] ✅ You: UI check with a bandura and with `strings-1-21.wav` (passed 2026-12-19)
+- [x] ✅ PR #15 to main (2026-12-19)
+- [x] ✅ Linear BV-14 Done (2026-12-19, before merge)
 
 ## Log
 
@@ -82,3 +84,8 @@ Done when: launched from «Інструменти» → «Додати банд�
 | 2026-12-18 | Wireframe drafted: [wireframe.html](wireframe.html) |
 | 2026-12-18 | Chunk 1 done: `pitchAt`/`templateAt` (X3), `measureString` (k = 6, two-plucks = flux ≥ ½ and level within 6 dB), `calibrationFromStrings`, `checkNotes` (returns `{orders, message}`), `referenceHz`, `layoutPrior`; ±600 search adds an inter-harmonic penalty (±150 path unchanged). 580/580 specs, build, electron tsc green |
 | 2026-12-18 | Chunk 2 done: `saveBandura` / `calibrationFits` / `fits` in history / `setActiveCalibration` guard, `InstrumentSession.saveBandura` + `empty`, tag «інший стрій» (W12). +11 specs: 591/591, build, electron tsc green |
+| 2026-12-19 | Wireframe and its 17 UX choices approved as drafted; chunks 3–6 committed one by one (no push) |
+| 2026-12-19 | Branch: PR #14 (chunks 1–2) merged; chunks 3–6 on `feat/bv-14-wizard-ui` from `main` |
+| 2026-12-19 | Chunk 3 done. Choices beyond the plan: note source `stored` (recalibration at the stored T keeps stored notes, suggestions apply once T changes); X7 compares the prior of the row's expected note; fill rows the one-take checks reject stay «не записано», counts in `fillReport`; fill ignores hand-set notes; after an ok take the selection moves to the next unmeasured row (wraps); choosing the suggestion clears ✎; «Зупинити» measures what was recorded |
+| 2026-12-19 | Chunk 4 done. Beyond the wireframe: step-1 help lines in all modes; locked mic tooltip «Змінити — «Почати спочатку» на кроці 2»; «Обробляю…» while a take is measured; «Записати ще раз» on any recorded row; fill banner hint only when < 21 measured; W11 line for several strings / T («⚠ Змінено ноти (струни 3, 12) і стрій. …»). Found: a «Відкрити файл…» error lands on the page behind the dialog → chunk 5; leaving /instruments while the dialog is still loading reopens it on the next visit (accepted) |
+| 2026-12-19 | Chunk 5 done. `add(def)` removed too (no real caller); `saveCalibration` kept (specs only). Audio smoke: wizard fill from `strings-1-21.wav` → 21/21 measured, saved; its next step «Запис…» fails — the smoke looks in the rail, the button moved into the «Відкрити» dialog in BV-6 (same for the scan smoke's «Скан…») → tech debt, not BV-14 |

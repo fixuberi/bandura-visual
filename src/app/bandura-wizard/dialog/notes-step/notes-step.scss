@@ -1,0 +1,49 @@
+@use '../../../pages/instruments/table';
+
+:host {
+  display: block;
+}
+
+p {
+  margin: 0 0 10px;
+}
+
+.dim {
+  opacity: 0.6;
+}
+
+.small {
+  font-size: 12px;
+}
+
+th,
+td {
+  padding: 3px 10px;
+}
+
+select {
+  margin-right: 6px;
+  border: 1px solid color-mix(in srgb, var(--bv-ink) 40%, transparent);
+  background: color-mix(in srgb, var(--bv-ink) 4%, var(--bv-paper));
+  border-radius: 6px;
+  padding: 2px 8px;
+
+  &.bad {
+    border-color: var(--bv-error);
+    color: var(--bv-error);
+    font-weight: 600;
+  }
+}
+
+.problems {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  color: var(--bv-error);
+}
+
+.warn {
+  margin: 10px 0 0;
+  padding: 6px 10px;
+  border: 1px solid color-mix(in srgb, var(--bv-ink) 40%, transparent);
+  border-radius: 6px;
+}

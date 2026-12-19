@@ -11,10 +11,11 @@ import { fakeCalibration, otherBandura } from '../testing/banduras';
 import { SilentTransport } from '../transport/silent-transport';
 import { TRANSPORT } from '../transport/transport.token';
 import { decodeAudioFile, type Take } from './audio-file';
+import { runCalibration } from './dsp/dsp-client';
 import { NO_CALIBRATION_TEXT, RecordingRecognizer } from './recording-recognizer';
 
 /** jsdom has no Worker: the DSP runs inline (dsp-client.ts fallback), same code as in the worker. */
-describe('RecordingRecognizer (calibrate → save → transcribe → player + library)', () => {
+describe('RecordingRecognizer (transcribe → player + library)', () => {
   let library: Library;
   let rec: RecordingRecognizer;
   let session: PlayerSession;
@@ -23,6 +24,15 @@ describe('RecordingRecognizer (calibrate → save → transcribe → player + li
     const r = decodeWav(repoFile(`${RECORDINGS_DIR}/${name}.wav`));
     const samples = seconds ? r.samples.subarray(0, seconds * r.sampleRate) : r.samples;
     return { samples, sampleRate: r.sampleRate, duration: samples.length / r.sampleRate, fileName: `${name}.wav`, path: `C:\\Записи\\${name}.wav` };
+  };
+
+  /** The real calibration of the first bandura from strings-1-21.wav, saved for it. */
+  const calibrate = async () => {
+    const t = take('strings-1-21');
+    const { result } = await runCalibration(t.samples, t.sampleRate, MY_BANDURA);
+    expect(result.problems).toEqual([]);
+    await instruments.saveCalibration(result.calibration!, t.fileName);
+    return result.calibration!;
   };
 
   beforeEach(() => {
@@ -46,17 +56,12 @@ describe('RecordingRecognizer (calibrate → save → transcribe → player + li
     expect(session.piece()).toBeNull();
   });
 
-  it('calibrates, keeps the calibration, transcribes into the player and the library', async () => {
-    await rec.calibrate(take('strings-1-21'));
-    const pending = rec.pending()!;
-    expect(pending.result.problems).toEqual([]);
-    expect(pending.result.strings).toHaveLength(21);
-    expect(await rec.saveCalibration()).toBe(true);
-    expect(rec.pending()).toBeNull();
+  it('with a calibration: transcribes into the player and the library', async () => {
+    const calibration = await calibrate();
     expect(instruments.calibration()?.sourceName).toBe('strings-1-21.wav');
     expect((await library.latestCalibration('my-bandura'))?.calibration.strings).toHaveLength(21);
     // the synth now plays the measured Hz (D32)
-    const measured = pending.result.calibration!.strings.map((s) => s.hz);
+    const measured = calibration.strings.map((s) => s.hz);
     expect(session.instrument().strings.map((s) => s.hz)).toEqual(measured);
 
     await rec.transcribe(take('chords', 12));
@@ -73,9 +78,7 @@ describe('RecordingRecognizer (calibrate → save → transcribe → player + li
   }, 60_000);
 
   it('uses the active bandura\'s calibration: none after a switch, then that bandura\'s own, without the "other instrument" error', async () => {
-    await rec.calibrate(take('strings-1-21'));
-    const mine = rec.pending()!.result.calibration!;
-    await rec.saveCalibration();
+    const mine = await calibrate();
 
     await library.saveInstrument(otherBandura());
     await instruments.setActive('druha');
@@ -89,47 +92,6 @@ describe('RecordingRecognizer (calibrate → save → transcribe → player + li
     expect(session.error()).toBeNull();
     expect(session.piece()?.score.source).toBe('recording');
     expect(session.instrument().id).toBe('druha');
-  }, 60_000);
-
-  it('a calibration measured before a switch is kept for the bandura it was measured on', async () => {
-    await library.saveInstrument(otherBandura());
-    await rec.calibrate(take('strings-1-21'));
-    await instruments.setActive('druha');
-    expect(await rec.saveCalibration()).toBe(true);
-    expect(instruments.calibration()).toBeNull();
-    expect((await library.latestCalibration('my-bandura'))?.sourceName).toBe('strings-1-21.wav');
-    expect(await library.latestCalibration('druha')).toBeNull();
-  }, 60_000);
-
-  it('the panel target: calibrate measures against that bandura; its deletion drops the pending result', async () => {
-    await instruments.add(otherBandura());
-    await instruments.setActive('my-bandura'); // not the createdAt tie-break
-    rec.openPanel();
-    expect(rec.panelTarget()).toBeNull();
-    expect(rec.panelBandura().def.id).toBe('my-bandura');
-
-    rec.openPanel('druha');
-    expect(rec.panelOpen()).toBe(true);
-    expect(rec.panelBandura().def.name).toBe('Друга');
-    await rec.calibrate(take('strings-1-21', 15));
-    const p = rec.pending()!;
-    expect(p).toMatchObject({ fileName: 'strings-1-21.wav', instrumentId: 'druha', name: 'Друга' });
-    expect(p.result.strings[6].name).toBe('ре·2');
-    expect(p.result.strings[6].presetHz).toBe(otherBandura().strings[6].referenceHz);
-    expect(instruments.activeId()).toBe('my-bandura');
-
-    rec.discardPendingFor('my-bandura');
-    expect(rec.pending()).toBe(p);
-    expect(await instruments.remove('druha')).toBe(true);
-    expect(rec.pending()).toBeNull();
-    expect(rec.panelBandura().def.id).toBe('my-bandura'); // the target is gone → the active one
-  }, 60_000);
-
-  it('a rejected calibration cannot be saved', async () => {
-    await rec.calibrate(take('strings-1-21', 15));
-    expect(rec.pending()?.result.calibration).toBeNull();
-    expect(await rec.saveCalibration()).toBe(false);
-    expect(instruments.calibration()).toBeNull();
   }, 60_000);
 
   it('decodes our WAV exactly, keeping name and path', async () => {
@@ -193,12 +155,6 @@ describe('RecordingRecognizer.openRecording (phases, cancel; nothing loaded or s
     choose(null);
     expect(await job).toEqual({ kind: 'picked-none' });
     expect([rec.busy(), rec.phase()]).toEqual([null, 'idle']);
-  });
-
-  it('a calibration running → refused with its own reason', async () => {
-    rec.busy.set('calibrate');
-    expect(await rec.openRecording()).toEqual({ kind: 'failed', message: 'Йде калібрування.' });
-    expect(rec.busy()).toBe('calibrate');
   });
 
   it('«Скасувати» after the file was chosen → cancelled, nothing loaded or saved', async () => {

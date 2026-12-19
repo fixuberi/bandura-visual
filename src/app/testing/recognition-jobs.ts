@@ -1,5 +1,6 @@
 import { computed, signal, type Provider } from '@angular/core';
 import { ScanImport, type ScanResult } from '../scan/scan-import';
+import type { Take } from '../transcription/audio-file';
 import { RecordingRecognizer, type RecordingResult } from '../transcription/recording-recognizer';
 
 type Phase = 'idle' | 'picking' | 'running';
@@ -28,13 +29,15 @@ export function fakeJob<R>(progress: string) {
 }
 
 /**
- * Stand-ins for ScanImport and RecordingRecognizer, for specs of OpenFlow's UI (app/open). `cancel` is a plain method:
- * spy on it through TestBed.inject. `recBusy` = RecordingRecognizer.busy ('calibrate' blocks every start).
+ * Stand-ins for ScanImport and RecordingRecognizer, for specs of OpenFlow's UI (app/open) and the bandura wizard.
+ * `cancel` is a plain method: spy on it through TestBed.inject. `recBusy` = RecordingRecognizer.busy. `lastTake` = the recorder's last take; `pickFile` resolves with `picked` (null = nothing chosen).
  */
 export function fakeRecognition(desktop = true) {
   const scan = fakeJob<ScanResult>('Розпізнаю сторінку 1 з 2…');
   const recording = fakeJob<RecordingResult>('Розпізнаю: ноти, 40%');
-  const recBusy = signal<'calibrate' | 'transcribe' | null>(null);
+  const recBusy = signal<'transcribe' | null>(null);
+  const lastTake = signal<Take | null>(null);
+  const picked = { take: null as Take | null };
   const providers: Provider[] = [
     {
       provide: ScanImport,
@@ -59,8 +62,10 @@ export function fakeRecognition(desktop = true) {
           return recording.start().finally(() => recBusy.set(null));
         },
         cancel: () => undefined,
+        lastTake,
+        pickFile: () => Promise.resolve(picked.take),
       },
     },
   ];
-  return { scan, recording, recBusy, providers };
+  return { scan, recording, recBusy, lastTake, picked, providers };
 }

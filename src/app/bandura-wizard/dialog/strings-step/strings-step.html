@@ -1,0 +1,167 @@
+@let phase = wizard.phase();
+@let busy = wizard.busy();
+@let selected = row();
+<div class="bar2">
+  <span>Мікрофон: <b>{{ device() }}</b></span>
+  @if (wizard.deviceLocked()) {
+    <span class="tag">зафіксовано</span>
+  }
+  <button type="button" [disabled]="busy" (click)="wizard.restart()">Почати спочатку</button>
+  <app-menu class="fill" label="Заповнити з запису 1 → 21…" trigger="Заповнити з запису 1 → 21… ▾">
+    <button type="button" [disabled]="busy" (click)="wizard.fillFromFile()">Відкрити файл…</button>
+    @if (wizard.lastTakeName(); as last) {
+      <button type="button" [disabled]="busy" (click)="wizard.fillFromLastTake()">Останній запис <span class="dim">{{ last }}</span></button>
+    }
+  </app-menu>
+</div>
+@if (wizard.fillReport(); as fill) {
+  <p class="banner">
+    Заповнено з «{{ fill.source }}»: виміряно {{ fill.measured }} з {{ strings }}.
+    @if (fill.measured < strings) {
+      Позначені струни перезапишіть — клацніть рядок.
+    }
+    @for (p of fill.problems; track $index) {
+      <br /><span class="small">{{ p }}</span>
+    }
+  </p>
+}
+<div class="grid2">
+  <div>
+    <table class="rows" aria-label="Струни">
+      <thead>
+        <tr><th class="r">№</th><th>Нота</th><th class="r">Виміряно, Гц</th><th>Стан</th></tr>
+      </thead>
+      <tbody>
+        @for (r of wizard.rows(); track r.order) {
+          <tr [class.sel]="r.order === selected.order" [title]="'Клацніть, щоб записати струну ' + r.order" (click)="wizard.select(r.order)">
+            <td class="r num">{{ r.order }}</td>
+            <td>
+              @if (r.noteSource === 'manual') {
+                {{ midiLabel(r.note) }} ✎
+              } @else {
+                <span [class.dim]="r.hz === null">{{ midiLabel(r.note) }}</span>
+              }
+            </td>
+            <td class="r num">
+              @if (r.state === 'transposition-changed') {
+                <s class="dim">{{ hzLabel(r.hz) }}</s>
+              } @else {
+                {{ hzLabel(r.hz) }}
+              }
+            </td>
+            <td class="state">
+              @switch (r.state) {
+                @case ('unrecorded') {
+                  <span class="dim">не записано</span>
+                }
+                @case ('measuring') {
+                  @switch (phase.kind) {
+                    @case ('starting') {
+                      <span class="dim">Вмикаю мікрофон…</span>
+                    }
+                    @case ('pluck') {
+                      <span class="rec-dot"></span>Щипніть…
+                    }
+                    @case ('listening') {
+                      <span class="rec-dot"></span>Слухаю…
+                    }
+                    @default {
+                      <span class="dim">Обробляю…</span>
+                    }
+                  }
+                }
+                @case ('ok') {
+                  ✓
+                }
+                @case ('no-pluck') {
+                  <span class="err">Не почув щипка</span>
+                }
+                @case ('two-plucks') {
+                  <span class="err">Два щипки — перезапишіть</span>
+                }
+                @case ('retune-warning') {
+                  <b>⚠ Перестройте струну й перезапишіть</b>
+                }
+                @case ('transposition-changed') {
+                  <span class="err">Змінено стрій — перезапишіть</span>
+                }
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <p class="legend2">Сіра нота — очікувана; чорна — пропонована за виміром; ✎ — задана вручну. Клацніть рядок, щоб записати струну ще раз.</p>
+  </div>
+
+  <aside class="rec" aria-label="Запис струни">
+    @if (phase.kind === 'filling') {
+      <div class="which"><span class="dim">З запису</span></div>
+      <span class="dim small">{{ phase.source }}</span>
+    } @else {
+      <div class="which"><span class="dim">Струна</span><span class="big num">{{ selected.order }}</span></div>
+      <label>
+        Очікувана нота
+        <select #note [disabled]="busy" (change)="setNote(selected.order, note)">
+          @for (o of notes; track o.midi) {
+            <option [value]="o.midi" [selected]="o.midi === selected.note">{{ o.label }}</option>
+          }
+        </select>
+      </label>
+      @switch (selected.state) {
+        @case ('no-pluck') {
+          <span class="err small">Не почув щипка</span>
+        }
+        @case ('two-plucks') {
+          <span class="err small">Два щипки — перезапишіть</span>
+        }
+        @case ('transposition-changed') {
+          <span class="err small">Змінено стрій — перезапишіть</span>
+        }
+        @case ('retune-warning') {
+          <b class="small">⚠ Перестройте струну й перезапишіть</b>
+        }
+      }
+    }
+    <div class="meter" role="img" aria-label="Рівень"><i #bar></i></div>
+    @switch (phase.kind) {
+      @case ('starting') {
+        <p class="say dim">Вмикаю мікрофон…</p>
+      }
+      @case ('pluck') {
+        <p class="say"><span class="rec-dot"></span>Щипніть струну {{ phase.order }}…</p>
+      }
+      @case ('listening') {
+        <p class="say"><span class="rec-dot"></span>Слухаю…</p>
+      }
+      @case ('idle') {
+        <p class="say"></p>
+      }
+      @default {
+        <p class="say dim">Обробляю…</p>
+      }
+    }
+    <div class="actions">
+      @switch (phase.kind) {
+        @case ('idle') {
+          <button type="button" class="primary" (click)="wizard.record()">{{ selected.state === 'unrecorded' ? 'Записати' : 'Записати ще раз' }}</button>
+        }
+        @case ('filling') {
+          <button type="button" class="primary" disabled>Записати</button>
+        }
+        @case ('pluck') {
+          <button type="button" (click)="wizard.stop()">Зупинити</button>
+        }
+        @case ('listening') {
+          <button type="button" (click)="wizard.stop()">Зупинити</button>
+        }
+        @default {
+          <button type="button" disabled>Зупинити</button>
+        }
+      }
+    </div>
+    @if (phase.kind === 'pluck' || phase.kind === 'listening') {
+      <p class="dim small">Запис зупиниться сам після щипка.</p>
+    }
+  </aside>
+</div>

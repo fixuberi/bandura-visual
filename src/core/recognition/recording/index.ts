@@ -17,7 +17,10 @@
  *     measureString(pcm, sampleRate, priorHz, searchCents = 600)   calibration/measure-string.ts
  *       → ok { onset, hz, template, grid, sampleRate } | no-pluck | two-plucks (pluck rules there, X2)
  *     calibrationFromStrings(def, measured[21])                     calibration/from-strings.ts
- *       presetHz / cents vs the final def's referenceHz, onset = seconds into that string's take (X4, X8)
+ *       presetHz / cents vs the final def's referenceHz, onset = seconds into that string's take (X4, X8); templates
+ *       of another sample rate interpolated onto the first take's grid (X12)
+ *     oneTakeStrings(pcm, sampleRate, calibrateStrings result)      the same file: a 1 → 21 take as per-string
+ *       measurements (W9 «Заповнити з запису»), accepted rows only
  *
  *   transcribeRecording(pcm, sampleRate, calibration, {instrument, title, onProgress})
  *     calibration/model.ts     templateMatrix: 21 string templates on this take's bins + 1 flat (noise) row
@@ -50,7 +53,8 @@ import { onsetsToScore } from './transcribe/to-score';
 export { calibrateStrings, MAX_CENTS_FROM_PRESET, type CalibrationResult, type MeasuredString } from './calibration/calibrate';
 export { pitchAt, templateAt, templateGrid } from './calibration/at-pluck';
 export { measureString, PLUCK_FLUX_K, WIZARD_SEARCH_CENTS, type StringMeasurement, type StringTake } from './calibration/measure-string';
-export { calibrationFromStrings } from './calibration/from-strings';
+export { calibrationFromStrings, oneTakeStrings } from './calibration/from-strings';
+export { SEARCH_CENTS } from './calibration/measure-pitch';
 export type { SuggestedString } from '../../instrument';
 export { CALIBRATION_VERSION, checkCalibration, type CalibratedString, type RecordingCalibration } from './calibration/model';
 export { MAX_NOTE_SECONDS, RECORDING_TEMPO } from './transcribe/to-score';

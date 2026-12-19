@@ -5,8 +5,8 @@
  *
  *   InstrumentDef (model.ts)  what is stored per bandura (library row, worker job): id, name, transposition (whole
  *                             semitones, written → sounding), 21 strings { order, name, writtenMidi, referenceHz }.
- *                             «Моя бандура» = presets/my-bandura.ts (its measured table); a new bandura gets
- *                             `equalTemperedHz` (A4 = 440) as its referenceHz at creation (N2). Checked by
+ *                             «Моя бандура» = presets/my-bandura.ts (its measured table); a bandura made in the
+ *                             wizard gets `referenceHz` = ET + transposition + the take's offset (W3; recalibration W10). Checked by
  *                             `checkInstrument` (check.ts): 21 strings, orders 1…21, unique notes, integer transposition.
  *   layout.ts                 the same for every bandura (D39), never stored: order → id `s${order}`, group, geometry.
  *   calibration (Tuning)      the active calibration of THIS bandura: measured Hz per string id.

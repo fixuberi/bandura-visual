@@ -1,0 +1,55 @@
+:host {
+  display: block;
+}
+
+p {
+  margin: 0 0 10px;
+}
+
+.dim {
+  opacity: 0.6;
+}
+
+.form {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 10px 14px;
+  align-items: center;
+  margin: 4px 0 14px;
+
+  > .help {
+    grid-column: 2;
+    margin: -4px 0 4px;
+    font-size: 12px;
+    opacity: 0.65;
+  }
+
+  > select {
+    justify-self: start;
+  }
+}
+
+input[type='text'],
+select {
+  border: 1px solid color-mix(in srgb, var(--bv-ink) 40%, transparent);
+  background: color-mix(in srgb, var(--bv-ink) 4%, var(--bv-paper));
+  border-radius: 6px;
+  padding: 4px 10px;
+}
+
+.name {
+  width: 320px;
+  max-width: 100%;
+}
+
+.semis {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  input {
+    width: 56px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+}

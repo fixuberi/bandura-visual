@@ -19,8 +19,8 @@ export type OpenJob =
   | { readonly state: 'failed'; readonly message: string }
   | null;
 
-/** Why nothing can start now (O11): a scan, a recording or a calibration is running. */
-export type OpenBlock = 'scan' | 'recording' | 'calibrate' | null;
+/** Why nothing can start now (O11): a scan or a recording is running. */
+export type OpenBlock = 'scan' | 'recording' | null;
 
 /** O12: the pages are a known scan whose stored type differs from the one chosen. */
 export function knownPagesNotice(stored: ScanType): string {
@@ -46,7 +46,7 @@ const NOT_SAVED_TEXT = 'Не вдалося зберегти в бібліоте
  *               hidden (O7)              library only, the player is untouched; `job` = done (→ openDone) or failed
  *               cancelled (O8)           → 'choose', no error;  failed → the error in the dialog, stays on 'choose'
  *             The stored type of known pages wins over the chosen one → `notice` (O12)
- *   guards    one start at a time (`canStart`: `starting`, a running job, a calibration — `blockedBy`); «Запис…»
+ *   guards    one start at a time (`canStart`: `starting`, a running job — `blockedBy`); «Запис…»
  *             needs the active bandura's calibration (`canRecord`, O13)
  *   errors    `error` is PlayerSession.error (cleared on show); navigation only when it is null (O14)
  */
@@ -93,7 +93,6 @@ export class OpenFlow {
 
   readonly blockedBy = computed<OpenBlock>(() => {
     const r = this.recognizer.busy();
-    if (r === 'calibrate') return 'calibrate';
     if (r === 'transcribe') return 'recording';
     return this.scan.busy() ? 'scan' : null;
   });

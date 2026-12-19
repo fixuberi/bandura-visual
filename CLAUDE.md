@@ -26,7 +26,7 @@ npx tsc -p tsconfig.electron.json --noEmit   # type-check the main process
 | Path | What |
 |---|---|
 | `src/core/` | Framework-free domain logic. `core-boundary.spec.ts` fails on any `@angular`, `rxjs`, `zone.js` or `app/` import |
-| `src/app/` | Angular UI, one folder per feature (`bandura`, `piano-roll`, `scan-viewer`, `library`, `editing`, `transcription`, `recording`, …) |
+| `src/app/` | Angular UI, one folder per feature (`bandura`, `bandura-wizard`, `piano-roll`, `scan-viewer`, `library`, `editing`, `transcription`, `recording`, …) |
 | `src/styles/colors.scss` | Every colour of the app (`--bv-*` tokens). Components and the piano-roll canvas use only these |
 | `electron/` | Main process + preload. Built by `tsconfig.electron.json` → `dist-electron/` |
 | `engines/audiveris/` | OMR engine. `runtime/` (≈ 165 MB, with JRE) is not in git; see its README |
@@ -40,6 +40,7 @@ scan pages ─ (main: Audiveris) ─ core/recognition ─┤
 WAV / take ─ core/recognition/recording ──────────┘
         → Score (linear quarters) ─ core/timeline buildTimeline(score, instrument) → Timeline (seconds, strings)
         → core/playback Transport (AudioWorklet, Karplus-Strong per string + sopilka voice)
+core/bandura-wizard — table of the setup wizard (21 takes → notes, `referenceHz`, state per string) → def + calibration;
 core/library — stores Scores, banduras, calibrations (Dexie); core/instrument — stored bandura def + 21-string layout + calibration → Instrument (reference vs sounding Hz), mapPitch / mapFrequency; core/recording — microphone → WAV
 ```
 

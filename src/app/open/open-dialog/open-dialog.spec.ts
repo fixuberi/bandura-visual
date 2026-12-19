@@ -270,10 +270,9 @@ describe('OpenDialog («Відкрити», BV-12)', () => {
     expect(dialog.querySelector('.notice')?.textContent).toBe('Ці сторінки вже в бібліотеці як вправа — тип не змінено');
     expect(dialog.querySelector('[role="alert"]')?.textContent).toBe('Не вдалося відкрити «x»');
 
-    rec.recBusy.set('calibrate');
+    rec.recBusy.set('transcribe');
     await settle();
-    expect(dialog.textContent).toContain('Йде калібрування');
     expect(['Скан…', 'Файл…', 'Запис…', 'Демо'].map((t) => button(t).disabled)).toEqual([true, true, true, true]);
-    expect(TestBed.inject(RecordingRecognizer).busy()).toBe('calibrate');
+    expect(TestBed.inject(RecordingRecognizer).busy()).toBe('transcribe');
   });
 });

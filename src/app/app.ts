@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { WizardLauncher } from './bandura-wizard/wizard-launcher';
 import { OpenDialog } from './open/open-dialog/open-dialog';
 import { ConfirmDialog } from './ui/confirm/confirm-dialog';
 import { Icon, type IconName } from './ui/icons';
@@ -14,7 +15,7 @@ import { RailSlot } from './ui/rail-slot';
  * How the app is put together:
  *
  *   pages/            one folder per route: library/ (header, «Зараз відкрито», library/shelf or library/trash), instruments/
- *                     (bandura tabs + meta line, strings table, calibration history, the calibration dialog), composition/ (the player screen): rail/ (its rail tools: open,
+ *                     (bandura tabs + meta line, strings table, calibration history, the bandura wizard dialog), composition/ (the player screen): rail/ (its rail tools: open,
  *                     play, time + vertical seek per frame, loop, view, ✎, «Запис»), piece-header/ (title, source + «грає на «…»», progress,
  *                     errors), sound-bar/ («Звук»), edit-bar/ (the roll's edit controls while editing), composition-view.ts;
  *                     Space = play / pause there.
@@ -41,9 +42,8 @@ import { RailSlot } from './ui/rail-slot';
  *   scan/             ScanImport: Audiveris in main (+ .omr sheet) → Score with note boxes, as a result for OpenFlow (which loads /
  *                     keeps it); states aligned by notehead x after loading (an undoable edit).
  *   recording/        <app-recorder> (in the «Запис» flyout of the «Композиція» rail): record own playing from a microphone to WAV
- *                     (core/recording), saved via the Electron preload. The take stays in memory for «Розпізнати» / «Калібрувати за цим записом».
- *   transcription/    F15 recording → notes: RecordingRecognizer (entry) — «Калібрування» panel (strings 1 → 21 → Hz + spectra,
- *                     saved through InstrumentSession for the bandura measured, newest active), «Запис…» of «Відкрити» (a result for OpenFlow) /
+ *                     (core/recording), saved via the Electron preload. The take stays in memory for «Розпізнати» / «Калібрувати за цим записом» (opens the wizard).
+ *   transcription/    F15 recording → notes: RecordingRecognizer (entry) — «Запис…» of «Відкрити» (a result for OpenFlow) /
  *                     «Розпізнати» → Score (source 'recording') → player → library with the audio file reference; the DSP (core/recognition/recording) runs in a Web
  *                     Worker (dsp/), audio files are decoded in audio-file.ts.
  *   bandura/          SVG of the bandura; strings from the layout geometry with the active bandura's names, highlighted per frame.
@@ -72,4 +72,8 @@ export class App {
     { path: '/composition', title: 'Композиція', icon: 'composition' },
     { path: '/instruments', title: 'Інструменти', icon: 'instruments' },
   ];
+
+  constructor() {
+    inject(WizardLauncher); // created with the shell: opens the bandura wizard by itself when there is no bandura (W5)
+  }
 }

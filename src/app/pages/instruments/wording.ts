@@ -19,7 +19,17 @@ export function stringsLabel(n: number): string {
 
 /** «стрій −3 півтони», «стрій 0 півтонів», «стрій +1 півтон». */
 export function transpositionLabel(t: number): string {
-  return `стрій ${signed(t)} ${plural(Math.abs(t), 'півтон', 'півтони', 'півтонів')}`;
+  return `стрій ${signed(t)} ${semitonesWord(t)}`;
+}
+
+/** The unit after a transposition: «півтон» (±1), «півтони» (±3), «півтонів» (0, ±5). */
+export function semitonesWord(t: number): string {
+  return plural(Math.abs(t), 'півтон', 'півтони', 'півтонів');
+}
+
+/** A whole number with its sign and a real minus: «−3», «0», «+2». */
+export function signedLabel(n: number): string {
+  return signed(n);
 }
 
 /** MIDI → «фа♯4» (scientific octave: 60 = «до4»). */
@@ -37,7 +47,7 @@ export function centsLabel(cents: number): string {
   return signed(Math.round(cents));
 }
 
-/** Hz with one decimal and a comma (as the calibration dialog): «368,0»; null → «—». */
+/** Hz with one decimal and a comma (as the wizard): «368,0»; null → «—». */
 export function hzLabel(hz: number | null): string {
   return hz === null ? '—' : hz.toFixed(1).replace('.', ',');
 }

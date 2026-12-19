@@ -1,0 +1,64 @@
+@let step = wizard.step();
+<dialog
+  #dialog
+  [class.narrow]="step === 1"
+  aria-labelledby="wizard-title"
+  (cancel)="escape($event)"
+  (close)="closedNatively()"
+  (keydown)="keydown($event)"
+  (keyup)="keyup($event)"
+>
+  @if (opened()) {
+    <header>
+      <h2 id="wizard-title">{{ title() }}</h2>
+      <ol class="steps">
+        @for (s of steps; track s.n) {
+          <li [class.done]="s.n < step" [attr.aria-current]="s.n === step ? 'step' : null">{{ s.label }}</li>
+        }
+      </ol>
+      @if (wizard.cancellable()) {
+        <button type="button" class="close" title="Закрити" aria-label="Закрити" (click)="cancel()">×</button>
+      }
+    </header>
+    <div class="body">
+      @switch (step) {
+        @case (1) {
+          <app-wizard-name-step />
+        }
+        @case (2) {
+          <app-wizard-strings-step />
+        }
+        @case (3) {
+          <app-wizard-notes-step />
+        }
+      }
+      @if (wizard.error(); as error) {
+        <p class="error" role="alert">{{ error }}</p>
+      }
+    </div>
+    <footer>
+      @if (step === 1) {
+        @if (wizard.cancellable()) {
+          <button type="button" (click)="cancel()">Скасувати</button>
+        }
+      } @else {
+        <button type="button" [disabled]="wizard.busy()" (click)="wizard.back()">← Назад</button>
+      }
+      <span class="end">
+        @switch (step) {
+          @case (2) {
+            <span class="dim">Виміряно {{ wizard.measured() }} з {{ strings }}</span>
+          }
+          @case (3) {
+            <span class="dim">{{ recalibration() ? 'Нове калібрування стане поточним.' : 'Бандура з’явиться окремою вкладкою.' }}</span>
+          }
+        }
+        @if (step === 3) {
+          <button type="button" class="primary" [disabled]="!wizard.canSave()" (click)="save()">Зберегти</button>
+        } @else {
+          <button type="button" class="primary" [disabled]="!wizard.canNext()" (click)="wizard.next()">Далі →</button>
+        }
+      </span>
+    </footer>
+  }
+</dialog>

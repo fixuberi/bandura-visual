@@ -152,16 +152,17 @@ Other refactoring stories are added by the refactoring-sessions workflow.
   - [x] Tests on `strings-1-21.wav` give the same Hz as now
 
 ### BV-33 (Linear BV-14) Bandura setup wizard
-- **Status:** ⬜ · **Priority:** High · **Estimate:** 5 · **Assignee:** agent:opus · **Depends on:** BV-11, BV-30, BV-32
+- **Status:** ✅ · **Priority:** High · **Estimate:** 5 · **Assignee:** agent:opus · **Depends on:** BV-11, BV-30, BV-32 · **Plan:** [bandura-wizard/plan.md](../bandura-wizard/plan.md)
 - **What:** name → pluck of each of the 21 strings (D39) → suggested note (can be entered manually) → table → save the instrument + calibration.
+- **Changed vs this text (plan decisions W4, W9):** the wizard replaces the one-take «Калібрування» (Calibration) dialog (and `InstrumentSession.add()`); «Калібрувати» / «Перекалібрувати» on a bandura and the recorder's «Калібрувати за цим записом» open the wizard too. A 1 → 21 take still works as «Заповнити з запису» (Fill from a recording). A wizard-made bandura gets `referenceHz` = ET + transposition + the take's offset (W3).
 - **Done when:**
-  - [ ] Launched from "«Інструменти» → «Додати бандуру» (Add bandura)" and when there are no instruments (D37)
-  - [ ] One string can be re-recorded without starting over
-  - [ ] You: UI check
+  - [x] Launched from "«Інструменти» → «Додати бандуру» (Add bandura)" and when there are no instruments (D37)
+  - [x] One string can be re-recorded without starting over
+  - [x] You: UI check
 
 ### BV-34 (Linear BV-15) The «Інструменти» page
 - **Status:** ✅ · **Priority:** High · **Estimate:** 3 · **Assignee:** agent:sonnet · **Depends on:** BV-10, BV-11, BV-30 · **Plan:** [instruments-page/plan.md](../instruments-page/plan.md)
-- **What:** the list of banduras and the calibration history; the «Калібрування» dialog moves here. Per [instruments.html](../page-wireframes/wireframes/instruments.html) (D38). Dashed annotation blocks in the wireframes are notes, not UI — do not build them.
+- **What:** the list of banduras and the calibration history; the «Калібрування» dialog moves here (since BV-14 the wizard does the calibrating). Per [instruments.html](../page-wireframes/wireframes/instruments.html) (D38). Dashed annotation blocks in the wireframes are notes, not UI — do not build them.
 - **Done when:**
   - [x] Banduras as horizontal tabs; make active, rename, delete, recalibrate in the tab's «⋯» menu; delete asks in a confirm dialog (D38)
   - [x] Strings of the active one: note, Hz, deviation in cents

@@ -89,9 +89,6 @@
         </div>
       }
     }
-    @if (flow.blockedBy() === 'calibrate') {
-      <p class="hint">Йде калібрування</p>
-    }
     @if (flow.notice(); as notice) {
       <p class="notice" role="status">{{ notice }}</p>
     }
