@@ -1,4 +1,4 @@
-import { periodicHann, realSpectrum, symmetricHann } from './fft';
+import { autocorrelate, periodicHann, realSpectrum, symmetricHann } from './fft';
 import { findPeaks, percentile } from './peaks';
 import { binRange, frameCount } from './stft';
 
@@ -23,6 +23,37 @@ describe('signal: FFT', () => {
       realSpectrum(x, n, power, true);
       expect(power[3]).toBeCloseTo(out[3] ** 2, 8);
     }
+  });
+
+  it('autocorrelate: signed, equals a time-domain sum (linear with n ≥ 2·len, circular below)', () => {
+    let seed = 7;
+    const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
+    for (const len of [5, 64, 300, 2048]) {
+      const x = Array.from({ length: len }, rand);
+      let n = 4;
+      while (n < 2 * len) n <<= 1;
+      const lags = Math.min(len, n / 2 + 1);
+      const out = new Float64Array(lags);
+      autocorrelate(x, n, out);
+      let negative = 0;
+      for (let t = 0; t < lags; t++) {
+        let r = 0;
+        for (let j = 0; j + t < len; j++) r += x[j] * x[j + t];
+        expect(out[t]).toBeCloseTo(r, 9);
+        if (r < 0) negative++;
+      }
+      if (len > 5) expect(negative).toBeGreaterThan(0);
+    }
+    // n = len: circular, Σ x[j]·x[(j + τ) mod n]
+    const x = Array.from({ length: 16 }, rand);
+    const out = new Float64Array(9);
+    autocorrelate(x, 16, out);
+    for (let t = 0; t < 9; t++) {
+      let r = 0;
+      for (let j = 0; j < 16; j++) r += x[j] * x[(j + t) % 16];
+      expect(out[t]).toBeCloseTo(r, 9);
+    }
+    expect(() => autocorrelate(x, 16, new Float64Array(10))).toThrow();
   });
 
   it('Hann windows: periodic (librosa) and symmetric (numpy)', () => {

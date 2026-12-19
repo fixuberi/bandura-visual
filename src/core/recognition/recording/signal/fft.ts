@@ -2,6 +2,7 @@
  * Radix-2 FFT for real signals. `realSpectrum(frame, n, out)` = |rfft(frame zero-padded to n)|, i.e. numpy's
  * `np.abs(np.fft.rfft(x, n))` — n/2 + 1 magnitudes, unscaled. A real frame of n samples is packed into a complex one
  * of n/2 (even samples = re, odd = im), transformed, and split back; twiddles are cached per size.
+ * `autocorrelate(frame, n, out)` = signed autocorrelation by the same FFT twice (Wiener–Khinchin), for core/tuner.
  */
 
 interface Plan {
@@ -83,11 +84,8 @@ function complexFft(p: Plan): void {
   }
 }
 
-/**
- * Magnitudes of the real FFT of `frame` (zero-padded or truncated to n): out[k] = |X[k]|, k = 0..n/2.
- * `out` must hold n/2 + 1 values; `power` = true writes |X[k]|² instead.
- */
-export function realSpectrum(frame: ArrayLike<number>, n: number, out: Float64Array | Float32Array, power = false): void {
+/** Real FFT of `frame` zero-padded / truncated to n: calls `put(k, re, im)` with X[k] for k = 0..n/2. */
+function realFft(frame: ArrayLike<number>, n: number, put: (k: number, xr: number, xi: number) => void): void {
   const p = plan(n);
   const { half, re, im, splitCos, splitSin } = p;
   const len = Math.min(frame.length, n);
@@ -98,10 +96,6 @@ export function realSpectrum(frame: ArrayLike<number>, n: number, out: Float64Ar
   }
   complexFft(p);
   // X[k] = E[k] + e^{−2πik/n} O[k], E/O from Z[k] and conj(Z[half − k]).
-  const put = (k: number, xr: number, xi: number) => {
-    const m2 = xr * xr + xi * xi;
-    out[k] = power ? m2 : Math.sqrt(m2);
-  };
   put(0, re[0] + im[0], 0);
   put(half, re[0] - im[0], 0);
   for (let k = 1; k <= half >> 1; k++) {
@@ -122,6 +116,41 @@ export function realSpectrum(frame: ArrayLike<number>, n: number, out: Float64Ar
     // X[half − k] = conj(E[k]) − conj(w_k · O[k])  (w_{half−k} = −conj(w_k))
     if (k !== half - k) put(half - k, er - tr, -(ei - ti));
   }
+}
+
+/**
+ * Magnitudes of the real FFT of `frame` (zero-padded or truncated to n): out[k] = |X[k]|, k = 0..n/2.
+ * `out` must hold n/2 + 1 values; `power` = true writes |X[k]|² instead.
+ */
+export function realSpectrum(frame: ArrayLike<number>, n: number, out: Float64Array | Float32Array, power = false): void {
+  realFft(frame, n, (k, xr, xi) => {
+    const m2 = xr * xr + xi * xi;
+    out[k] = power ? m2 : Math.sqrt(m2);
+  });
+}
+
+const evenPower = new Map<number, Float64Array>();
+
+/**
+ * Signed autocorrelation of `frame` zero-padded to n (power of two): out[τ] = Σ_j x[j]·x[(j + τ) mod n] for
+ * τ = 0..out.length − 1 (out.length ≤ n/2 + 1). With n ≥ 2 · frame.length it is the linear one, Σ_{j < len − τ} x[j]·x[j + τ]
+ * (Wiener–Khinchin): |X|² by one real FFT, then a second forward FFT of that real, even sequence — its real part / n.
+ * Used by core/tuner (MPM, BV-16 T20).
+ */
+export function autocorrelate(frame: ArrayLike<number>, n: number, out: Float64Array | Float32Array): void {
+  if (out.length > (n >> 1) + 1) throw new Error(`autocorrelate: out holds ${out.length} lags, at most n/2 + 1 = ${(n >> 1) + 1}`);
+  let p = evenPower.get(n);
+  if (!p) evenPower.set(n, (p = new Float64Array(n)));
+  const pw = p;
+  realFft(frame, n, (k, xr, xi) => {
+    const m2 = xr * xr + xi * xi;
+    pw[k] = m2;
+    if (k > 0 && k < n >> 1) pw[n - k] = m2;
+  });
+  const lags = out.length;
+  realFft(pw, n, (k, xr) => {
+    if (k < lags) out[k] = xr / n;
+  });
 }
 
 /** Periodic Hann (scipy `get_window('hann', n)`, librosa's STFT window): 0.5 − 0.5·cos(2πi/n). */
