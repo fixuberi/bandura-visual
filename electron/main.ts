@@ -35,7 +35,7 @@
  *    `BANDURA_SMOKE_IDB=write|read` checks that IndexedDB/localStorage persist under app:// across runs (write in one
  *    run, read in the next) and dumps the library (core/library rows: titles, pages, sizes).
  *    `BANDURA_SMOKE_USERDATA=<dir>` keeps smoke runs out of the real profile (library, Audiveris config).
- *    `BANDURA_SMOKE_AUDIO="<strings 1-21.wav>;<take.wav>"` (MR.3): «Калібрування» → open the first file → «Зберегти»,
+ *    `BANDURA_SMOKE_AUDIO="<strings 1-21.wav>;<take.wav>"` (MR.3): the wizard fills from the first file → «Зберегти»,
  *    then «Відкрити запис…» with the second — in the real renderer (worker under CSP); reports rows, notes, timing.
  *  - Library (M2b-L): IndexedDB of the renderer (core/library, Dexie) in <userData>; it works because `app` is a
  *    standard scheme (storage APIs are disabled for non-standard ones) with a stable origin app://bandura.
@@ -329,7 +329,7 @@ async function runSmoke(win: BrowserWindow): Promise<void> {
 
   if (smokeAudioPaths()) {
     const t0 = Date.now();
-    if (!(await gotoRoute(wc, '/instruments', 'app-calibration-panel'))) problems.push('audio: no /instruments page');
+    if (!(await gotoRoute(wc, '/instruments', 'app-bandura-tabs'))) problems.push('audio: no /instruments page');
     const audio = (await wc.executeJavaScript(`(${smokeAudio.toString()})()`)) as { error?: string };
     checks['audio'] = { ...audio, totalSeconds: Math.round((Date.now() - t0) / 100) / 10 };
     if (audio.error) problems.push('audio: ' + audio.error);
@@ -378,23 +378,29 @@ async function smokeAudio(): Promise<Record<string, unknown>> {
     return false;
   };
   const out: Record<string, unknown> = {};
-  const error = () => document.querySelector('.error')?.textContent ?? null; // any page: calibration errors live on /instruments
-  button(document, 'Калібрування')?.click();
+  const error = () => document.querySelector('.error')?.textContent ?? null; // any page: errors of the player
+  // the bandura wizard (BV-14): «Калібрувати» (tab «⋯») → «Далі» → «Заповнити з запису» → «Відкрити файл…» → «Далі» → «Зберегти»
+  const calibrate = [...document.querySelectorAll('button')].find((b) => /^(Пере)?[Кк]алібрувати/.test(b.textContent?.trim() ?? ''));
+  if (!calibrate) return { error: 'no calibrate button' };
+  calibrate.click();
+  const dialogOpen = () => document.querySelector('app-bandura-wizard-dialog dialog[open]');
+  if (!(await until(() => !!dialogOpen(), 10000))) return { error: 'no wizard dialog' };
+  const dialog = dialogOpen()!;
+  button(dialog, 'Далі')?.click();
   await sleep(300);
-  const dialog = document.querySelector('app-calibration-panel dialog');
-  if (!dialog) return { error: 'no calibration dialog' };
   const t0 = performance.now();
-  button(dialog, 'Відкрити запис струн')?.click();
-  if (!(await until(() => !!dialog.querySelector('table.strings') || !!error(), 120000))) return { error: 'calibration timeout' };
+  button(dialog, 'Відкрити файл')?.click();
+  const measured = () => /Виміряно\s+(\d+)/.exec(dialog.querySelector('footer .dim')?.textContent ?? '')?.[1];
+  if (!(await until(() => !!measured() && measured() !== '0' || !!dialog.querySelector('.error'), 120000))) return { error: 'calibration timeout' };
   out['calibrationMs'] = Math.round(performance.now() - t0);
-  if (error()) return { ...out, error: error() };
-  out['rows'] = dialog.querySelectorAll('table.strings tbody tr').length;
-  out['badRows'] = dialog.querySelectorAll('table.strings tbody tr.bad').length;
-  out['problems'] = [...dialog.querySelectorAll('.problems li')].map((li) => li.textContent);
+  if (dialog.querySelector('.error')) return { ...out, error: dialog.querySelector('.error')?.textContent };
+  out['rows'] = dialog.querySelectorAll('table.rows tbody tr').length;
+  out['measured'] = Number(measured());
+  out['problems'] = [...dialog.querySelectorAll('.banner .small')].map((el) => el.textContent);
+  button(dialog, 'Далі')?.click();
+  await sleep(300);
   button(dialog, 'Зберегти')?.click();
-  if (!(await until(() => !dialog.querySelector('table.strings'), 10000))) return { ...out, error: 'calibration not saved' };
-  out['active'] = dialog.querySelector('p strong')?.textContent ?? null;
-  button(dialog, 'Закрити')?.click();
+  if (!(await until(() => !dialogOpen(), 10000))) return { ...out, error: 'calibration not saved' };
   // «Запис…» (rail «Відкрити») lives on the player page: go there through the rail; busy = the status line under the title.
   (document.querySelector('a[href="/composition"]') as HTMLElement | null)?.click();
   if (!(await until(() => !!document.querySelector('app-composition-rail'), 10000))) return { ...out, error: 'no /composition page' };

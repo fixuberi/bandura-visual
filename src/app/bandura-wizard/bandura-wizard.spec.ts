@@ -339,6 +339,16 @@ describe('BanduraWizard', () => {
     expect(TestBed.inject(InstrumentSession).bandura('my-bandura').current?.sourceName).toBe('Майстер');
   });
 
+  it('an error of «Відкрити файл…» is shown in the wizard, not on the player\'s error line', async () => {
+    setup();
+    await toStep2();
+    vi.spyOn(TestBed.inject(RecordingRecognizer), 'pickFile').mockRejectedValue(new Error('Не вдалося відкрити запис: файл пошкоджено'));
+    await wizard.fillFromFile();
+    expect(wizard.error()).toBe('Не вдалося відкрити запис: файл пошкоджено');
+    expect(TestBed.inject(PlayerSession).error()).toBeNull();
+    expect(wizard.measured()).toBe(0);
+  });
+
   it('fill from strings-1-21.wav (real calibrate job) fills all 21 rows; saving a new bandura stores it with its calibration, not active (W7)', async () => {
     setup({ calibrate: REAL_WIZARD_IO.calibrate });
     await toStep2();

@@ -201,24 +201,13 @@ describe('InstrumentSession on a library', () => {
       expect(instruments.banduras()).toHaveLength(2);
     });
 
-    it('add(): the preset named «Бандура N» with a new id (a taken N skipped); not active; no reload', async () => {
-      await library.setActiveInstrument('my-bandura'); // not the createdAt tie-break
-      const { instruments, player } = await start();
-      player.load('Демо', demo());
-      const setInstrument = vi.spyOn(player, 'setInstrument');
-      const id2 = (await instruments.add())!;
-      expect(id2).not.toBe('my-bandura');
-      expect(instruments.bandura(id2).def).toMatchObject({ id: id2, name: 'Бандура 2', strings: MY_BANDURA.strings });
-      const id3 = (await instruments.add())!;
-      expect(instruments.bandura(id3).def.name).toBe('Бандура 3');
-      await instruments.remove(id2);
-      const id4 = (await instruments.add())!;
-      expect(instruments.bandura(id4).def.name).toBe('Бандура 4'); // count 2 → «Бандура 3» is taken
-      expect(await instruments.add(otherBandura())).toBe('druha');
-      expect(instruments.banduras().map((b) => b.def.name).sort()).toEqual(['Бандура 3', 'Бандура 4', 'Друга', 'Моя бандура']);
-      expect(instruments.activeId()).toBe('my-bandura');
-      expect(setInstrument).not.toHaveBeenCalled();
-      expect(transport.loads).toHaveLength(1);
+    it('newName(): «Бандура N», N = count + 1, a taken name skipped', async () => {
+      const { instruments } = await start();
+      expect(instruments.newName()).toBe('Бандура 2');
+      await library.saveInstrument({ ...MY_BANDURA, id: 'b2', name: 'Бандура 2' });
+      await library.saveInstrument({ ...MY_BANDURA, id: 'b4', name: 'Бандура 4' });
+      await instruments.setActive('my-bandura'); // re-read
+      expect(instruments.newName()).toBe('Бандура 5'); // count 3 → 4 is taken
     });
 
     it('rename(): the name changes everywhere; the player is not reloaded', async () => {
@@ -326,8 +315,6 @@ describe('InstrumentSession without a library', () => {
     expect(instruments.empty()).toBe(false);
     expect(await instruments.saveBandura(otherBandura(), fakeCalibration(otherBandura()), 'x')).toBe(false);
     expect(player.error()).toBe('Бібліотека недоступна: бандуру не збережено');
-    expect(await instruments.add()).toBeNull();
-    expect(player.error()).toBe('Бібліотека недоступна: бандуру не додано');
     expect(await instruments.remove('my-bandura')).toBe(false);
     expect(await instruments.setCurrentCalibration('my-bandura', 'x')).toBe(false);
     expect(instruments.banduras()).toHaveLength(1);

@@ -138,17 +138,6 @@ describe('InstrumentsPage', () => {
     expect(del.title).toBe('Остання бандура');
   });
 
-  it('«Видалити» is disabled while that bandura is being measured', async () => {
-    await start();
-    const rec = TestBed.inject(RecordingRecognizer);
-    rec.panelTarget.set('druha');
-    rec.busy.set('calibrate');
-    await settle();
-    expect(button('Видалити', menu('Друга')).disabled).toBe(true);
-    expect(button('Видалити', menu('Моя бандура')).disabled).toBe(false);
-    rec.busy.set(null);
-  });
-
   it('«Калібрувати» (tab «⋯») opens the wizard in recalibration for that bandura and shows its tab (W4)', async () => {
     await start();
     expect(wizardEl()).toBeNull();
@@ -156,7 +145,6 @@ describe('InstrumentsPage', () => {
     expect(wizardTitle()).toBe('Калібрування «Друга»');
     expect(wizard().mode()).toEqual({ kind: 'recalibrate', id: 'druha' });
     expect(heading()).toBe('Струни — Друга');
-    expect(TestBed.inject(RecordingRecognizer).panelOpen()).toBe(false);
 
     await click(button('×', wizardEl()!)); // nothing measured: closes at once (W15)
     expect(wizardEl()).toBeNull();
@@ -168,16 +156,6 @@ describe('InstrumentsPage', () => {
     await click(tab('Друга'));
     await click(button('Калібрувати', el.querySelector('.tab-meta')!));
     expect(wizardTitle()).toBe('Калібрування «Друга»');
-  });
-
-  it('the recorder row (old calibration panel, no target) shows the active tab', async () => {
-    await start();
-    await click(tab('Друга'));
-    const rec = TestBed.inject(RecordingRecognizer);
-    rec.openPanel();
-    await settle();
-    expect(heading()).toBe('Струни — Моя бандура');
-    rec.panelOpen.set(false);
   });
 
   it('«Перейменувати» renames in place', async () => {

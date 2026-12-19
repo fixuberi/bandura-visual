@@ -302,7 +302,14 @@ export class BanduraWizard {
   /** «Заповнити з запису» → «Відкрити файл…». */
   async fillFromFile(): Promise<void> {
     if (this.stepState() !== 2 || this.busy() || !(await this.confirmReplace())) return;
-    const take = await this.recognizer.pickFile('calibration');
+    this.errorState.set(null);
+    let take: Take | null;
+    try {
+      take = await this.recognizer.pickFile('calibration');
+    } catch (e) {
+      this.errorState.set(message(e)); // shown in the dialog, not on the page behind it
+      return;
+    }
     if (take) await this.fill(take);
   }
 

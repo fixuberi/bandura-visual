@@ -31,12 +31,10 @@ const EMPTY: State = { ...FALLBACK, empty: true };
  *   instrument    computed: `createInstrument(def, calibration)` — the calibration's measured Hz sound (D32, N9). Its
  *                 `equal` (same-instrument.ts) keeps the old object while strings, notes and Hz stay the same.
  *   → player      after each read `apply` hands it to `PlayerSession.setInstrument` — explicitly, no effect — and only
- *                 when the player does not already play the same (`sameInstrument`). So renaming, adding, pinning a calibration of another
+ *                 when the player does not already play the same (`sameInstrument`). So renaming, saving a bandura, pinning a calibration of another
  *                 bandura or a plain re-read never reload the piece; a real change rebuilds it once, keeping position,
  *                 loop, tempo, play state and undo (N3).
  *   setActive(id)                        library `setActiveInstrument` → read.
- *   add(def?) → id                       `saveInstrument`; default = the «Моя бандура» preset, a new id, «Бандура N»
- *                                        (N = count + 1, a taken name skipped); BV-33's wizard passes its own def.
  *   saveBandura(def, cal, sourceName)    BV-14 wizard: library `saveBandura` (def + calibration, one transaction, X5) → ONE read, so
  *                                        at most one `player.setInstrument`. The new bandura is not made active (W7). False on an
  *                                        error (also without a library).
@@ -44,10 +42,7 @@ const EMPTY: State = { ...FALLBACK, empty: true };
  *   empty                                signal: the library has no live banduras (W5: the wizard opens itself); the session
  *                                        still plays «Моя бандура». False without a library.
  *   rename(id, name)                     `renameInstrument` → read.
- *   remove(id)                           `deleteInstrument` (with its calibrations) → read. A pending calibration of it
- *                                        in RecordingRecognizer disappears on its own: the recognizer shows `pending`
- *                                        only while its bandura is in `banduras` (it injects this service, so this
- *                                        service cannot call it back).
+ *   remove(id)                           `deleteInstrument` (with its calibrations) → read.
  *   setCurrentCalibration(inst, cal)     `setActiveCalibration` (pin, I10) → read.
  *   saveCalibration(cal, name)           stored for `cal.instrumentId` (not "the active one": a job may finish after a
  *                                        switch) → read; it plays only if it belongs to the active bandura.
@@ -93,16 +88,6 @@ export class InstrumentSession {
       return false;
     }
     return this.change(() => this.library!.setActiveInstrument(id), 'вибрати бандуру');
-  }
-
-  /** Adds a bandura (default: the «Моя бандура» preset named «Бандура N»). Its id, or null on an error. */
-  async add(def?: InstrumentDef): Promise<string | null> {
-    const next = def ?? { ...MY_BANDURA, id: globalThis.crypto.randomUUID(), name: this.newName() };
-    if (!this.library) {
-      this.player.error.set('Бібліотека недоступна: бандуру не додано');
-      return null;
-    }
-    return (await this.change(() => this.library!.saveInstrument(next), 'додати бандуру')) ? next.id : null;
   }
 
   /** Wizard save: the bandura and its calibration in one library transaction, then one read. False on an error. */
@@ -183,7 +168,7 @@ export class InstrumentSession {
     if (n === this.reads) this.apply(next);
   }
 
-  /** «Бандура N»: N = count + 1, skipping names already taken (`add()`, and the wizard's default name). */
+  /** «Бандура N»: N = count + 1, skipping names already taken (the wizard's default name). */
   newName(): string {
     const taken = new Set(this.banduras().map((b) => b.def.name));
     let n = this.banduras().length + 1;

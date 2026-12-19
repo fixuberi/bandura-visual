@@ -30,13 +30,12 @@ export function fakeJob<R>(progress: string) {
 
 /**
  * Stand-ins for ScanImport and RecordingRecognizer, for specs of OpenFlow's UI (app/open) and the bandura wizard.
- * `cancel` is a plain method: spy on it through TestBed.inject. `recBusy` = RecordingRecognizer.busy ('calibrate'
- * blocks every start). `lastTake` = the recorder's last take; `pickFile` resolves with `picked` (null = nothing chosen).
+ * `cancel` is a plain method: spy on it through TestBed.inject. `recBusy` = RecordingRecognizer.busy. `lastTake` = the recorder's last take; `pickFile` resolves with `picked` (null = nothing chosen).
  */
 export function fakeRecognition(desktop = true) {
   const scan = fakeJob<ScanResult>('Розпізнаю сторінку 1 з 2…');
   const recording = fakeJob<RecordingResult>('Розпізнаю: ноти, 40%');
-  const recBusy = signal<'calibrate' | 'transcribe' | null>(null);
+  const recBusy = signal<'transcribe' | null>(null);
   const lastTake = signal<Take | null>(null);
   const picked = { take: null as Take | null };
   const providers: Provider[] = [

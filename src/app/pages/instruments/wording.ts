@@ -47,7 +47,7 @@ export function centsLabel(cents: number): string {
   return signed(Math.round(cents));
 }
 
-/** Hz with one decimal and a comma (as the calibration dialog): «368,0»; null → «—». */
+/** Hz with one decimal and a comma (as the wizard): «368,0»; null → «—». */
 export function hzLabel(hz: number | null): string {
   return hz === null ? '—' : hz.toFixed(1).replace('.', ',');
 }

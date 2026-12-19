@@ -51,14 +51,14 @@ describe('OpenFlow («Відкрити», BV-12)', () => {
   let scanJob: ReturnType<typeof fakeJob<ScanResult>>;
   let recJob: ReturnType<typeof fakeJob<RecordingResult>>;
   let scan: { cancel: ReturnType<typeof vi.fn>; alignAfterLoad: ReturnType<typeof vi.fn> };
-  let recognizer: { busy: ReturnType<typeof signal<'calibrate' | 'transcribe' | null>>; cancel: ReturnType<typeof vi.fn> };
+  let recognizer: { busy: ReturnType<typeof signal<'transcribe' | null>>; cancel: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
     localStorage.clear();
     library = openLibrary({ indexedDB: new IDBFactory(), IDBKeyRange });
     scanJob = fakeJob<ScanResult>();
     recJob = fakeJob<RecordingResult>();
-    const recBusy = signal<'calibrate' | 'transcribe' | null>(null);
+    const recBusy = signal<'transcribe' | null>(null);
     scan = { cancel: vi.fn(), alignAfterLoad: vi.fn(() => true) };
     recognizer = { busy: recBusy, cancel: vi.fn() };
     TestBed.configureTestingModule({
@@ -231,15 +231,6 @@ describe('OpenFlow («Відкрити», BV-12)', () => {
     expect(knownPagesNotice('exercise')).toBe('Ці сторінки вже в бібліотеці як вправа — тип не змінено');
   });
 
-  it('a calibration running (O11) blocks every start', async () => {
-    recognizer.busy.set('calibrate');
-    flow.show();
-    expect([flow.blockedBy(), flow.canStart()]).toEqual(['calibrate', false]);
-    await flow.startScan();
-    await flow.startRecording();
-    expect(scanJob.start).not.toHaveBeenCalled();
-    expect(recJob.start).not.toHaveBeenCalled();
-  });
 
   it('recording: needs a calibration (O13); picking → working → «Скасувати» → choose; a shown result loads + saves + navigates', async () => {
     const instruments = TestBed.inject(InstrumentSession);

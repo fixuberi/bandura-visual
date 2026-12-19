@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output, si
 import type { BanduraState } from '../../../../core/library';
 import { WizardLauncher } from '../../../bandura-wizard/wizard-launcher';
 import { InstrumentSession } from '../../../instrument/instrument-session';
-import { RecordingRecognizer } from '../../../transcription/recording-recognizer';
 import { Confirm } from '../../../ui/confirm/confirm';
 import { Menu } from '../../../ui/menu/menu';
 import { RenameField } from '../../../ui/rename-field/rename-field';
@@ -29,7 +28,6 @@ export class BanduraTabs {
   readonly selected = output<string>();
 
   protected readonly instruments = inject(InstrumentSession);
-  private readonly recognizer = inject(RecordingRecognizer);
   private readonly launcher = inject(WizardLauncher);
   private readonly confirm = inject(Confirm);
 
@@ -37,12 +35,10 @@ export class BanduraTabs {
   protected readonly renaming = signal<string | null>(null);
   protected readonly meta = computed(() => metaLine(this.viewed()));
   protected readonly calibrateLabel = calibrateLabel;
-  /** Per bandura id: why «Видалити» is off — the last bandura, or its strings are being measured now; '' = allowed. */
+  /** Per bandura id: why «Видалити» is off — the last bandura; '' = allowed. */
   protected readonly deleteBlock = computed(() => {
     const all = this.instruments.banduras();
-    const measuring = this.recognizer.busy() === 'calibrate' ? this.recognizer.panelBandura().def.id : null;
-    const why = (id: string) => (all.length <= 1 ? 'Остання бандура' : id === measuring ? 'Іде калібрування цієї бандури' : '');
-    return new Map(all.map((b) => [b.def.id, why(b.def.id)]));
+    return new Map(all.map((b) => [b.def.id, all.length <= 1 ? 'Остання бандура' : '']));
   });
 
   protected makeActive(id: string): void {
