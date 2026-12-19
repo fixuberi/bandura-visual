@@ -2,13 +2,13 @@ import { EnvironmentInjector, createEnvironmentInjector } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { RECORDINGS_DIR, repoFile } from '../../core/fixtures/load';
-import { equalTemperedHz, MY_BANDURA, referenceHz, suggestNotes, type InstrumentDef } from '../../core/instrument';
+import { equalTemperedHz, MY_BANDURA, referenceHz, suggestNotes } from '../../core/instrument';
 import { openLibrary, type Library } from '../../core/library';
-import type { CalibrationResult, StringMeasurement, StringTake } from '../../core/recognition/recording';
-import { decodeWav, type InputDevice, type Recording, type RecordingSession } from '../../core/recording';
+import { decodeWav } from '../../core/recording';
 import { InstrumentSession } from '../instrument/instrument-session';
 import { LIBRARY } from '../library/library-session';
 import { PlayerSession } from '../session/player-session';
+import { detune, fakeWizardIo, ok, RATE, SILENT, smallTake } from '../testing/wizard-io';
 import type { Take } from '../transcription/audio-file';
 import { RecordingRecognizer } from '../transcription/recording-recognizer';
 import { SilentTransport } from '../transport/silent-transport';
@@ -19,80 +19,16 @@ import { REAL_WIZARD_IO, WIZARD_IO, type WizardIo } from './wizard-io';
 
 const T = MY_BANDURA.transposition;
 const NOTES = MY_BANDURA.strings.map((s) => s.writtenMidi);
-const RATE = 48000;
-const detune = (hz: number, cents: number) => hz * 2 ** (cents / 1200);
-const ok = (hz: number): StringMeasurement => ({ kind: 'ok', onset: 0.5, hz, template: [1, 0], grid: { hzStart: 0, hzStep: 1 }, sampleRate: RATE });
-
-/** A microphone take driven by the (faked) clock: `peakAt(t)` = what `level()` reports t seconds in. */
-class FakeSession implements RecordingSession {
-  readonly info = { sampleRate: RATE, deviceLabel: 'Мікрофон (USB Audio)', echoCancellation: false, noiseSuppression: false, autoGainControl: false };
-  readonly t0 = Date.now();
-  cancelled = false;
-  stoppedAt: number | null = null;
-  constructor(
-    private readonly peakAt: (t: number) => number,
-    readonly deviceId: string | undefined,
-  ) {}
-  level() {
-    return { peak: this.peakAt(this.elapsed()), clipped: false };
-  }
-  elapsed() {
-    return (Date.now() - this.t0) / 1000;
-  }
-  stop(): Promise<Recording> {
-    this.stoppedAt = this.elapsed();
-    const samples = new Float32Array(Math.round(this.stoppedAt * RATE));
-    return Promise.resolve({ sampleRate: RATE, samples, duration: this.stoppedAt });
-  }
-  cancel() {
-    this.cancelled = true;
-  }
-}
-
-/** A pluck at 1 s, ringing after it. */
-const PLUCK_AT_1 = (t: number): number => (t >= 1 && t < 1.1 ? 0.5 : t >= 1.1 ? 0.1 : 0.002);
-const SILENT = (): number => 0.002;
-
-/**
- * The wizard's outside world for specs: a fake microphone (labels appear after the first start, as after permission)
- * and, unless a spec keeps the real one, a fake DSP: a take measures `queue.shift()` or, by default, its prior −31
- * cents (so the suggestions are the «Моя бандура» notes); a 1 → 21 take gives each string its reference × `fillRatio`.
- */
-function fakeIo() {
-  const sessions: FakeSession[] = [];
-  const queue: StringTake[] = [];
-  const state: { peakAt: (t: number) => number; permission: boolean; fillRatio: number } = { peakAt: PLUCK_AT_1, permission: false, fillRatio: 2 ** (-5 / 1200) };
-  const io: WizardIo = {
-    listInputs: vi.fn(async (): Promise<InputDevice[]> => [
-      { deviceId: 'usb', label: state.permission ? 'Мікрофон (USB Audio)' : '' },
-      { deviceId: 'cam', label: state.permission ? 'Камера' : '' },
-    ]),
-    startRecording: vi.fn(async (o: { deviceId?: string }) => {
-      state.permission = true;
-      const s = new FakeSession(state.peakAt, o.deviceId);
-      sessions.push(s);
-      return s;
-    }),
-    measureString: vi.fn(async (_samples: Float32Array, _rate: number, priorHz: number) => queue.shift() ?? ok(detune(priorHz, -31))),
-    calibrate: vi.fn(async (_samples: Float32Array, _rate: number, def: InstrumentDef) => ({
-      result: { strings: [], problems: [], calibration: null } as CalibrationResult,
-      strings: [...def.strings].sort((a, b) => a.order - b.order).map((s) => ok(s.referenceHz * state.fillRatio)),
-    })),
-  };
-  return { io, sessions, queue, state };
-}
-
 const realTake = (name: string): Take => {
   const r = decodeWav(repoFile(`${RECORDINGS_DIR}/${name}.wav`));
   return { samples: r.samples, sampleRate: r.sampleRate, duration: r.duration, fileName: `${name}.wav` };
 };
-const smallTake = (fileName = 'strings.wav'): Take => ({ samples: new Float32Array(RATE), sampleRate: RATE, duration: 1, fileName });
 /** Lets pending promise chains run (setTimeout is not faked). */
 const settle = () => new Promise<void>((r) => setTimeout(r, 0));
 
 describe('BanduraWizard', () => {
   let library: Library;
-  let fake: ReturnType<typeof fakeIo>;
+  let fake: ReturnType<typeof fakeWizardIo>;
   let env: EnvironmentInjector;
   let wizard: BanduraWizard;
 
@@ -129,7 +65,7 @@ describe('BanduraWizard', () => {
 
   beforeEach(() => {
     library = openLibrary({ indexedDB: new IDBFactory(), IDBKeyRange });
-    fake = fakeIo();
+    fake = fakeWizardIo();
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });
   });
   afterEach(() => {

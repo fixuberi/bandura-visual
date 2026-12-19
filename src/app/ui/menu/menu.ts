@@ -21,12 +21,12 @@ let nextId = 0;
   styleUrl: './menu.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'bv-menu', '[class.align-start]': "align() === 'start'" },
+  host: { class: 'bv-menu', '[class.align-start]': "align() === 'start'", '[class.text]': "trigger() !== '⋯'" },
 })
 export class Menu {
   /** Name of the button (aria-label, tooltip). */
   readonly label = input('Дії');
-  /** Text of the trigger button; «⋯» by default. */
+  /** Text of the trigger button; «⋯» by default. Any other text gets the normal button look. */
   readonly trigger = input('⋯');
   /** The trigger in the primary button style. */
   readonly primary = input(false);

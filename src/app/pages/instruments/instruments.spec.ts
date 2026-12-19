@@ -1,11 +1,18 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { provideRouter } from '@angular/router';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { MY_BANDURA } from '../../../core/instrument';
 import { openLibrary, type Library } from '../../../core/library';
+import { BanduraWizard } from '../../bandura-wizard/bandura-wizard';
+import { BanduraWizardDialog } from '../../bandura-wizard/dialog/bandura-wizard-dialog';
+import { WIZARD_IO } from '../../bandura-wizard/wizard-io';
+import { WizardLauncher } from '../../bandura-wizard/wizard-launcher';
 import { InstrumentSession } from '../../instrument/instrument-session';
 import { LIBRARY } from '../../library/library-session';
 import { PlayerSession } from '../../session/player-session';
 import { fakeCalibration, nextMillisecond, saveOtherBandura } from '../../testing/banduras';
+import { fakeWizardIo, smallTake } from '../../testing/wizard-io';
 import { RecordingRecognizer } from '../../transcription/recording-recognizer';
 import { SilentTransport } from '../../transport/silent-transport';
 import { TRANSPORT } from '../../transport/transport.token';
@@ -40,6 +47,10 @@ describe('InstrumentsPage', () => {
   /** The «⋯» menu of a tab. */
   const menu = (name: string) => tab(name).closest('.tab')!.querySelector('app-menu')!;
   const heading = () => el.querySelector('section h2')?.textContent?.trim();
+  /** The bandura wizard dialog (lazy, @defer) and its own BanduraWizard. */
+  const wizardEl = () => el.querySelector('app-bandura-wizard-dialog');
+  const wizardTitle = () => wizardEl()?.querySelector('h2')?.textContent?.trim();
+  const wizard = () => f.debugElement.query(By.directive(BanduraWizardDialog)).injector.get(BanduraWizard);
   const meta = () => el.querySelector('.tab-meta')?.textContent?.trim();
 
   /** «Моя бандура» (oldest, active) + `more` banduras, then the page. */
@@ -54,14 +65,18 @@ describe('InstrumentsPage', () => {
     await settle();
   };
 
-  beforeEach(() => {
+  beforeEach(async () => {
     library = openLibrary({ indexedDB: new IDBFactory(), IDBKeyRange });
     TestBed.configureTestingModule({
+      imports: [InstrumentsPage],
       providers: [
+        provideRouter([{ path: 'instruments', children: [] }]),
         { provide: TRANSPORT, useValue: new SilentTransport(() => 0) },
         { provide: LIBRARY, useValue: library },
+        { provide: WIZARD_IO, useValue: fakeWizardIo().io },
       ],
     });
+    await TestBed.compileComponents(); // the page's @defer-ed wizard loads asynchronously
   });
   afterEach(() => library.close());
 
@@ -134,31 +149,82 @@ describe('InstrumentsPage', () => {
     rec.busy.set(null);
   });
 
-  it('«Калібрувати» opens the dialog for that bandura; the recorder row (no target) shows the active tab', async () => {
+  it('«Калібрувати» (tab «⋯») opens the wizard in recalibration for that bandura and shows its tab (W4)', async () => {
     await start();
-    const rec = TestBed.inject(RecordingRecognizer);
+    expect(wizardEl()).toBeNull();
     await click(button('Калібрувати', menu('Друга')));
-    expect(rec.panelOpen()).toBe(true);
-    expect(rec.panelTarget()).toBe('druha');
+    expect(wizardTitle()).toBe('Калібрування «Друга»');
+    expect(wizard().mode()).toEqual({ kind: 'recalibrate', id: 'druha' });
     expect(heading()).toBe('Струни — Друга');
-    rec.panelOpen.set(false);
+    expect(TestBed.inject(RecordingRecognizer).panelOpen()).toBe(false);
 
+    await click(button('×', wizardEl()!)); // nothing measured: closes at once (W15)
+    expect(wizardEl()).toBeNull();
+    expect(TestBed.inject(WizardLauncher).start()).toBeNull();
+  });
+
+  it('«Калібрувати» in the meta line of a non-active bandura opens the wizard for it', async () => {
+    await start();
+    await click(tab('Друга'));
+    await click(button('Калібрувати', el.querySelector('.tab-meta')!));
+    expect(wizardTitle()).toBe('Калібрування «Друга»');
+  });
+
+  it('the recorder row (old calibration panel, no target) shows the active tab', async () => {
+    await start();
+    await click(tab('Друга'));
+    const rec = TestBed.inject(RecordingRecognizer);
     rec.openPanel();
     await settle();
     expect(heading()).toBe('Струни — Моя бандура');
     rec.panelOpen.set(false);
   });
 
-  it('«+ Додати бандуру» adds «Бандура 3», selects it and opens its rename', async () => {
+  it('«Перейменувати» renames in place', async () => {
+    await start();
+    await click(button('Перейменувати', menu('Друга')));
+    const field = el.querySelector<HTMLInputElement>('.tab app-rename-field input')!;
+    expect(field.value).toBe('Друга');
+    field.value = 'Учнівська';
+    await click(button('Зберегти', el.querySelector('.tabs')!));
+    expect(tabNames()).toEqual(['Моя бандура', 'Учнівська']);
+  });
+
+  it('«+ Додати бандуру» opens the wizard (no silent copy); after «Зберегти» its tab is shown, not made active (W7)', async () => {
     await start();
     await click(button('+ Додати бандуру'));
-    expect(tabNames()).toEqual(['Моя бандура', 'Друга']); // the new tab shows the rename field instead of its name
-    const field = el.querySelector<HTMLInputElement>('.tab.selected app-rename-field input')!;
-    expect(field.value).toBe('Бандура 3');
-    field.value = 'Учнівська';
-    await click(button('Зберегти', el.querySelector('.tab.selected')!));
-    expect(tabNames()).toEqual(['Моя бандура', 'Друга', 'Учнівська']);
-    expect(heading()).toBe('Струни — Учнівська');
+    expect(wizardTitle()).toBe('Нова бандура');
+    expect(tabNames()).toEqual(['Моя бандура', 'Друга']);
+
+    const w = wizard();
+    expect(w.mode()).toEqual({ kind: 'new' });
+    expect(w.name()).toBe('Бандура 3');
+    w.next();
+    TestBed.inject(RecordingRecognizer).lastTake.set(smallTake());
+    await w.fillFromLastTake();
+    w.next();
+    await settle();
+    await click(button('Зберегти', wizardEl()!));
+    await vi.waitFor(() => expect(wizardEl()).toBeNull());
+    await settle();
+    expect(tabNames()).toEqual(['Моя бандура', 'Друга', 'Бандура 3']);
+    expect(tab('Бандура 3').getAttribute('aria-selected')).toBe('true');
+    expect(heading()).toBe('Струни — Бандура 3');
+    expect(tab('Моя бандура').querySelector('.tag')?.textContent).toBe('активна');
+    expect(TestBed.inject(InstrumentSession).activeId()).toBe(MY_BANDURA.id);
+  });
+
+  it('W5: no banduras in the library → the wizard opens by itself in the empty mode (no ×)', async () => {
+    TestBed.overrideProvider(LIBRARY, { useValue: { banduras: async () => ({ activeId: null, items: [] }) } });
+    await TestBed.inject(InstrumentSession).ready;
+    f = TestBed.createComponent(InstrumentsPage);
+    el = f.nativeElement;
+    await settle();
+    expect(TestBed.inject(InstrumentSession).empty()).toBe(true);
+    expect(wizardTitle()).toBe('Нова бандура');
+    expect(wizard().mode()).toEqual({ kind: 'empty' });
+    expect(wizard().name()).toBe('Моя бандура');
+    expect([...wizardEl()!.querySelectorAll('header button, footer button')].map((b) => b.textContent?.trim())).toEqual(['Далі →']);
   });
 
   it('strings table: measured Hz and cents of the current calibration; beyond ±15 cents in red', async () => {

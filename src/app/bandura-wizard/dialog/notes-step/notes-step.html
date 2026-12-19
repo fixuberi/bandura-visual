@@ -1,0 +1,54 @@
+@let t = wizard.transposition();
+<p class="dim">
+  {{ summary() }}
+  @if (wizard.mode().kind !== 'recalibrate') {
+    Перевірте ноти: пропоновані — за виміром, кожну можна змінити.
+  }
+</p>
+<table aria-label="Ноти струн">
+  <thead>
+    <tr>
+      <th class="r">№</th>
+      <th>Нота</th>
+      <th>Звучить</th>
+      <th class="r">Виміряно, Гц</th>
+      <th class="r">Відхилення, цент</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (r of wizard.rows(); track r.order) {
+      <tr>
+        <td class="r num">{{ r.order }}</td>
+        <td>
+          <select #note [class.bad]="r.problem" [attr.aria-label]="'Нота струни ' + r.order" [disabled]="wizard.saving()" (change)="setNote(r.order, note)">
+            @for (o of notes; track o.midi) {
+              <option [value]="o.midi" [selected]="o.midi === r.note">{{ o.label }}</option>
+            }
+          </select>
+          @if (r.noteSource === 'manual') {
+            <span class="dim small">✎ пропонована {{ midiLabel(r.autoNote) }}</span>
+          }
+        </td>
+        <td>{{ midiLabel(r.note + t) }}</td>
+        <td class="r num">{{ hzLabel(r.hz) }}</td>
+        <td class="r num">{{ r.cents === null ? '—' : centsLabel(r.cents) }}</td>
+        <td>
+          @if (r.state === 'retune-warning') {
+            <b>⚠ Перестройте струну й перезапишіть</b>
+          }
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>
+@if (wizard.problems().length) {
+  <ul class="problems" role="alert">
+    @for (p of wizard.problems(); track $index) {
+      <li>{{ p.message }}</li>
+    }
+  </ul>
+}
+@if (warning(); as w) {
+  <p class="warn">{{ w }}</p>
+}

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import type { BanduraState } from '../../../../core/library';
+import { WizardLauncher } from '../../../bandura-wizard/wizard-launcher';
 import { InstrumentSession } from '../../../instrument/instrument-session';
 import { RecordingRecognizer } from '../../../transcription/recording-recognizer';
 import { Confirm } from '../../../ui/confirm/confirm';
@@ -10,9 +11,9 @@ import { calibrateLabel, deleteQuestion, metaLine } from '../wording';
 /**
  * The banduras as tabs (D38, W9) + the meta line of the viewed one (I14). A tab only shows a bandura (`selected` → the
  * page's requestedId, I1); «Зробити активною» makes it play. «⋯» per tab: «Зробити активною» (not on the active one),
- * «Перейменувати» (inline RenameField, I5), «Калібрувати» / «Перекалібрувати» (the calibration dialog for that bandura,
- * I3), «Видалити» (asks first, W10 / I4; disabled on the last bandura and while its strings are being measured).
- * «+ Додати бандуру» adds the preset (I2), selects the new tab and opens its rename.
+ * «Перейменувати» (inline RenameField, I5), «Калібрувати» / «Перекалібрувати» (the bandura wizard for that bandura, W4;
+ * its tab is shown), «Видалити» (asks first, W10 / I4; disabled on the last bandura and while its strings are being
+ * measured). «+ Додати бандуру» opens the wizard for a new bandura (BV-14; WizardLauncher).
  */
 @Component({
   selector: 'app-bandura-tabs',
@@ -29,6 +30,7 @@ export class BanduraTabs {
 
   protected readonly instruments = inject(InstrumentSession);
   private readonly recognizer = inject(RecordingRecognizer);
+  private readonly launcher = inject(WizardLauncher);
   private readonly confirm = inject(Confirm);
 
   /** The tab whose name is being edited. */
@@ -49,7 +51,7 @@ export class BanduraTabs {
 
   protected calibrate(id: string): void {
     this.selected.emit(id);
-    this.recognizer.openPanel(id);
+    this.launcher.open({ kind: 'recalibrate', id });
   }
 
   protected async rename(id: string, name: string): Promise<void> {
@@ -62,10 +64,7 @@ export class BanduraTabs {
     if (await this.confirm.ask(question)) await this.instruments.remove(b.def.id);
   }
 
-  protected async add(): Promise<void> {
-    const id = await this.instruments.add();
-    if (!id) return;
-    this.selected.emit(id);
-    this.renaming.set(id);
+  protected add(): void {
+    this.launcher.open({ kind: 'new' });
   }
 }

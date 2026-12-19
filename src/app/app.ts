@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { WizardLauncher } from './bandura-wizard/wizard-launcher';
 import { OpenDialog } from './open/open-dialog/open-dialog';
 import { ConfirmDialog } from './ui/confirm/confirm-dialog';
 import { Icon, type IconName } from './ui/icons';
@@ -72,4 +73,8 @@ export class App {
     { path: '/composition', title: 'Композиція', icon: 'composition' },
     { path: '/instruments', title: 'Інструменти', icon: 'instruments' },
   ];
+
+  constructor() {
+    inject(WizardLauncher); // created with the shell: opens the bandura wizard by itself when there is no bandura (W5)
+  }
 }

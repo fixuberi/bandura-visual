@@ -1,0 +1,37 @@
+@let mode = wizard.mode().kind;
+@let t = wizard.transposition();
+@if (mode === 'empty') {
+  <p>У бібліотеці ще немає жодної бандури. Додайте свою — без неї застосунок не може грати й розпізнавати.</p>
+}
+@if (current(); as now) {
+  <p class="dim">{{ now }}</p>
+}
+<div class="form">
+  <label for="wizard-name">Назва</label>
+  <input #name id="wizard-name" type="text" class="name" [value]="wizard.name()" (input)="wizard.setName(name.value)" />
+  <p class="help">Обов’язкова.</p>
+  <span>Стрій</span>
+  <span class="semis">
+    <button type="button" title="На півтон нижче" aria-label="На півтон нижче" (click)="wizard.setTransposition(t - 1)">−</button>
+    <input #semis type="text" class="num" aria-label="Стрій, півтони" [value]="signedLabel(t)" (change)="typeTransposition(semis)" />
+    <button type="button" title="На півтон вище" aria-label="На півтон вище" (click)="wizard.setTransposition(t + 1)">+</button>
+    {{ semitonesWord(t) }}
+  </span>
+  <p class="help">Скільки півтонів бандура звучить нижче (−) чи вище (+) за записане в нотах. Зазвичай −3.</p>
+  <label for="wizard-mic">Мікрофон</label>
+  <select
+    #mic
+    id="wizard-mic"
+    [disabled]="wizard.deviceLocked()"
+    [attr.title]="wizard.deviceLocked() ? 'Змінити — «Почати спочатку» на кроці 2' : null"
+    (change)="wizard.setDevice(mic.value)"
+  >
+    <option value="" [selected]="!wizard.deviceId()">Типовий пристрій</option>
+    @for (d of wizard.devices(); track d.deviceId; let i = $index) {
+      <option [value]="d.deviceId" [selected]="d.deviceId === wizard.deviceId()">{{ d.label || 'Мікрофон ' + (i + 1) }}</option>
+    }
+  </select>
+</div>
+@if (mode === 'new') {
+  <p class="dim">Далі защипнете кожну з 21 струн по черзі — або заповните всі з одного запису 1 → 21.</p>
+}
