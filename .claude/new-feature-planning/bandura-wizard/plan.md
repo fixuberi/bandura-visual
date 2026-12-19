@@ -71,7 +71,7 @@ Done when: launched from «Інструменти» → «Додати банд�
 - [x] ✅ Chunk 6 — docs: module headers, stories.md, N2 note in banduras plan; review: all specs, build, electron tsc (doc-writer, Sonnet): headers current, `core/instrument` + `dsp-client` headers fixed, CLAUDE.md, stories.md BV-33 🔄, banduras N2 note; 631/631, 639.50 kB, electron tsc green
 - [x] ✅ You: UI check with a bandura and with `strings-1-21.wav` (passed 2026-12-19)
 - [x] ✅ PR #15 to main (2026-12-19)
-- [ ] Linear BV-14 Done (after merge) ← next
+- [x] ✅ Linear BV-14 Done (2026-12-19, before merge)
 
 ## Log
 
