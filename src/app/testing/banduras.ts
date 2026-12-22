@@ -1,6 +1,7 @@
 import { MY_BANDURA, equalTemperedHz, type InstrumentDef } from '../../core/instrument';
 import type { Library } from '../../core/library';
 import { CALIBRATION_VERSION, type RecordingCalibration } from '../../core/recognition/recording';
+import type { InstrumentSession } from '../instrument/instrument-session';
 
 /**
  * Specs only: a second bandura — same notes as «Моя бандура», its own id, string names («ре·2») and ET reference Hz
@@ -51,4 +52,13 @@ export async function saveOtherBandura(library: Library, over: Partial<Instrumen
 export async function nextMillisecond(): Promise<void> {
   const t = Date.now();
   while (Date.now() === t) await new Promise((r) => setTimeout(r, 1));
+}
+
+/**
+ * Specs only: stores `cal` for `cal.instrumentId` through the library, then re-reads the session (setActive of the
+ * current active id), so the active bandura stays the same and a calibration of the active one plays.
+ */
+export async function saveCalibrationFor(library: Library, instruments: InstrumentSession, cal: RecordingCalibration, name: string): Promise<void> {
+  await library.saveCalibration(cal, name);
+  await instruments.setActive(instruments.activeId());
 }

@@ -8,7 +8,41 @@ Start a new engineering session by loading project context and active tasks.
 
 ## Arguments
 
-- `focus`: Optional session focus (`feature` | `bug` | `refactor` | `maintenance`)
+- `focus`: Optional session focus (`feature` | `bug` | `refactor` | `maintenance` | `debt`). See "Focus modes" below.
+
+## Capacity
+
+Solo developer, evenings and weekends, about 3–4 hours per session. Plan only what fits; if the recommended task is bigger, say which part fits today and list the rest under "Next".
+
+## Focus modes
+
+Focus changes which issue is recommended and what extra context is shown. The Active Issues list is the same for every focus.
+
+| Focus | Rank first | Also show |
+|-------|-----------|-----------|
+| `feature` | Feature and enhancement issues | The story's plan folder in `.claude/new-feature-planning/` |
+| `bug` | Bug issues, then anything blocked | Commits from the last 10 that touch the affected area |
+| `refactor` | Refactor and tech-debt issues | Files the issue names |
+| `maintenance` | Follow-ups, dependency and backlog issues | Uncommitted changes, local branches already merged into `main` |
+| `debt` | The top 3 debt items by impact ÷ effort (see "Debt focus") | The debt table |
+| none | Highest-priority in-progress or unblocked issue | Nothing extra |
+
+### Debt focus
+
+An assessment session: no code changes. Collect debt from:
+
+- `TODO` / `FIXME` / `HACK` in `src/` and `electron/`
+- Deferred or "later" items and unanswered critic objections in `.claude/new-feature-planning/*/`
+- The "Technical Debt" section of `docs/planning/CURRENT-STATE.md` (the project's known issues)
+- "Carried Over" and "Handoff Notes" in the last 3 `docs/planning/session-summary-*.md`
+- Open Linear BV issues labeled `refactor` or `tech-debt`
+
+Show one table, one row per item; merge duplicates across sources:
+
+| Item | Source (`file:line` or doc) | Impact (H/M/L) | Effort (S/M/L) | Risk if left |
+|------|-------------------------------|----------------|----------------|--------------|
+
+Recommend the top 3 by impact ÷ effort. First task: confirm the top 3 with me, then create Linear issues for them.
 
 ## Execution
 
@@ -25,6 +59,7 @@ Make ALL of these calls simultaneously in one tool-call round:
    ```bash
    LOCAL=$(cat .claude/VERSION 2>/dev/null || echo "unknown"); REMOTE=$(curl -sf --max-time 2 https://raw.githubusercontent.com/svitla-internal/claude-workflow/main/base/VERSION || echo ""); echo "$LOCAL|$REMOTE"
    ```
+7. **Only for `focus="debt"`:** in the same batch, grep `TODO|FIXME|HACK` in `src/` and `electron/`, grep `later|deferred|defer|objection` in `.claude/new-feature-planning/*/`, read the last 3 session summaries, and query Linear for open BV issues labeled `refactor` or `tech-debt`
 
 > If `session-state.json` does not exist, skip it — you will create one at the end.
 
@@ -59,7 +94,10 @@ Combine the results into a single summary. Format:
 | ... | ... | ... | ... |
 
 ### Recommended First Task
-{work.currentTask from session-state if set (with its issueId), otherwise the highest-priority in-progress or unblocked issue}
+{Pick by the focus ranking above. With no focus, use work.currentTask from session-state if set (with its issueId), otherwise the highest-priority in-progress or unblocked issue.}
+- Fits the session? {estimate vs capacity; if not, the part that fits today}
+- Next: {what is left, if split}
+- Focus extras: {the "Also show" items for this focus}
 
 ### Working Tree
 {Clean or summary of uncommitted changes}
@@ -90,6 +128,11 @@ These are the specific anti-patterns that cause slow execution:
 - **Do NOT update CURRENT-STATE.md** — that happens at `/EndSession`
 - **Do NOT run `gh auth status`** — unnecessary verification
 
+### In `debt` focus
+
+- **Do NOT fix anything** — no edits, branches or commits; only collect, rank and ask
+- **Do NOT touch `engines/` or `spikes/`** — don't scan them for debt either
+
 ## Output Files
 
 - `/docs/planning/session-plan-YYYY-MM-DD.md` (human-readable session plan, deleted by `/EndSession`)
@@ -101,10 +144,19 @@ These are the specific anti-patterns that cause slow execution:
 - If session-state.json is missing: create a minimal one from CLAUDE.md project metadata
 - If CURRENT-STATE.md is missing: skip the "Previous Session" section
 
+### Ask, don't guess
+
+Show the summary first, then ask one short question at the end. Do not pick an answer silently:
+
+- **Unknown `focus` value:** list the modes and ask which one is meant
+- **Two items tie in the ranking:** show both and ask which goes first
+- **Never create Linear issues without my confirmation** — show the top 3 and wait for an explicit yes
+
 ## Example
 
 ```
 /StartSession focus="feature"
+/StartSession focus="debt"
 ```
 
 ## Related

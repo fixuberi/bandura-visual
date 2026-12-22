@@ -30,13 +30,13 @@
  *    AudioWorklet from blob:, fetch of demo/chords.musicxml), print
  *    `SMOKE {json}` and exit 0 (ok) / 1 (problems). Works with or without `--dev`.
  *    Drivers first navigate by clicking the rail links (`a[href="/composition"]`, `a[href="/instruments"]`).
- *    With `BANDURA_SMOKE_SCAN="<img1>;<img2>"` it also clicks «Скан…» in the rail's «Відкрити» (the dialog is bypassed with those files),
+ *    With `BANDURA_SMOKE_SCAN="<img1>;<img2>"` it also opens the rail's «Відкрити» dialog → «Скан…» → «Вибрати сторінки…» (the file dialog is bypassed with those files),
  *    waits for the real pipeline (Audiveris -> scoreFromScan -> player -> library) and reports the loaded piece / error.
  *    `BANDURA_SMOKE_IDB=write|read` checks that IndexedDB/localStorage persist under app:// across runs (write in one
  *    run, read in the next) and dumps the library (core/library rows: titles, pages, sizes).
  *    `BANDURA_SMOKE_USERDATA=<dir>` keeps smoke runs out of the real profile (library, Audiveris config).
  *    `BANDURA_SMOKE_AUDIO="<strings 1-21.wav>;<take.wav>"` (MR.3): the wizard fills from the first file → «Зберегти»,
- *    then «Відкрити запис…» with the second — in the real renderer (worker under CSP); reports rows, notes, timing.
+ *    then the rail's «Відкрити» dialog → «Запис…» with the second — in the real renderer (worker under CSP); reports rows, notes, timing.
  *  - Library (M2b-L): IndexedDB of the renderer (core/library, Dexie) in <userData>; it works because `app` is a
  *    standard scheme (storage APIs are disabled for non-standard ones) with a stable origin app://bandura.
  *
@@ -295,23 +295,38 @@ async function runSmoke(win: BrowserWindow): Promise<void> {
   if (smokeScanPaths()) {
     if (!(await gotoRoute(wc, '/composition', 'app-composition-rail'))) problems.push('scan: no /composition page');
     const t0 = Date.now();
-    // The start-up piece (demo / last composition) is already loaded: «Скан…» in the rail's «Відкрити»; busy = the status line under the title.
+    // The start-up piece (demo / last composition) is already loaded. Path: rail «Відкрити» → dialog «Скан…» → «Вибрати сторінки…»
+    // (default type = composition; the file dialog is bypassed). Busy = the status line under the title; done = busy ended + dialog closed.
     const scan = (await wc.executeJavaScript(`(async () => {
-      const btn = [...document.querySelectorAll('app-composition-rail button')].find((b) => b.textContent.trim().startsWith('Скан…'));
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      const until = async (ok, ms) => {
+        const end = Date.now() + ms;
+        while (Date.now() < end) { if (ok()) return true; await sleep(200); }
+        return false;
+      };
+      const dialogOpen = () => document.querySelector('app-open-dialog dialog[open]');
+      const inDialog = (text) => { const d = dialogOpen(); return d && [...d.querySelectorAll('button')].find((b) => b.textContent.trim().startsWith(text)); };
       const busy = () => !!document.querySelector('app-piece-header .status');
-      if (!btn) return { error: 'no scan button' };
-      btn.click();
+      const open = document.querySelector('app-composition-rail button[aria-label="Відкрити"]');
+      if (!open) return { error: 'no open button' };
+      open.click();
+      if (!(await until(() => !!dialogOpen(), 10000))) return { error: 'no open dialog' };
+      if (!(await until(() => { const b = inDialog('Скан…'); return !!b && !b.disabled; }, 10000))) return { error: 'scan button missing or disabled' };
+      inDialog('Скан…').click();
+      if (!(await until(() => { const b = inDialog('Вибрати сторінки…'); return !!b && !b.disabled; }, 10000))) return { error: 'no scan-type step' };
+      inDialog('Вибрати сторінки…').click();
       const deadline = Date.now() + 15 * 60 * 1000;
       let started = false;
       while (Date.now() < deadline) {
-        await new Promise((r) => setTimeout(r, 500));
+        await sleep(500);
         const err = document.querySelector('.error');
         if (err) return { error: err.textContent };
         if (busy()) started = true;
         else if (started) {
-          await new Promise((r) => setTimeout(r, 1500)); // library save after load
+          await sleep(1500); // library save after load
           const late = document.querySelector('.error');
           if (late) return { error: late.textContent };
+          if (dialogOpen() || !document.querySelector('app-piece-header h1')?.textContent) return { error: 'scan ended without a piece (cancelled or nothing picked)' };
           // M3b: open the «Скан» panel and count its pages and note boxes (data check, not a UI check).
           const toggle = [...document.querySelectorAll('label')].find((l) => l.textContent.trim() === 'Панель «Скан»')?.querySelector('input');
           if (toggle && !toggle.checked) toggle.click();
@@ -401,14 +416,20 @@ async function smokeAudio(): Promise<Record<string, unknown>> {
   await sleep(300);
   button(dialog, 'Зберегти')?.click();
   if (!(await until(() => !dialogOpen(), 10000))) return { ...out, error: 'calibration not saved' };
-  // «Запис…» (rail «Відкрити») lives on the player page: go there through the rail; busy = the status line under the title.
+  // «Запис…» is in the «Відкрити» dialog (BV-6): go to the player page through the rail, open the dialog with the rail's
+  // «Відкрити», wait until «Запис…» is enabled (calibration re-read); busy = the status line under the title.
   (document.querySelector('a[href="/composition"]') as HTMLElement | null)?.click();
   if (!(await until(() => !!document.querySelector('app-composition-rail'), 10000))) return { ...out, error: 'no /composition page' };
+  const openButton = document.querySelector('app-composition-rail button[aria-label="Відкрити"]') as HTMLButtonElement | null;
+  if (!openButton) return { ...out, error: 'no open button' };
   const t1 = performance.now();
-  const open = button(document.querySelector('app-composition-rail') ?? document, 'Запис…') as HTMLButtonElement | undefined;
+  openButton.click();
+  const openDialog = () => document.querySelector('app-open-dialog dialog[open]');
+  if (!(await until(() => !!openDialog(), 10000))) return { ...out, error: 'no open dialog' };
+  const recordButton = () => button(openDialog() ?? document, 'Запис…') as HTMLButtonElement | undefined;
+  if (!(await until(() => !!recordButton() && !recordButton()!.disabled, 10000))) return { ...out, error: 'record button disabled' };
   const busy = () => !!document.querySelector('app-piece-header .status');
-  if (!open) return { ...out, error: 'no open-recording button' };
-  open.click();
+  recordButton()!.click();
   let started = false;
   const done = await until(() => {
     if (busy()) started = true;

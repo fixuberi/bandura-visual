@@ -4,7 +4,7 @@ import { openLibrary, type Library } from '../../core/library';
 import { InstrumentSession } from '../instrument/instrument-session';
 import { LIBRARY } from '../library/library-session';
 import { PlayerSession } from '../session/player-session';
-import { otherBandura } from '../testing/banduras';
+import { saveOtherBandura } from '../testing/banduras';
 import { SilentTransport } from '../transport/silent-transport';
 import { TRANSPORT } from '../transport/transport.token';
 import { ChordSheet } from './chord-sheet';
@@ -35,7 +35,7 @@ describe('ChordSheet (N6: fixed names)', () => {
     const fixed = await render();
     expect(fixed.length).toBeGreaterThan(0);
 
-    await library.saveInstrument(otherBandura());
+    await saveOtherBandura(library);
     await instruments.setActive('druha');
     expect(TestBed.inject(PlayerSession).instrument().strings[0].name).toContain('·2');
     const again = await render();

@@ -11,7 +11,7 @@ import { WizardLauncher } from '../../bandura-wizard/wizard-launcher';
 import { InstrumentSession } from '../../instrument/instrument-session';
 import { LIBRARY } from '../../library/library-session';
 import { PlayerSession } from '../../session/player-session';
-import { fakeCalibration, nextMillisecond, saveOtherBandura } from '../../testing/banduras';
+import { fakeCalibration, nextMillisecond, saveCalibrationFor, saveOtherBandura } from '../../testing/banduras';
 import { fakeTunerIo, pluck } from '../../testing/tuner-io';
 import { fakeWizardIo, smallTake } from '../../testing/wizard-io';
 import { RecordingRecognizer } from '../../transcription/recording-recognizer';
@@ -216,7 +216,9 @@ describe('InstrumentsPage', () => {
 
     const cal = fakeCalibration(MY_BANDURA, 2 ** (2 / 1200));
     const sharp = 2 ** (22 / 1200);
-    await TestBed.inject(InstrumentSession).saveCalibration(
+    await saveCalibrationFor(
+      library,
+      TestBed.inject(InstrumentSession),
       { ...cal, strings: cal.strings.map((s) => (s.order === 7 ? { ...s, hz: s.presetHz * sharp } : s)) },
       'strings.wav',
     );
