@@ -7,7 +7,7 @@ import { decodeWav, encodeWav } from '../../core/recording';
 import { InstrumentSession } from '../instrument/instrument-session';
 import { LIBRARY } from '../library/library-session';
 import { PlayerSession } from '../session/player-session';
-import { fakeCalibration, otherBandura } from '../testing/banduras';
+import { fakeCalibration, otherBandura, saveCalibrationFor } from '../testing/banduras';
 import { SilentTransport } from '../transport/silent-transport';
 import { TRANSPORT } from '../transport/transport.token';
 import { decodeAudioFile, type Take } from './audio-file';
@@ -31,7 +31,7 @@ describe('RecordingRecognizer (transcribe → player + library)', () => {
     const t = take('strings-1-21');
     const { result } = await runCalibration(t.samples, t.sampleRate, MY_BANDURA);
     expect(result.problems).toEqual([]);
-    await instruments.saveCalibration(result.calibration!, t.fileName);
+    await saveCalibrationFor(library, instruments, result.calibration!, t.fileName);
     return result.calibration!;
   };
 
@@ -87,7 +87,7 @@ describe('RecordingRecognizer (transcribe → player + library)', () => {
     expect(session.piece()).toBeNull();
 
     session.error.set(null);
-    expect(await instruments.saveCalibration({ ...mine, instrumentId: 'druha' }, 'druha.wav')).toBe(true);
+    await saveCalibrationFor(library, instruments, { ...mine, instrumentId: 'druha' }, 'druha.wav');
     await rec.transcribe(take('chords', 5));
     expect(session.error()).toBeNull();
     expect(session.piece()?.score.source).toBe('recording');
@@ -145,7 +145,7 @@ describe('RecordingRecognizer.openRecording (phases, cancel; nothing loaded or s
   });
 
   it('busy and «picking» while the file dialog is open, so a second start is refused; closed → picked-none', async () => {
-    await instruments.saveCalibration(fakeCalibration(MY_BANDURA), 'fake.wav');
+    await saveCalibrationFor(library, instruments, fakeCalibration(MY_BANDURA), 'fake.wav');
     const job = rec.openRecording();
     expect(rec.busy()).toBe('transcribe');
     expect(rec.phase()).toBe('picking');
@@ -158,7 +158,7 @@ describe('RecordingRecognizer.openRecording (phases, cancel; nothing loaded or s
   });
 
   it('«Скасувати» after the file was chosen → cancelled, nothing loaded or saved', async () => {
-    await instruments.saveCalibration(fakeCalibration(MY_BANDURA), 'fake.wav');
+    await saveCalibrationFor(library, instruments, fakeCalibration(MY_BANDURA), 'fake.wav');
     const job = rec.openRecording();
     await vi.waitFor(() => expect(openAudioFile).toHaveBeenCalledOnce());
     choose(wavFile('chords', 5));
@@ -174,7 +174,7 @@ describe('RecordingRecognizer.openRecording (phases, cancel; nothing loaded or s
   }, 60_000);
 
   it('a transcribed file is returned with its audio reference; the player and the library are untouched', async () => {
-    await instruments.saveCalibration(fakeCalibration(MY_BANDURA), 'fake.wav');
+    await saveCalibrationFor(library, instruments, fakeCalibration(MY_BANDURA), 'fake.wav');
     rec.cancel(); // no job: a no-op
     const job = rec.openRecording();
     await vi.waitFor(() => expect(openAudioFile).toHaveBeenCalledOnce());

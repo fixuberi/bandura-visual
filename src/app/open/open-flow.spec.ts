@@ -11,7 +11,7 @@ import { InstrumentSession } from '../instrument/instrument-session';
 import { LIBRARY, LibrarySession } from '../library/library-session';
 import { ScanImport, type ScanResult } from '../scan/scan-import';
 import { PlayerSession } from '../session/player-session';
-import { fakeCalibration } from '../testing/banduras';
+import { fakeCalibration, saveCalibrationFor } from '../testing/banduras';
 import { RecordingRecognizer, type RecordingResult } from '../transcription/recording-recognizer';
 import { SilentTransport } from '../transport/silent-transport';
 import { TRANSPORT } from '../transport/transport.token';
@@ -236,7 +236,7 @@ describe('OpenFlow («Відкрити», BV-12)', () => {
     const instruments = TestBed.inject(InstrumentSession);
     await instruments.ready;
     expect(flow.canRecord()).toBe(false);
-    await instruments.saveCalibration(fakeCalibration(MY_BANDURA), 'fake.wav');
+    await saveCalibrationFor(library, instruments, fakeCalibration(MY_BANDURA), 'fake.wav');
     expect(flow.canRecord()).toBe(true);
 
     flow.show();

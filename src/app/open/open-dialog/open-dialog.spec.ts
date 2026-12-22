@@ -11,7 +11,7 @@ import { InstrumentSession } from '../../instrument/instrument-session';
 import { LIBRARY, LibrarySession } from '../../library/library-session';
 import { ScanImport } from '../../scan/scan-import';
 import { PlayerSession } from '../../session/player-session';
-import { fakeCalibration } from '../../testing/banduras';
+import { fakeCalibration, saveCalibrationFor } from '../../testing/banduras';
 import { fakeRecognition } from '../../testing/recognition-jobs';
 import { RecordingRecognizer } from '../../transcription/recording-recognizer';
 import { SilentTransport } from '../../transport/silent-transport';
@@ -110,7 +110,7 @@ describe('OpenDialog («Відкрити», BV-12)', () => {
 
   it('«Запис…» with a calibration: picking → «Вибір файлу…»', async () => {
     await setup();
-    await TestBed.inject(InstrumentSession).saveCalibration(fakeCalibration(MY_BANDURA), 'fake.wav');
+    await saveCalibrationFor(library, TestBed.inject(InstrumentSession), fakeCalibration(MY_BANDURA), 'fake.wav');
     flow.show();
     await settle();
     await click(button('Запис…'));

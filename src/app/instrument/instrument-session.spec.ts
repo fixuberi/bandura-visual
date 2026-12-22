@@ -6,7 +6,7 @@ import { openLibrary, type Banduras, type Library } from '../../core/library';
 import { importMusicXml } from '../../core/score';
 import { LIBRARY } from '../library/library-session';
 import { PlayerSession } from '../session/player-session';
-import { fakeCalibration, nextMillisecond, otherBandura, saveOtherBandura } from '../testing/banduras';
+import { fakeCalibration, nextMillisecond, otherBandura, saveCalibrationFor, saveOtherBandura } from '../testing/banduras';
 import { SpyTransport } from '../testing/spy-transport';
 import { TRANSPORT } from '../transport/transport.token';
 import { InstrumentSession } from './instrument-session';
@@ -52,8 +52,7 @@ describe('InstrumentSession on a library', () => {
   });
 
   it('setActive switches the bandura; the player rebuilds the piece on it (names and Hz follow)', async () => {
-    const druha = otherBandura();
-    await library.saveInstrument(druha);
+    const druha = await saveOtherBandura(library);
     const { instruments, player } = await start();
     player.load('Демо', demo());
     const score = player.piece()!.score;
@@ -82,13 +81,12 @@ describe('InstrumentSession on a library', () => {
   });
 
   it('a calibration is kept for its own bandura; it plays only once that bandura is active', async () => {
-    const druha = otherBandura();
-    await library.saveInstrument(druha);
+    const druha = await saveOtherBandura(library);
     const { instruments, player } = await start();
     player.load('Демо', demo());
     const cal = fakeCalibration(druha, 0.99);
 
-    expect(await instruments.saveCalibration(cal, 'druha.wav')).toBe(true);
+    await saveCalibrationFor(library, instruments, cal, 'druha.wav');
     expect(instruments.calibration()).toBeNull(); // «Моя бандура» is still active
     expect(transport.loads).toHaveLength(1);
     expect((await library.latestCalibration('druha'))?.sourceName).toBe('druha.wav');
@@ -281,7 +279,7 @@ describe('InstrumentSession without a library', () => {
     });
   });
 
-  it('plays «Моя бандура» with its table Hz; a saved calibration lives in memory', async () => {
+  it('plays «Моя бандура» with its table Hz', async () => {
     const instruments = TestBed.inject(InstrumentSession);
     const player = TestBed.inject(PlayerSession);
     await instruments.ready;
@@ -290,10 +288,6 @@ describe('InstrumentSession without a library', () => {
     expect(sameInstrument(player.instrument(), createInstrument(MY_BANDURA))).toBe(true);
 
     player.load('Демо', demo());
-    const cal = fakeCalibration(MY_BANDURA, 1.03);
-    expect(await instruments.saveCalibration(cal, 'strings.wav')).toBe(true);
-    expect(instruments.calibration()?.sourceName).toBe('strings.wav');
-    expect(transport.instrument?.strings[0].hz).toBe(cal.strings[0].hz);
     expect(await instruments.setActive('druha')).toBe(false);
   });
 

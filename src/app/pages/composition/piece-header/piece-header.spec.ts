@@ -11,7 +11,7 @@ import { LIBRARY } from '../../../library/library-session';
 import { OpenFlow } from '../../../open/open-flow';
 import type { ScanReport } from '../../../../core/recognition';
 import { fakeRecognition } from '../../../testing/recognition-jobs';
-import { otherBandura } from '../../../testing/banduras';
+import { saveOtherBandura } from '../../../testing/banduras';
 import { ScanImport } from '../../../scan/scan-import';
 import { DEMO_NAME, PlayerSession, type LoadedPiece } from '../../../session/player-session';
 import { RecordingRecognizer } from '../../../transcription/recording-recognizer';
@@ -51,7 +51,7 @@ describe('playsOnText', () => {
 describe('PieceHeader on another active bandura (N4)', () => {
   it('ends the meta line with the active bandura; it follows a switch', async () => {
     const library = openLibrary({ indexedDB: new IDBFactory(), IDBKeyRange });
-    await library.saveInstrument(otherBandura());
+    await saveOtherBandura(library);
     await library.setActiveInstrument('druha');
     TestBed.configureTestingModule({
       providers: [provideRouter([]), { provide: TRANSPORT, useValue: new SilentTransport(() => 0) }, { provide: LIBRARY, useValue: library }],

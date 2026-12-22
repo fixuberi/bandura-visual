@@ -44,9 +44,7 @@ const EMPTY: State = { ...FALLBACK, empty: true };
  *   rename(id, name)                     `renameInstrument` → read.
  *   remove(id)                           `deleteInstrument` (with its calibrations) → read.
  *   setCurrentCalibration(inst, cal)     `setActiveCalibration` (pin, I10) → read.
- *   saveCalibration(cal, name)           stored for `cal.instrumentId` (not "the active one": a job may finish after a
- *                                        switch) → read; it plays only if it belongs to the active bandura.
- * Without a library: «Моя бандура» only; a calibration and a rename are kept in memory, the rest is an error.
+ * Without a library: «Моя бандура» only; a rename is kept in memory, the rest is an error.
  * Display name: `def().name` / `bandura(id).def.name` (the instrument's `name` is not part of its equality).
  * Errors go to PlayerSession.error («Бібліотека: …»), like every other error; methods return false / null; `ready` never
  * rejects.
@@ -132,15 +130,6 @@ export class InstrumentSession {
     return this.change(() => this.library!.setActiveCalibration(instrumentId, calibrationId), 'вибрати калібрування');
   }
 
-  /** Keeps a calibration for its own bandura (`instrumentId`); it becomes that bandura's current one. False on an error. */
-  async saveCalibration(calibration: RecordingCalibration, sourceName: string): Promise<boolean> {
-    if (!this.library) {
-      this.keepInMemory(calibration, sourceName);
-      return true;
-    }
-    return this.change(() => this.library!.saveCalibration(calibration, sourceName), 'зберегти калібрування');
-  }
-
   /** A library call, then a re-read; an error goes to the player's line with «Бібліотека: не вдалося {what}». */
   private async change(call: () => Promise<unknown>, what: string): Promise<boolean> {
     try {
@@ -174,16 +163,6 @@ export class InstrumentSession {
     let n = this.banduras().length + 1;
     while (taken.has(`Бандура ${n}`)) n++;
     return `Бандура ${n}`;
-  }
-
-  private keepInMemory(calibration: RecordingCalibration, sourceName: string): void {
-    const s = this.state();
-    const own = s.banduras.find((b) => b.def.id === calibration.instrumentId);
-    if (!own) return;
-    const info: CalibrationInfo = { id: globalThis.crypto.randomUUID(), instrumentId: own.def.id, createdAt: Date.now(), sourceName };
-    const stored: StoredCalibration = { ...info, calibration };
-    const item: BanduraState = { ...own, current: stored, history: [{ ...stored, fits: true }, ...own.history] };
-    this.apply({ ...s, banduras: s.banduras.map((b) => (b === own ? item : b)) });
   }
 
   private apply(next: State): void {
