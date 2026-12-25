@@ -78,6 +78,15 @@ Each module's `index.ts` is its entry point: its header comment explains how the
 - Design mockups are the source of truth for appearance. Don't invent colours; add tokens to `colors.scss` only when approved.
 - UI checks are done by the user, not by agents.
 
+## Sessions and Git
+
+- Sessions: `/StartSession` (optional `focus=feature|bug|refactor|maintenance|debt`) → work → `/EndSession message="…"`. Files in `docs/planning/`: `session-state.json`, `CURRENT-STATE.md`, `session-summary-YYYY-MM-DD.md`; commit them as `Session YYYY-MM-DD: summary, current state, handoff`.
+- Plans: `.claude/new-feature-planning/<feature>/` (plan, critic objections). Every task: plan → critic subagent → final plan → code, in chunks. `docs/specs/` and `knowledge/` hold only workflow templates: the real docs are the plan folders.
+- Branches: `feat/bv-<n>-<slug>`, `fix/bv-<n>-<slug>`, `chore/bv-<n>-<slug>`, `refactor/<slug>`; session files on `infr/session-state-DD-MM`.
+- Commits: `BV-<n>: <what>`, or `BV-<n> chunk <k>: <what>` (one commit per chunk). No AI attribution lines.
+- PRs target `main`. Before picking a base, check that the previous PR is merged.
+- New branch or worktree: start from the branch the user names; if none is named, from an up-to-date `main`. Say the base before creating it.
+
 ## Agent Routing
 
 This project uses the **angular-electron** variant. When performing coding tasks:
