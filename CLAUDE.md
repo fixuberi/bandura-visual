@@ -96,3 +96,4 @@ This project uses the **angular-electron** variant. When performing coding tasks
   - `ipc-architect`: new or changed channels across `desktop-api.ts`, preload and `main.ts`
 - Fall back to the base `code-writer` for generic code no specialist covers, including `src/core/` domain logic, build scripts and config
 - Base agents retained for: review, testing, documentation, planning, analysis
+- Spawn agents without a `model` override: the frontmatter sets the model (`angular-specialist` sonnet, `reviewer` opus). Override only when the plan says why.

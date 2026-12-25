@@ -1,7 +1,7 @@
 ---
 name: reviewer
 description: Code review specialist for architecture, security, and quality analysis
-model: sonnet
+model: opus
 color: yellow
 ---
 
