@@ -117,7 +117,7 @@ Chunk 3:
 - [x] E6 answered: A
 - [x] Chunk 3 coded
 - [x] Chunk 3 evaluated: pass
-- [ ] Chunk 3 UI check (user) ← next
+- [x] Chunk 3 UI check (user): ok
 
 ## Progress log
 
@@ -136,3 +136,4 @@ Chunk 3:
 | 2026-12-25 | E6 = A; user: no critic for this chunk. Chunk 3 given to `angular-specialist` (Sonnet) |
 | 2026-12-25 | Chunk 3 coded: `primary` / `align` removed from `ui/menu` (4 files). Coder's report: `ng test` 80 files / 737 tests green; `npm run build` ok, no warnings, initial total 639.95 kB raw (was 640.34) |
 | 2026-12-25 | Chunk 3 evaluated: pass. Diff matches the brief; both searches repeated, clean. Text-trigger selector is now (0,3,0), still above `button:hover:not(:disabled)` (0,2,1). Tests and build taken from the coder's report |
+| 2026-12-25 | Chunk 3 UI check passed (user). Main session re-ran `ng test` (80 files / 737 tests) and the build: green. All BV-28 items done |
