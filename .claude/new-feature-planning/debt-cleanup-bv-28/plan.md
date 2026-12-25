@@ -1,6 +1,6 @@
 # BV-28 debt cleanup: smoke drivers, flaky spec, dead `saveCalibration`
 
-Linear BV-28. Branch `chore/bv-28-debt-cleanup` (from `origin/main` + cherry-pick `170e40d`). Debt table: `docs/planning/session-plan-2026-12-22.md`, items 1, 3, 6. Item 7 (`ui/menu` inputs) is in BV-28 but not in this run.
+Linear BV-28. Branch `chore/bv-28-debt-cleanup` (from `origin/main` + cherry-pick `170e40d`). Debt table: `docs/planning/session-plan-2026-12-22.md`, items 1, 3, 6. Item 7 (`ui/menu` inputs) was not in that run; it is chunk 3 below (2026-12-25).
 
 No visible change. Mode: automatic (user 2026-12-22): plan → critic → final plan → chunks, no stops. Critic: 17 objections, all folded in below (C1…C17); C1 was wrong (scan pages exist, untracked).
 
@@ -44,14 +44,52 @@ Both must print `SMOKE {"ok":true…}`; report `checks.scan` / `checks.audio`. T
 
 **Checks** (C16, C17): the deterministic repro fails before the fix and passes after; `npx ng test --watch=false` 3× green (includes `core-boundary.spec.ts`); `npm run build` ok.
 
+## Chunk 3 — unused `ui/menu` inputs (`src/app/ui/menu/` only)
+
+Branch `chore/bv-28-menu-inputs` (from `main` @ `e2b04e3`). Status: approved (E6 = A, 2026-12-25), no critic (user).
+
+**Finding:** the issue says only the spec uses `trigger` / `primary` / `align`. True for `primary` and `align`. Not for `trigger`: the wizard's «Заповнити з запису 1 → 21… ▾» (Fill from a 1 → 21 take) button uses it (`bandura-wizard/dialog/strings-step/strings-step.html:10`, BV-14). The other three `<app-menu>` uses pass no inputs.
+
+- **In:** remove `primary` and `align` with their template binding, host class, styles and spec assertions.
+- **Out:** `trigger`, `label`, `strings-step`, `ui/flyout` (its own `align` input), the global `button.primary` in `styles.scss`.
+- **Must not change:** the «⋯» menus (composition row, scan card, bandura tabs) and the wizard's text button: look, hover, list position, closing.
+
+**Brief** (valid if E6 = A; otherwise rewrite it):
+
+```
+Goal: BV-28, chunk 3. Remove the unused inputs `primary` and `align` from the Menu component. No visible change.
+
+Repo C:\dev\bandura-visual, branch chore/bv-28-menu-inputs (already checked out). Edit only these four files:
+
+1. src/app/ui/menu/menu.ts: remove the `primary` and `align` inputs with their JSDoc, and the `[class.align-start]` host binding. Keep `label`, `trigger` and the `[class.text]` host binding. The rest of the file, including the header comment, stays as is.
+2. src/app/ui/menu/menu.html: remove `[class.primary]="primary()"`.
+3. src/app/ui/menu/menu.scss: delete the `.bv-menu .bv-menu-button.primary` and `.bv-menu.align-start .bv-menu-list` rules. Change `.bv-menu.text .bv-menu-button:not(.primary)` to `.bv-menu.text .bv-menu-button`; keep its declarations, its `&:hover` and its comment.
+4. src/app/ui/menu/menu.spec.ts: keep the second test, for the text trigger only. Drop `align="start"` and `[primary]="true"` from its template and the `primary` / `align-start` assertions; add an assertion that `app-menu` has the class `text`; rename the test to match. The first test stays as is.
+
+Decision (E6): `trigger` stays, because the wizard's «Заповнити з запису 1 → 21… ▾» button uses it; only `primary` and `align` are removed.
+
+Constraints: do not touch strings-step, ui/flyout (its `align` input is unrelated), styles.scss, docs or plan files. No other cleanup. No commits. If a use of `primary` or `align` on <app-menu> turns up outside menu.spec.ts, stop and report it.
+
+Checks:
+- Search src for `<app-menu` (tags may span lines): none passes `primary` or `align`.
+- Search src/app/ui/menu for `primary|align-start|align\(`: no matches.
+- npx ng test --watch=false: all green, same number of tests as before (737 on 2026-12-22).
+- npm run build: ok, no new warnings.
+
+Report: files changed, the result of each check (test file / test counts, bundle size), anything not run, anything unexpected. UI checks are the user's: do not do or claim them.
+```
+
+**UI check (user):** wizard step 2, «Заповнити з запису 1 → 21… ▾»: button look, hover, list opens under it with right edges aligned. One «⋯» menu in the library.
+
 ## Chunks
 
 | # | Chunk | Agent | Files | Check |
 |---|---|---|---|---|
 | 1 | Smoke drivers | `electron-specialist` (frontmatter model) | `electron/main.ts` | electron tsc; the two real smoke runs ok |
 | 2 | Flaky spec + `saveCalibration` | `angular-specialist` (frontmatter model) | `src/app/**` (instrument, testing, 6 spec files) | repro before/after; full specs 3×; build |
+| 3 | `ui/menu` inputs | `angular-specialist` (Sonnet: mechanical removal) | `src/app/ui/menu/` (4 files) | searches in the brief; full specs; build; UI check by the user |
 
-Run one after the other (chunk 1's build must not see half-edited `src/app`). No commits by agents; the chunks touch different files, so each can be committed separately.
+Chunks 1 and 2: run one after the other (chunk 1's build must not see half-edited `src/app`). No commits by agents; the chunks touch different files, so each can be committed separately.
 
 ## Decisions
 
@@ -63,6 +101,12 @@ Run one after the other (chunk 1's build must not see half-edited `src/app`). No
 | E4 | Agent model | Frontmatter (Sonnet); no `model` override |
 | E5 | Flaky-spec fix without a deterministic repro | No: repro first, else report the timeout evidence |
 
+Chunk 3:
+
+| # | Question | Options | Recommendation | Answer |
+|---|---|---|---|---|
+| E6 | `trigger` is used by the wizard, against the issue text. What to remove? | A: only `primary` and `align`, `trigger` stays. B: `trigger` too; the wizard's button then becomes «⋯» or needs its own dropdown | A: B changes the UI or duplicates the menu | A (user, 2026-12-25) |
+
 ## Steps
 
 - [x] Critic review (17 objections)
@@ -70,6 +114,10 @@ Run one after the other (chunk 1's build must not see half-edited `src/app`). No
 - [x] Chunk 1
 - [x] Chunk 2
 - [x] Final check: full specs, `npm run build` (bundle size), electron tsc
+- [x] E6 answered: A
+- [x] Chunk 3 coded
+- [x] Chunk 3 evaluated: pass
+- [x] Chunk 3 UI check (user): ok
 
 ## Progress log
 
@@ -84,3 +132,8 @@ Run one after the other (chunk 1's build must not see half-edited `src/app`). No
 | 2026-12-22 | Chunk 2 #6: `InstrumentSession.saveCalibration` + `keepInMemory` removed, header fixed; `saveCalibrationFor` in `testing/banduras.ts`; 9 call sites updated; no-library test trimmed. |
 | 2026-12-22 | Chunk 2 checks: `ng test --watch=false` 3×: 80 files / 737 tests green each; `npm run build` ok, initial total 640.34 kB raw / 175.16 kB transfer. |
 | 2026-12-22 | Final check (orchestrator): electron tsc ok; `ng test` 4th run 80 files / 737 tests green; no `InstrumentSession.saveCalibration` left in `src/app`. BV-28 #7 (`ui/menu` inputs) still open. |
+| 2026-12-25 | Chunk 3 planned. `trigger` turned out to be in use (`strings-step.html:10`); E6 asked |
+| 2026-12-25 | E6 = A; user: no critic for this chunk. Chunk 3 given to `angular-specialist` (Sonnet) |
+| 2026-12-25 | Chunk 3 coded: `primary` / `align` removed from `ui/menu` (4 files). Coder's report: `ng test` 80 files / 737 tests green; `npm run build` ok, no warnings, initial total 639.95 kB raw (was 640.34) |
+| 2026-12-25 | Chunk 3 evaluated: pass. Diff matches the brief; both searches repeated, clean. Text-trigger selector is now (0,3,0), still above `button:hover:not(:disabled)` (0,2,1). Tests and build taken from the coder's report |
+| 2026-12-25 | Chunk 3 UI check passed (user). Main session re-ran `ng test` (80 files / 737 tests) and the build: green. All BV-28 items done |

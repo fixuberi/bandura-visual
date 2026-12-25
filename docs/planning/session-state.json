@@ -1,27 +1,27 @@
 {
   "schemaVersion": "1.0.0",
   "session": {
-    "id": "session-2026-12-22-2108",
-    "startedAt": "2026-12-22T21:08:36+02:00",
-    "lastActivity": "2026-12-22T22:44:00+02:00",
+    "id": "session-2026-12-25-1737",
+    "startedAt": "2026-12-25T17:37:35+02:00",
+    "lastActivity": "2026-12-25T17:55:00+02:00",
     "status": "ended",
-    "focus": "debt",
-    "plan": "docs/planning/session-summary-2026-12-22.md",
-    "endedAt": "2026-12-22T22:44:00+02:00"
+    "focus": "refactor",
+    "plan": "docs/planning/session-summary-2026-12-25.md",
+    "endedAt": "2026-12-25T17:55:00+02:00"
   },
   "work": {
     "currentTask": {
-      "title": "Review and merge PR #17; then BV-28 last item: remove ui/menu inputs trigger/primary/align",
+      "title": "Push chore/bv-28-menu-inputs, open the PR to main; after the merge set BV-28 to Done. Then BV-8",
       "issueId": "BV-28",
       "plan": ".claude/new-feature-planning/debt-cleanup-bv-28/plan.md",
-      "pr": 17
+      "branch": "chore/bv-28-menu-inputs"
     },
     "inProgress": [
       {
-        "title": "Debt cleanup: smoke drivers, flaky spec, saveCalibration done (PR #17 open); ui/menu inputs left",
+        "title": "Debt cleanup: all items done; branch not pushed, PR not opened",
         "issueId": "BV-28",
         "plan": ".claude/new-feature-planning/debt-cleanup-bv-28/plan.md",
-        "pr": 17
+        "branch": "chore/bv-28-menu-inputs"
       },
       {
         "title": "Tuner: check with a bandura; confirm T9, T24, T26, T27; then stories.md BV-35 ✅",
@@ -32,7 +32,22 @@
     ],
     "completed": [
       {
-        "title": "BV-28 items 1, 3, 6: smoke drivers via «Відкрити» dialog, createdAt-tie flake, saveCalibration removed (PR #17 open)",
+        "title": "BV-28 last item: ui/menu inputs primary/align removed, trigger kept (UI check passed)",
+        "issueId": "BV-28",
+        "plan": ".claude/new-feature-planning/debt-cleanup-bv-28/plan.md",
+        "commits": [
+          "0baf63d"
+        ]
+      },
+      {
+        "title": "planning-lead: premise check, PENDING decisions, unverified verdict",
+        "issueId": null,
+        "commits": [
+          "484bc86"
+        ]
+      },
+      {
+        "title": "BV-28 items 1, 3, 6: smoke drivers via «Відкрити» dialog, createdAt-tie flake, saveCalibration removed (PR #17 merged)",
         "issueId": "BV-28",
         "plan": ".claude/new-feature-planning/debt-cleanup-bv-28/plan.md",
         "pr": 17,
@@ -228,10 +243,10 @@
     ]
   },
   "git": {
-    "branch": "chore/bv-28-debt-cleanup",
-    "uncommittedAtStart": 4,
-    "commitsThisSession": 4,
-    "lastCommit": "b01b4f1"
+    "branch": "chore/bv-28-menu-inputs",
+    "uncommittedAtStart": 0,
+    "commitsThisSession": 2,
+    "lastCommit": "484bc86"
   },
   "blockers": [],
   "decisions": [
@@ -349,6 +364,16 @@
       "description": "Merged local branches deleted (16); new branch chore/bv-28-debt-cleanup from origin/main + cherry-pick 9d0367e",
       "rationale": "user 2026-12-22",
       "relatedTask": "BV-28"
+    },
+    {
+      "description": "BV-28 E6: remove only primary and align; trigger stays. No critic for this chunk",
+      "rationale": "the bandura wizard uses trigger; user 2026-12-25",
+      "relatedTask": "BV-28"
+    },
+    {
+      "description": "planning-lead rules: verify the premise by searching all uses; unanswered decisions are PENDING in briefs; evaluate needs the main session's own test/build output, else unverified",
+      "rationale": "review of its first run; user 2026-12-25",
+      "relatedTask": null
     }
   ],
   "notes": [
@@ -358,7 +383,6 @@
     "CI review workflows fail: no ANTHROPIC_API_KEY secret.",
     "Linear BV issues are unassigned; list by team, not «assigned to me».",
     "instrument-session.spec same-millisecond createdAt flake fixed on main by PR #9 (nextMillisecond).",
-    "ui/menu trigger/primary/align inputs only used by its spec since BV-6.",
     "Library schema 6 in main: first electron:dev upgrades the real localhost:4300 library («Моя бандура» → ET + T − 16.4 c).",
     "Bundle 640.96 kB on main; 737 specs.",
     "Linear BV-1…27; BV-14, BV-16 Done 2026-12-19.",
@@ -369,7 +393,11 @@
     "Flaky spec cause: same-ms createdAt tie makes druha the active fallback (druha < my-bandura); specs use saveOtherBandura for a second bandura, saveCalibrationFor for a calibration.",
     "Smoke from Git Bash: C:/ paths in BANDURA_SMOKE_SCAN/_AUDIO; fresh BANDURA_SMOKE_USERDATA. Scan page inputs/scans/pro-supruna/супрун 1.png; WAVs inputs/recordings (bandura-visual-prd).",
     "infr/session-state-19-12 is redundant (only commit cherry-picked to PR #17); delete after merge.",
-    "Bundle 640.34 kB on PR #17; 737 specs. Linear BV-1…28."
+    "Bundle 640.34 kB on PR #17; 737 specs. Linear BV-1…28.",
+    "2026-12-25: PR #17, #18 merged. Correction: ui/menu `trigger` is used by bandura-wizard strings-step.html:10; only `primary` and `align` are dead (BV-28).",
+    "Bundle 639.95 kB on chore/bv-28-menu-inputs; 737 specs.",
+    "Linear BV-28 description still has unticked checkboxes and calls trigger dead; the 2026-12-25 comment corrects it.",
+    "New planning-lead rules are not tried on a real run yet."
   ],
   "mcpConnections": {
     "taskManagement": true,
