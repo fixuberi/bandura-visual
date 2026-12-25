@@ -21,17 +21,13 @@ let nextId = 0;
   styleUrl: './menu.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'bv-menu', '[class.align-start]': "align() === 'start'", '[class.text]': "trigger() !== '⋯'" },
+  host: { class: 'bv-menu', '[class.text]': "trigger() !== '⋯'" },
 })
 export class Menu {
   /** Name of the button (aria-label, tooltip). */
   readonly label = input('Дії');
   /** Text of the trigger button; «⋯» by default. Any other text gets the normal button look. */
   readonly trigger = input('⋯');
-  /** The trigger in the primary button style. */
-  readonly primary = input(false);
-  /** Which edge of the trigger the list lines up with: 'end' (default, for «⋯» at a row's end) or 'start'. */
-  readonly align = input<'start' | 'end'>('end');
 
   protected readonly id = `bv-menu-${++nextId}`;
   protected readonly anchor = `--${this.id}`;

@@ -34,10 +34,10 @@ describe('Menu', () => {
     expect(hide).toHaveBeenCalledTimes(1);
   });
 
-  it('a text trigger with the primary style and start alignment', async () => {
+  it('a text trigger shows its text and marks the menu as a text one', async () => {
     @Component({
       imports: [Menu],
-      template: '<app-menu trigger="Відкрити ▾" label="Відкрити" align="start" [primary]="true"><button type="button">А</button></app-menu>',
+      template: '<app-menu trigger="Відкрити ▾" label="Відкрити"><button type="button">А</button></app-menu>',
       changeDetection: ChangeDetectionStrategy.OnPush,
     })
     class TextHost {}
@@ -46,8 +46,7 @@ describe('Menu', () => {
     const el = f.nativeElement as HTMLElement;
     const trigger = el.querySelector<HTMLButtonElement>('.bv-menu-button')!;
     expect(trigger.textContent?.trim()).toBe('Відкрити ▾');
-    expect(trigger.classList.contains('primary')).toBe(true);
     expect(trigger.getAttribute('aria-label')).toBe('Відкрити');
-    expect(el.querySelector('app-menu')!.classList.contains('align-start')).toBe(true);
+    expect(el.querySelector('app-menu')!.classList.contains('text')).toBe(true);
   });
 });

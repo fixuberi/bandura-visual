@@ -12,7 +12,7 @@
 }
 
 // a text trigger keeps the normal button look
-.bv-menu.text .bv-menu-button:not(.primary) {
+.bv-menu.text .bv-menu-button {
   padding: 4px 10px;
   font-size: inherit;
   line-height: inherit;
@@ -22,19 +22,6 @@
   &:hover {
     background: color-mix(in srgb, var(--bv-ink) 10%, var(--bv-paper));
   }
-}
-
-.bv-menu .bv-menu-button.primary {
-  padding: revert;
-  font-size: inherit;
-  line-height: inherit;
-  border: 1px solid var(--bv-ink);
-  background: var(--bv-ink);
-  color: var(--bv-paper);
-}
-
-.bv-menu.align-start .bv-menu-list {
-  position-area: bottom span-right;
 }
 
 .bv-menu .bv-menu-list {
